@@ -40,7 +40,7 @@ export function feedbackHtml(z: Zustand): string {
   const opfer = f.personen.filter((p) => p.art !== 'zeuge');
   const gerettet = opfer.filter((p) => p.gerettetUm !== null).length;
   const punkte = e.besucht.length + e.nichtBesucht.length;
-  const ton = f.grund === 'endbedingung' ? 'gut' : f.grund === 'zeit' ? 'warn' : 'neutral';
+  const ton = f.grund === 'endbedingung' ? 'gut' : f.grund === 'zeit' ? 'warn' : 'schlecht';
   const kennzahl = (ic: IconName, wert: string, text: string, klasse = '') =>
     `<div class="kennzahl ${klasse}">${icon(ic)}<b>${wert}</b><span>${text}</span></div>`;
   const chips = (namen: string[], klasse: string) => namen.map((n) => `<span class="chip ${klasse}">${esc(n)}</span>`).join('');

@@ -50,7 +50,7 @@ function startseite(): string {
         <p>Quiz und Karteikarten nach dem Leitner-Prinzip. Falsch beantwortete Fragen kommen öfter dran.</p>
         <dl class="modus-zahlen">
           <div><dt>Fragen</dt><dd>${fragen.length}</dd></div>
-          <div><dt>Lehrgänge</dt><dd>${esc(lehrgaenge.join(' · '))}</dd></div>
+          <div><dt>Lehrgänge</dt><dd class="text">${esc(lehrgaenge.join(' · '))}</dd></div>
           <div><dt>Bearbeitet</dt><dd>${bearbeitet}</dd></div>
         </dl>
         <span class="knopf">Fragen üben ${icon('pfeil')}</span>
