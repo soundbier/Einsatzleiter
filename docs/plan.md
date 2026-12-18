@@ -10,7 +10,7 @@ Vor jeder neuen Abhängigkeit außer Vite, TypeScript, Vitest und der 360°-Bibl
 - Kein Produktcode.
 
 ## Phase 1 – Projektgerüst und Startseite
-1. `package.json` mit Abhängigkeiten `vite`, `typescript`, `vitest` (devDependencies); Skripte `dev`, `build`, `preview`, `test`, `pruefen`.
+1. `package.json` mit Abhängigkeiten `vite`, `typescript`, `vitest` (devDependencies); Skripte `dev`, `build`, `preview`, `test` (`pruefen` kommt mit dem ersten Prüfskript in Phase 2).
 2. `tsconfig.json` (strict, `erasableSyntaxOnly`, `allowImportingTsExtensions`), `vite.config.ts`, `.nvmrc` (Node 22).
 3. `index.html`, `src/main.ts`, Hash-Router, Grund-CSS (Desktop ab 1280 px).
 4. Startseite mit zwei Kacheln „Fragenmodus“ / „Einsatzmodus“ (Zielseiten zunächst Platzhalter „folgt in Phase 2/3“).
