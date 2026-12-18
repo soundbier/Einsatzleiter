@@ -346,6 +346,10 @@ export function pruefeSzenario(d: unknown, fz: FahrzeugDaten, dateien?: Set<stri
       if (w.voraussetzung !== undefined) pruefeBedingung(p, w.voraussetzung, `${pw}.voraussetzung`, r);
       for (const k of ['rueckmeldungWennNicht', 'rueckmeldung', 'knopf']) p.str(w, k, pw, true);
       p.bool(w, 'innenangriff', pw, true);
+      if (w.markerNachRettung !== undefined && p.obj(w.markerNachRettung, `${pw}.markerNachRettung`)) {
+        p.ref((w.markerNachRettung as O).punkt, r.punkte, `${pw}.markerNachRettung.punkt`, 'Punkt');
+        pruefeBlick(p, w.markerNachRettung as O, `${pw}.markerNachRettung`);
+      }
       if (w.zusatzkraefte !== undefined) {
         p.liste(w, 'zusatzkraefte', pw).forEach((zk, n) => {
           const pz = `${pw}.zusatzkraefte[${n}]`;

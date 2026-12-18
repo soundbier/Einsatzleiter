@@ -2,7 +2,7 @@ import { pruefe } from '../modell/bedingungen.ts';
 import type { Aktion, Weg } from '../modell/typen.ts';
 import { betreuerOptionen, binde, einheitName, fehlendeMittel, freie, istFrei, istFreiAmEingang, mittelBedarf, mitgliedName, standardTrupps, ZEUGEN_JE_BETREUER } from './mannschaft.ts';
 import { wende } from './wirkungen.ts';
-import { eintreffen, kopie, lage, neueId, protokolliere, type EndeGrund, type Zustand } from './zustand.ts';
+import { eintreffen, kopie, lage, neueId, personMarker, protokolliere, type EndeGrund, type Zustand } from './zustand.ts';
 
 export type EinheitWahl = { art: 'trupp'; fahrzeug: string; trupp: string } | { art: 'personen'; ids: string[] };
 
@@ -235,8 +235,7 @@ export function personenAmStandort(z: Zustand) {
   return z.szenario.personen.filter((p) => {
     const s = z.personen.find((x) => x.id === p.id)!;
     if (s.status === 'verborgen' || s.status === 'uebergeben') return false;
-    const m = (s.status === 'gerettet' && p.markerNachRettung) || p.marker;
-    return m?.punkt === z.standort;
+    return personMarker(s, p)?.punkt === z.standort;
   });
 }
 
@@ -384,8 +383,14 @@ export function schritt(alt: Zustand, dt: number): Zustand {
     const aktion = z.szenario.aktionen.find((x) => x.id === a.aktionId)!;
     if (aktion.nachEnde === 'frei') gibFrei(z, a.id, 'erledigt');
     else a.status = 'haelt';
+    const weg = aktion.wege.find((w) => w.id === a.weg);
     wende(z, aktion.wirkungen);
-    protokolliere(z, { art: 'rueckmeldung', text: aktion.wege.find((w) => w.id === a.weg)?.rueckmeldung ?? aktion.rueckmeldung });
+    if (weg?.markerNachRettung) {
+      for (const w of aktion.wirkungen) {
+        if ('person' in w && 'status' in w && w.status === 'gerettet') z.personen.find((p) => p.id === w.person)!.markerNachRettung = weg.markerNachRettung;
+      }
+    }
+    protokolliere(z, { art: 'rueckmeldung', text: weg?.rueckmeldung ?? aktion.rueckmeldung });
   }
   if (!pause) {
     for (const r of z.regeln) {

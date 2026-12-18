@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import mvp from '../../../data/szenarien/zimmerbrand-mfh/szenario.json';
 import type { Szenario } from '../modell/typen.ts';
 import { pruefeSzenario } from '../modell/validierung.ts';
-import { befehl, starte, type EinheitWahl, type Zustand } from '../sim/index.ts';
+import { befehl, personenAmStandort, starte, type EinheitWahl, type Zustand } from '../sim/index.ts';
 import { laufe, letzte } from './hilfen.ts';
 import { FZ } from './test-szenario.ts';
 
@@ -21,6 +21,8 @@ describe('Wege mit eigenen Mitteln, Voraussetzungen und Zusatzkräften', () => {
     z = laufe(z, 241);
     expect(z.personen.find((p) => p.id === 'fenster')!.status).toBe('gerettet');
     expect(z.protokoll.some((e) => e.art === 'rueckmeldung' && e.text.includes('Fluchthaube über den Treppenraum'))).toBe(true);
+    // über den Treppenraum gerettet → steht vorne, nicht an der Rückseite
+    expect(personenAmStandort(z).map((p) => p.id)).toContain('fenster');
   });
 
   it('über den Treppenraum ohne Fluchthaube → Rückfrage', () => {
@@ -43,6 +45,7 @@ describe('Wege mit eigenen Mitteln, Voraussetzungen und Zusatzkräften', () => {
     z = laufe(z, 301);
     expect(z.personen.find((p) => p.id === 'fenster')!.status).toBe('gerettet');
     expect(dlkMa(z)!.aufgabe).toEqual({ art: 'frei' });
+    expect(personenAmStandort(z).map((p) => p.id)).not.toContain('fenster'); // Drehleiter: an der Rückseite
   });
 
   it('Drehleiter-Weg ohne freien DLK-Maschinisten → Absage', () => {

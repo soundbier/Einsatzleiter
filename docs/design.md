@@ -347,7 +347,7 @@ Für die Nachalarmierung enthält die Liste zusätzlich zu den 7 wählbaren Fahr
     }
   ],
 
-Wege können die Angaben der Aktion je Weg ergänzen oder ersetzen (alle optional): `erforderlich` (ersetzt `mittel.erforderlich`), `voraussetzung` + `rueckmeldungWennNicht` (zusätzlich zur Aktion), `innenangriff` (ersetzt den Wert der Aktion), `zusatzkraefte` (werden beim Befehl automatisch mitgebunden, z. B. Maschinist der DLK; ist keiner frei, wird abgelehnt), `rueckmeldung` (ersetzt die der Aktion) und `knopf` (eigener Aktionsknopf in Modus B). Ohne Wegangabe in Modus A nimmt die Einheit den Standardweg, sonst den ersten Weg, der mit den genannten Mitteln und der Lage machbar ist.
+Wege können die Angaben der Aktion je Weg ergänzen oder ersetzen (alle optional): `erforderlich` (ersetzt `mittel.erforderlich`), `voraussetzung` + `rueckmeldungWennNicht` (zusätzlich zur Aktion), `innenangriff` (ersetzt den Wert der Aktion), `zusatzkraefte` (werden beim Befehl automatisch mitgebunden, z. B. Maschinist der DLK; ist keiner frei, wird abgelehnt), `rueckmeldung` (ersetzt die der Aktion), `markerNachRettung` (wo über diesen Weg Gerettete danach stehen) und `knopf` (eigener Aktionsknopf in Modus B). Ohne Wegangabe in Modus A nimmt die Einheit den Standardweg, sonst den ersten Weg, der mit den genannten Mitteln und der Lage machbar ist.
 
   "regeln": [
     {

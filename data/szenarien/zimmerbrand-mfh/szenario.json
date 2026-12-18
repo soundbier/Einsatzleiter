@@ -182,6 +182,7 @@
         {
           "id": "treppenraum", "label": "über den Treppenraum", "dauer": 240,
           "erforderlich": ["pa", "fluchthaube"], "innenangriff": true,
+          "markerNachRettung": { "punkt": "vorne", "yaw": -1.25, "pitch": -0.1 },
           "rueckmeldung": "Trupp: Person aus dem 3. OG mit Fluchthaube über den Treppenraum ins Freie gebracht.",
           "knopf": "Menschenrettung 3. OG über Treppenraum (Fluchthaube)"
         }

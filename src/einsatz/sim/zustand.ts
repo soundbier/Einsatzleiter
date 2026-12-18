@@ -1,5 +1,5 @@
 import type { Lage } from '../modell/bedingungen.ts';
-import type { FahrzeugDaten, PersonStatus, Szenario, Wirkung } from '../modell/typen.ts';
+import type { FahrzeugDaten, Marker, Person, PersonStatus, Szenario, Wirkung } from '../modell/typen.ts';
 
 export type Modus = 'A' | 'B';
 
@@ -33,6 +33,13 @@ export interface PersonZustand {
   gefundenUm: number | null;
   gerettetUm: number | null;
   uebergebenUm: number | null;
+  /** Standort nach der Rettung, wenn der Rettungsweg ihn vorgibt */
+  markerNachRettung?: Marker;
+}
+
+/** Marker einer Person im aktuellen Zustand (nach der Rettung ggf. vom Rettungsweg vorgegeben). */
+export function personMarker(st: PersonZustand, p: Person): Marker | undefined {
+  return (st.status === 'gerettet' && (st.markerNachRettung ?? p.markerNachRettung)) || p.marker;
 }
 
 export type AuftragStatus = 'laeuft' | 'haelt' | 'erledigt' | 'abgebrochen';

@@ -133,6 +133,8 @@ export interface Weg {
   zusatzkraefte?: Zusatzkraft[];
   /** ersetzt `rueckmeldung` der Aktion */
   rueckmeldung?: string;
+  /** wo die über diesen Weg geretteten Personen danach stehen (ersetzt deren `markerNachRettung`) */
+  markerNachRettung?: Marker;
   /** eigener Aktionsknopf (Modus B) für diesen Weg */
   knopf?: string;
 }
