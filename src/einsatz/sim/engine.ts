@@ -1,0 +1,289 @@
+import { pruefe } from '../modell/bedingungen.ts';
+import type { Aktion } from '../modell/typen.ts';
+import { binde, einheitName, fehlendeMittel, freie, istFrei, mittelBedarf, mitgliedName, standardTrupps } from './mannschaft.ts';
+import { wende } from './wirkungen.ts';
+import { eintreffen, kopie, lage, neueId, protokolliere, type EndeGrund, type Zustand } from './zustand.ts';
+
+export type EinheitWahl = { art: 'trupp'; fahrzeug: string; trupp: string } | { art: 'personen'; ids: string[] };
+
+export type Befehl =
+  /** Modus A: geführtes Befehlsschema; leere Felder = „ohne Angabe“ */
+  | { art: 'auftrag'; einheit: EinheitWahl; auftrag: string; mittel: string[]; ziel?: string; weg?: string }
+  /** Modus B: Aktionsknopf */
+  | { art: 'aktion'; aktionId: string }
+  | { art: 'betreuung'; personId: string; mitglied?: string }
+  | { art: 'uebergabe'; personId: string }
+  | { art: 'nachalarm'; typ: string }
+  | { art: 'nachalarmRettungsdienst' }
+  | { art: 'zurueckziehen'; mitglied: string }
+  | { art: 'gehe'; punktId: string }
+  | { art: 'ansprechen'; personId: string }
+  | { art: 'abbruch' };
+
+const mittelNamen = (z: Zustand, ids: string[]) => ids.map((m) => z.fz.mittel[m] ?? m);
+
+/** Befehlssatz für Vorschau und Protokoll. */
+export function befehlssatz(einheit: string, auftrag: string, mittel: string[], ziel?: string, weg?: string): string {
+  let s = `${einheit}: ${auftrag}`;
+  if (mittel.length) s += ` mit ${mittel.length > 1 ? `${mittel.slice(0, -1).join(', ')} und ${mittel.at(-1)}` : mittel[0]}`;
+  if (ziel) s += `, Ziel ${ziel}`;
+  if (weg) s += `, ${weg}`;
+  return `${s} – vor!`;
+}
+
+function einheitIds(z: Zustand, w: EinheitWahl): string[] {
+  if (w.art === 'personen') return w.ids;
+  const t = standardTrupps(z).find((s) => s.fahrzeug === w.fahrzeug && s.trupp === w.trupp);
+  return t ? t.ids : [];
+}
+
+function abgelehnt(z: Zustand, modus: 'A' | 'B', einheit: string, auftrag: string, mittel: string[], ziel: string | undefined, weg: string | undefined, fehlend: string[], antwort: string) {
+  protokolliere(z, { art: 'befehl', modus, text: befehlssatz(einheit, auftrag, mittelNamen(z, mittel), ziel, weg), einheit, auftrag, mittel, ziel, weg, fehlend, ausgefuehrt: false });
+  protokolliere(z, { art: 'rueckmeldung', text: `${einheit}: ${antwort}` });
+}
+
+/** Gemeinsame Ausführung einer Szenario-Aktion (Modus A und B). */
+function fuehreAus(z: Zustand, modus: 'A' | 'B', aktion: Aktion, ids: string[], mittel: string[], wegId: string, fehlend: string[]): void {
+  const name = ids.length ? einheitName(z, ids) : 'Einheit';
+  const weg = aktion.wege.find((w) => w.id === wegId)!;
+  const nein = (antwort: string) => abgelehnt(z, modus, name, aktion.auftrag, mittel, aktion.ziel, weg.label, fehlend, antwort);
+
+  const soll = aktion.einheit === 'trupp' ? 2 : 1;
+  if (modus === 'B' && ids.length < soll) return nein('Keine freie Einheit verfügbar.');
+  if (ids.length !== soll) return nein(`Für diesen Auftrag wird ${soll === 2 ? 'ein Trupp (2 Personen)' : 'eine Person'} benötigt.`);
+  const mitglieder = ids.map((id) => z.mannschaft.find((m) => m.id === id));
+  if (mitglieder.some((m) => !m)) return nein('Einheit ist nicht vor Ort.');
+  if (mitglieder.some((m) => !istFrei(m!))) return nein('Einheit ist bereits gebunden.');
+  if (z.auftraege.some((a) => a.aktionId === aktion.id && a.status !== 'abgebrochen')) return nein('Auftrag läuft bereits oder ist erledigt.');
+  const bedarf = mittelBedarf(z, mittel, ids.length);
+  const fehlt = fehlendeMittel(z, bedarf);
+  if (fehlt.length) return nein(`Nicht genug Mittel verfügbar: ${fehlt.join(', ')}.`);
+  if (aktion.voraussetzung && !pruefe(aktion.voraussetzung, lage(z))) return nein(aktion.rueckmeldungWennNicht ?? 'Auftrag derzeit nicht durchführbar.');
+
+  const id = neueId(z, 'a');
+  binde(z, bedarf, 1);
+  for (const m of mitglieder) m!.aufgabe = { art: 'einsatz', auftragId: id };
+  z.auftraege.push({ id, aktionId: aktion.id, einheitName: name, einheit: ids, mittel: bedarf, weg: weg.id, start: z.zeit, ende: z.zeit + weg.dauer, status: 'laeuft' });
+  protokolliere(z, {
+    art: 'befehl', modus, text: befehlssatz(name, aktion.auftrag, mittelNamen(z, mittel), aktion.ziel, weg.label),
+    einheit: name, auftrag: aktion.auftrag, mittel, ziel: aktion.ziel, weg: weg.label, fehlend, ausgefuehrt: true,
+  });
+}
+
+function befehlA(z: Zustand, b: Extract<Befehl, { art: 'auftrag' }>): void {
+  const ids = einheitIds(z, b.einheit);
+  const name = ids.length ? einheitName(z, ids) : 'Einheit';
+  const kandidaten = z.szenario.aktionen.filter((a) => a.auftrag === b.auftrag);
+  if (!kandidaten.length) return abgelehnt(z, 'A', name, b.auftrag, b.mittel, b.ziel, b.weg, [], 'Rückfrage – diesen Auftrag kann ich hier nicht ausführen.');
+  if (!b.ziel) return abgelehnt(z, 'A', name, b.auftrag, b.mittel, b.ziel, b.weg, ['Ziel'], 'Rückfrage – wohin?');
+  const aktion = kandidaten.find((a) => a.ziel === b.ziel);
+  if (!aktion) return abgelehnt(z, 'A', name, b.auftrag, b.mittel, b.ziel, b.weg, [], 'Rückfrage – dieses Ziel passt nicht zum Auftrag.');
+  const ohne = aktion.mittel.erforderlich.filter((m) => !b.mittel.includes(m));
+  if (ohne.length) {
+    const namen = mittelNamen(z, ohne);
+    return abgelehnt(z, 'A', name, b.auftrag, b.mittel, b.ziel, b.weg, namen.map((n) => `Mittel: ${n}`), `Rückfrage – ohne ${namen.join(', ')} gehe ich da nicht vor.`);
+  }
+  const weg = b.weg ? aktion.wege.find((w) => w.label === b.weg || w.id === b.weg) : undefined;
+  if (b.weg && !weg) return abgelehnt(z, 'A', name, b.auftrag, b.mittel, b.ziel, b.weg, [], 'Rückfrage – diesen Weg gibt es nicht.');
+  fuehreAus(z, 'A', aktion, ids, b.mittel, weg?.id ?? aktion.standardWeg, weg ? [] : ['Weg']);
+}
+
+function befehlB(z: Zustand, aktionId: string): void {
+  const aktion = z.szenario.aktionen.find((a) => a.id === aktionId);
+  if (!aktion) return;
+  let ids: string[];
+  if (aktion.einheit === 'person') ids = freie(z).slice(0, 1).map((m) => m.id);
+  else {
+    const std = standardTrupps(z).find((t) => t.trupp === aktion.standardEinheit && t.frei);
+    ids = std ? std.ids : freie(z).slice(0, 2).map((m) => m.id);
+  }
+  fuehreAus(z, 'B', aktion, ids, aktion.mittel.erforderlich, aktion.standardWeg, []);
+}
+
+function eingebaut(z: Zustand, text: string, einheit: string, auftrag: string, ok: boolean, antwort: string): void {
+  protokolliere(z, { art: 'befehl', modus: '-', text, einheit, auftrag, mittel: [], fehlend: [], ausgefuehrt: ok });
+  protokolliere(z, { art: 'rueckmeldung', text: antwort });
+}
+
+function gibFrei(z: Zustand, auftragId: string, status: 'erledigt' | 'abgebrochen'): void {
+  const a = z.auftraege.find((x) => x.id === auftragId)!;
+  a.status = status;
+  binde(z, a.mittel, -1);
+  for (const m of z.mannschaft) if (m.aufgabe.art === 'einsatz' && m.aufgabe.auftragId === a.id) m.aufgabe = { art: 'frei' };
+}
+
+function beende(z: Zustand, grund: EndeGrund): void {
+  if (z.denkpause.aktiv) {
+    z.denkpausen.push({ von: z.denkpause.seit, bis: z.zeit });
+    z.denkpause.aktiv = false;
+  }
+  z.beendet = { grund, um: z.zeit };
+  protokolliere(z, { art: 'ende', grund });
+}
+
+function pruefeEnde(z: Zustand): void {
+  if (z.beendet) return;
+  if (pruefe(z.szenario.ende, lage(z))) beende(z, 'endbedingung');
+  else if (z.szenario.maxSpielzeit !== undefined && z.zeit >= z.szenario.maxSpielzeit) beende(z, 'zeit');
+}
+
+/** Personen, deren Marker am aktuellen Standort sichtbar ist. */
+export function personenAmStandort(z: Zustand) {
+  return z.szenario.personen.filter((p) => {
+    const s = z.personen.find((x) => x.id === p.id)!;
+    if (s.status === 'verborgen' || s.status === 'uebergeben') return false;
+    const m = (s.status === 'gerettet' && p.markerNachRettung) || p.marker;
+    return m?.punkt === z.standort;
+  });
+}
+
+export function befehl(alt: Zustand, b: Befehl): Zustand {
+  if (alt.beendet) return alt;
+  const z = kopie(alt);
+  switch (b.art) {
+    case 'auftrag':
+      befehlA(z, b);
+      break;
+    case 'aktion':
+      befehlB(z, b.aktionId);
+      break;
+    case 'betreuung': {
+      const p = z.personen.find((x) => x.id === b.personId);
+      const daten = z.szenario.personen.find((x) => x.id === b.personId);
+      const m = b.mitglied ? z.mannschaft.find((x) => x.id === b.mitglied) : freie(z).find((x) => x.rolle === 'Me') ?? freie(z)[0];
+      const wer = m ? mitgliedName(z, m.id) : 'Niemand';
+      const text = `${wer}: Betreuung ${daten?.name ?? b.personId}`;
+      if (!p || !daten?.betreubar || p.status === 'verborgen' || p.status === 'uebergeben') eingebaut(z, text, wer, 'Betreuung', false, 'Diese Person kann nicht betreut werden.');
+      else if (p.betreut) eingebaut(z, text, wer, 'Betreuung', false, `${daten.name} wird bereits betreut.`);
+      else if (!m || !istFrei(m)) eingebaut(z, text, wer, 'Betreuung', false, 'Keine freie Einsatzkraft für die Betreuung.');
+      else {
+        m.aufgabe = { art: 'betreuung', personId: p.id };
+        p.betreut = true;
+        eingebaut(z, text, wer, 'Betreuung', true, `${wer}: Betreue ${daten.name}.`);
+      }
+      break;
+    }
+    case 'uebergabe': {
+      const p = z.personen.find((x) => x.id === b.personId);
+      const rd = z.externe.find((e) => e.vorOrt && e.belegt < e.kapazitaet);
+      const text = `Übergabe ${p?.name ?? b.personId} an den Rettungsdienst`;
+      if (!p || p.status !== 'gerettet') eingebaut(z, text, 'Rettungsdienst', 'Übergabe', false, 'Übergabe nur für gerettete Personen möglich.');
+      else if (!rd) eingebaut(z, text, 'Rettungsdienst', 'Übergabe', false, 'Kein Rettungsmittel mit freier Kapazität vor Ort.');
+      else {
+        rd.belegt++;
+        wende(z, [{ person: p.id, status: 'uebergeben' }]);
+        p.betreut = false;
+        for (const m of z.mannschaft) if (m.aufgabe.art === 'betreuung' && m.aufgabe.personId === p.id) m.aufgabe = { art: 'frei' };
+        eingebaut(z, text, rd.typ, 'Übergabe', true, `${rd.typ}: ${p.name} übernommen.`);
+      }
+      break;
+    }
+    case 'nachalarm': {
+      const typ = z.fz.fahrzeuge.find((f) => f.typ === b.typ);
+      if (!typ) break;
+      const dauer = z.szenario.kraefte.nachalarm.je[b.typ] ?? z.szenario.kraefte.nachalarm.standard;
+      z.fahrzeuge.push({ instanzId: neueId(z, 'f'), typ: b.typ, eintreffen: z.zeit + dauer, vorOrt: false, eigenes: false });
+      eingebaut(z, `Nachalarmierung ${b.typ}`, 'Leitstelle', 'Nachalarmierung', true, `Leitstelle: ${b.typ} alarmiert, Eintreffen in ca. ${Math.round(dauer / 60)} min.`);
+      break;
+    }
+    case 'nachalarmRettungsdienst': {
+      const n = z.szenario.kraefte.rettungsdienstNachalarm;
+      z.externe.push({ id: neueId(z, 'rd'), typ: 'RTW', eintreffen: z.zeit + n.eintreffen, vorOrt: false, kapazitaet: n.kapazitaet, belegt: 0 });
+      eingebaut(z, 'Nachalarmierung RTW', 'Leitstelle', 'Nachalarmierung', true, `Leitstelle: RTW alarmiert, Eintreffen in ca. ${Math.round(n.eintreffen / 60)} min.`);
+      break;
+    }
+    case 'zurueckziehen': {
+      const m = z.mannschaft.find((x) => x.id === b.mitglied);
+      if (!m || m.aufgabe.art === 'frei') break;
+      if (m.aufgabe.art === 'betreuung') {
+        const personId = m.aufgabe.personId;
+        z.personen.find((x) => x.id === personId)!.betreut = false;
+        m.aufgabe = { art: 'frei' };
+        eingebaut(z, `${mitgliedName(z, m.id)}: Betreuung beenden`, mitgliedName(z, m.id), 'Zurückziehen', true, `${mitgliedName(z, m.id)}: Betreuung beendet, bin frei.`);
+      } else {
+        const a = z.auftraege.find((x) => x.id === (m.aufgabe as { auftragId: string }).auftragId)!;
+        gibFrei(z, a.id, a.status === 'laeuft' ? 'abgebrochen' : 'erledigt');
+        eingebaut(z, `${a.einheitName}: zurück!`, a.einheitName, 'Zurückziehen', true, `${a.einheitName}: Auftrag beendet, sind frei.`);
+      }
+      break;
+    }
+    case 'gehe': {
+      const hier = z.szenario.punkte.find((p) => p.id === z.standort)!;
+      if (!hier.verbindungen.some((v) => v.ziel === b.punktId)) break;
+      z.standort = b.punktId;
+      if (!z.besucht.includes(b.punktId)) z.besucht.push(b.punktId);
+      protokolliere(z, { art: 'erkundung', punktId: b.punktId });
+      break;
+    }
+    case 'ansprechen': {
+      if (!personenAmStandort(z).some((p) => p.id === b.personId)) break;
+      const p = z.personen.find((x) => x.id === b.personId)!;
+      if (!p.angesprochen) protokolliere(z, { art: 'ansprechen', personId: p.id });
+      p.angesprochen = true;
+      break;
+    }
+    case 'abbruch':
+      beende(z, 'abbruch');
+      return z;
+  }
+  pruefeEnde(z);
+  return z;
+}
+
+export function schritt(alt: Zustand, dt: number): Zustand {
+  if (alt.beendet || dt <= 0) return alt;
+  const z = kopie(alt);
+  z.zeit += dt;
+  const pause = z.denkpause.aktiv;
+  if (!pause) z.verschlechterungszeit += dt;
+
+  for (const f of z.fahrzeuge) {
+    if (!f.vorOrt && f.eintreffen <= z.zeit) {
+      eintreffen(z, f);
+      protokolliere(z, { art: 'eintreffen', was: f.typ });
+    }
+  }
+  for (const e of z.externe) {
+    if (!e.vorOrt && e.eintreffen <= z.zeit) {
+      e.vorOrt = true;
+      protokolliere(z, { art: 'eintreffen', was: e.typ });
+    }
+  }
+  for (const a of z.auftraege) {
+    if (a.status !== 'laeuft' || a.ende > z.zeit) continue;
+    const aktion = z.szenario.aktionen.find((x) => x.id === a.aktionId)!;
+    if (aktion.nachEnde === 'frei') gibFrei(z, a.id, 'erledigt');
+    else a.status = 'haelt';
+    wende(z, aktion.wirkungen);
+    protokolliere(z, { art: 'rueckmeldung', text: aktion.rueckmeldung });
+  }
+  if (!pause) {
+    for (const r of z.regeln) {
+      if (r.ausgeloest) continue;
+      const regel = z.szenario.regeln.find((x) => x.id === r.id)!;
+      if (!pruefe(regel.wenn, lage(z))) continue;
+      r.akkumuliert += dt;
+      if (r.akkumuliert >= regel.nachSekunden) {
+        r.ausgeloest = true;
+        wende(z, regel.wirkungen);
+        protokolliere(z, { art: 'verschlechterung', regelId: r.id, grund: regel.grund, wirkungen: regel.wirkungen });
+      }
+    }
+  }
+  pruefeEnde(z);
+  return z;
+}
+
+export function setzeDenkpause(alt: Zustand, an: boolean): Zustand {
+  if (alt.beendet || alt.denkpause.aktiv === an) return alt;
+  const z = kopie(alt);
+  if (an) z.denkpause = { aktiv: true, seit: z.zeit };
+  else {
+    z.denkpausen.push({ von: z.denkpause.seit, bis: z.zeit });
+    z.denkpause = { aktiv: false, seit: 0 };
+  }
+  protokolliere(z, { art: 'denkpause', an });
+  return z;
+}
+
+export const istBeendet = (z: Zustand): boolean => z.beendet !== null;

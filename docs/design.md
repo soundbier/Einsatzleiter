@@ -1,6 +1,6 @@
 # Einsatzleiter-Trainer – Design
 
-Stand: Phase 0. Dieses Dokument beschreibt Architektur, Datenschemata und Bildschirmaufbau. Es enthält keinen Produktcode; Typen sind als Schema-Skizzen notiert.
+Stand: Phase 3 (Ergänzungen gegenüber Phase 0 in Abschnitt 10). Dieses Dokument beschreibt Architektur, Datenschemata und Bildschirmaufbau. Es enthält keinen Produktcode; Typen sind als Schema-Skizzen notiert.
 
 ## 1. Ziele und Grenzen
 
@@ -519,3 +519,15 @@ Karteikarte (frei): Frage → [Antwort aufdecken] → Musterlösung → [gewusst
 ## 9. Blender-Werkzeug
 
 `tools/blender/render_panoramen.py` (Blender ≥ 4.0, Cycles): rendert für jedes Empty mit dem Namenspräfix `EP_` ein equirectangulares Panorama (Kamera an der Empty-Position, Panorama-Typ Equirectangular, 4096 × 2048) nach `//panoramen/<id>.jpg`. Aufruf: `blender datei.blend --background --python tools/blender/render_panoramen.py`. Die Bilder werden dann in den Szenario-Ordner kopiert und in `szenario.json` referenziert.
+
+## 10. Ergänzungen aus Phase 3
+
+- **Erkundung im Kern:** Befehle `gehe` (nur über `verbindungen`) und `ansprechen` (nur Personen am aktuellen Standort). Ereignisse `erkundung` und `ansprechen`. Das Feedback wertet besuchte/nicht besuchte Punkte, angesprochene Personen und gehörte wichtige Aussagen aus.
+- **Textfelder für die Text-UI:** `punkte[].beschreibung` (Lagebeschreibung, später Alternativtext) und `overlays[].text`. `bild` ist bis Phase 4 optional (fehlende Angabe = Hinweis, angegebene aber fehlende Datei = Fehler).
+- **Mittel:** `fahrzeuge.json` hat `mittelJePerson` (z. B. `pa`: ein Gerät pro Truppmitglied, sonst 1 je Auftrag). Neues Mittel `rauchschutzvorhang`, Rollen-Kürzel `TF` (Truppführer, TLF 3000).
+- **Bedingungen/Wirkungen erweitert:** `feuerMindestens`, `rauchHoechstens`; Wirkungen `feuerStufe`, `rauch`. Personen-Status steigt nur, er fällt nie zurück.
+- **Auftragsstatus:** `laeuft` → `haelt` (fertig, Einheit bleibt bei `nachEnde: "gebunden"`) bzw. `erledigt`; Zurückziehen → `abgebrochen` (laufend) oder `erledigt` (haltend). `aktionLaeuft` gilt für `laeuft` und `haelt`, `aktionErledigt` für `haelt` und `erledigt`.
+- **Reihenfolge in `schritt`:** Eintreffen → fertige Aufträge (Wirkungen) → Regeln (nur ohne Denkpause) → Endprüfung.
+- **Zurückziehen** wirkt über ein Mannschaftsmitglied: beendet dessen Betreuung bzw. den ganzen Auftrag seiner Einheit. Nachalarm Rettungsdienst ist ein eigener Befehl (`nachalarmRettungsdienst`).
+- **Normen:** HLF 20 ist DIN 14530-27 (nicht -26); ELW 1 nach DIN SPEC 14507-2 (Besatzung „mindestens Trupp“), MTW ohne DIN-Norm.
+

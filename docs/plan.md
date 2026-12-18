@@ -30,22 +30,15 @@ Fokus liegt auf dem Einsatzmodus. Der Fragenkatalog wird vorerst **nicht** aus d
 - Abnahme: `npm run pruefen -- scripts/testdaten/fragen-kaputt.csv` meldet Fehler; Musterfrage lässt sich beantworten; Lernstand bleibt nach Neuladen erhalten.
 
 ## Phase 3 – Einsatzmodus-Kern (ohne 360°)
-1. Norm-Recherche Fahrzeuge: Besatzung jedes Fahrzeugs gegen die DIN-Norm prüfen; nicht belegbare Werte `"unsicher": true`. Ergebnis als Tabelle im PR.
-2. `data/fahrzeuge.json` (7 wählbare Fahrzeuge + DLK 23/12) mit Rollen, Standard-Trupps, Mitteln.
-3. `src/einsatz/modell/`: Typen, Bedingungen (Auswertung), Wirkungen, Validierung mit Pfad-Fehlermeldungen und Referenzprüfung.
-4. `scripts/pruefe-inhalte.ts`: prüft `fahrzeuge.json` und alle `data/szenarien/*/szenario.json`; in `pruefen`/`build` eingebunden.
-5. `src/einsatz/sim/`: `starte`, `schritt`, `befehl`, `setzeDenkpause`, `istBeendet`; Mannschafts-Pool, Aufträge, Regeln, Nachalarm, Rettungsdienst, Endbedingungen.
-6. `src/einsatz/feedback/auswerten.ts`.
-7. Unit-Tests (Vitest), mindestens:
-   - Pool: Trupp nur mit 2 freien Personen; Betreuung bindet; Zurückziehen gibt frei.
-   - Regeln: Akkumulator wächst nur, solange Bedingung wahr; löst genau einmal aus.
-   - Denkpause: Spielzeit und Aufträge laufen, Verschlechterung steht; Pausen werden protokolliert.
-   - Nachalarm: Eintreffen nach Szenario-Zeit, Mannschaft/Mittel kommen in den Pool.
-   - Befehl Modus A: fehlendes Ziel/erforderliches Mittel → Rückfrage, nicht ausgeführt; fehlender Weg → Standardweg, als unvollständig protokolliert.
-   - Ende: Endbedingung erfüllt → beendet; Feedback enthält Personen, Verschlechterungen, Zeitstrahl, Denkpausen.
-   - Validierung: kaputtes Szenario liefert erwartete Fehler.
-8. Test-Szenario (klein, nur für Tests unter `src/einsatz/__tests__/`) und erstes Gerüst des MVP-Szenarios ohne Bilder.
-9. Minimale Text-UI (Startmenü → Alarm → Liste statt Panorama → Feedback), damit der Kern in der Vorschau testbar ist.
+1. [x] Norm-Recherche Fahrzeuge (Tabelle im PR); nicht belegbare Werte `"unsicher": true`.
+2. [x] `data/fahrzeuge.json` (7 wählbare Fahrzeuge + DLK 23/12) mit Rollen, Standard-Trupps, Mitteln.
+3. [x] `src/einsatz/modell/`: Typen, Bedingungen, Validierung mit Pfad-Fehlermeldungen und Referenzprüfung (Wirkungen liegen in `sim/wirkungen.ts`, weil sie den Sim-Zustand verändern).
+4. [x] `scripts/pruefe-inhalte.ts`; in `pruefen`/`build` eingebunden.
+5. [x] `src/einsatz/sim/`: `starte`, `schritt`, `befehl`, `setzeDenkpause`, `istBeendet`; Pool, Aufträge, Regeln, Nachalarm, Rettungsdienst, Ende; zusätzlich Erkundung (`gehe`, `ansprechen`).
+6. [x] `src/einsatz/feedback/auswerten.ts` (inkl. Erkundungs-Auswertung).
+7. [x] Unit-Tests: Pool, Regeln, Denkpause, Nachalarm, Befehl Modus A/B, Ende/Feedback, Validierung, MVP-Durchlauf.
+8. [x] Test-Szenario `src/einsatz/__tests__/test-szenario.ts`; MVP-Szenario-Gerüst ohne Bilder (Punkte mit Lagebeschreibung, Personen, Aktionen, Regeln, Kräfte, Ende).
+9. [x] Text-UI: Startmenü → Alarm → Szene (Erkundung als Text statt Panorama) → Feedback.
 - Abnahme: `npm test` grün; Einsatz in der Vorschau per Text-UI von Alarm bis Feedback durchspielbar.
 
 ## Phase 4 – 360°-Ansicht und spielbares MVP-Szenario
@@ -54,7 +47,7 @@ Fokus liegt auf dem Einsatzmodus. Der Fragenkatalog wird vorerst **nicht** aus d
 3. Szene-Layout nach design.md 7.4: Uhr, Denkpause, Mannschaft, Befehl A (5 Schritte + Vorschau) / B (Knöpfe), Nachalarm, Meldungen.
 4. Feedback-Bildschirm nach design.md 7.5.
 5. Panoramen: CC0 von Poly Haven herunterladen; falls nicht erreichbar, Platzhalter-Panoramen (equirectangular, 4096 × 2048) einmalig erzeugen und committen. Overlays als transparente PNG.
-6. MVP-Szenario `data/szenarien/zimmerbrand-mfh/szenario.json` vollständig ausarbeiten (Punkte, Personen, Aussagen, Aktionen, Regeln, Kräfte, Ende).
+6. MVP-Szenario `data/szenarien/zimmerbrand-mfh/szenario.json` fertig ausarbeiten (Bilder/Overlays eintragen, Texte und Zeiten feinjustieren). Ab hier fehlendes `bild` als Fehler statt Hinweis werten.
 7. `tools/blender/render_panoramen.py` + kurze Anleitung im README.
 8. Durchspiel-Test: Szenario automatisiert über die Sim-Funktionen von Alarm bis Ende spielen (Vitest).
 - Abnahme: In der Vorschau spielbar von Alarm bis Feedback in Modus A und B.

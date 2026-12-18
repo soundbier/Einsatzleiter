@@ -1,4 +1,5 @@
 import './styles/app.css';
+import { zeigeEinsatzmodus } from './einsatz/ui/einsatz.ts';
 import { zeigeFragenmodus } from './fragen/ui.ts';
 import { parseRoute, routeHref, type Route } from './router.ts';
 
@@ -25,23 +26,27 @@ function startseite(): string {
   </main>`;
 }
 
-function platzhalter(titel: string, phase: number): string {
-  return `${kopf(titel, true)}<main class="platzhalter"><p>Folgt in Phase ${phase}.</p></main>`;
-}
-
-const SEITEN: Record<Route, (ziel: HTMLElement) => void> = {
-  start: (ziel) => (ziel.innerHTML = startseite()),
-  fragen: (ziel) => {
-    ziel.innerHTML = kopf('Fragenmodus', true);
+/** Baut eine Seite mit Kopfzeile; der Rückgabewert räumt beim Seitenwechsel auf (z. B. Einsatz-Uhr). */
+function mitKopf(titel: string, inhalt: (ziel: HTMLElement) => (() => void) | void) {
+  return (ziel: HTMLElement) => {
+    ziel.innerHTML = kopf(titel, true);
     const rumpf = document.createElement('div');
     ziel.append(rumpf);
-    zeigeFragenmodus(rumpf);
-  },
-  einsatz: (ziel) => (ziel.innerHTML = platzhalter('Einsatzmodus', 3)),
+    return inhalt(rumpf);
+  };
+}
+
+const SEITEN: Record<Route, (ziel: HTMLElement) => (() => void) | void> = {
+  start: (ziel) => void (ziel.innerHTML = startseite()),
+  fragen: mitKopf('Fragenmodus', zeigeFragenmodus),
+  einsatz: mitKopf('Einsatzmodus', zeigeEinsatzmodus),
 };
 
+let aufraeumen: (() => void) | void;
+
 function render(): void {
-  SEITEN[parseRoute(location.hash)](app);
+  aufraeumen?.();
+  aufraeumen = SEITEN[parseRoute(location.hash)](app);
 }
 
 window.addEventListener('hashchange', render);
