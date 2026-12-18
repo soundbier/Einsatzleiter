@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "pruefen": "node scripts/pruefe-fragen.ts && node scripts/pruefe-inhalte.ts",
+    "build": "npm run pruefen && tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run"
   },

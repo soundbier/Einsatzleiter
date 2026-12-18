@@ -1,0 +1,24 @@
+import fahrzeugeJson from '../../../data/fahrzeuge.json';
+import type { FahrzeugDaten, Szenario } from '../modell/typen.ts';
+import { pruefeFahrzeuge, pruefeSzenario } from '../modell/validierung.ts';
+
+export const FAHRZEUGE = fahrzeugeJson as FahrzeugDaten;
+
+const dateien = import.meta.glob('/data/szenarien/*/szenario.json', { eager: true, import: 'default' });
+
+/** Alle gültigen Szenarien; ungültige werden übersprungen und in der Konsole gemeldet. */
+export function ladeSzenarien(): Szenario[] {
+  const fz = pruefeFahrzeuge(FAHRZEUGE);
+  if (fz.fehler.length) {
+    console.error('fahrzeuge.json ungültig:', fz.fehler);
+    return [];
+  }
+  return Object.entries(dateien).flatMap(([pfad, s]) => {
+    const r = pruefeSzenario(s, FAHRZEUGE);
+    if (r.fehler.length) {
+      console.error(`${pfad} ungültig:`, r.fehler);
+      return [];
+    }
+    return [s as Szenario];
+  });
+}

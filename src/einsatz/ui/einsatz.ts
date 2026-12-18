@@ -1,0 +1,308 @@
+import { esc } from '../../shared/html.ts';
+import { pruefe } from '../modell/bedingungen.ts';
+import type { Szenario } from '../modell/typen.ts';
+import {
+  befehl, befehlssatz, einheitName, istBeendet, mitgliedName, personenAmStandort, schritt, setzeDenkpause, standardTrupps, starte,
+  type Befehl, type EinheitWahl, type Ereignis, type Modus, type Zustand,
+} from '../sim/index.ts';
+import { lage } from '../sim/zustand.ts';
+import { mmss } from '../feedback/auswerten.ts';
+import { FAHRZEUGE, ladeSzenarien } from './daten.ts';
+import { feedbackHtml } from './feedback.ts';
+
+const TAKT_MS = 250;
+
+interface FormA {
+  einheit: string; // '' | 'trupp:<fz>:<trupp>' | 'bilden' | 'person'
+  p1: string;
+  p2: string;
+  auftrag: string;
+  mittel: string[];
+  ziel: string;
+  weg: string;
+}
+const leeresFormular = (): FormA => ({ einheit: '', p1: '', p2: '', auftrag: '', mittel: [], ziel: '', weg: '' });
+
+const option = (wert: string, text: string, gewaehlt: string, aus = false) =>
+  `<option value="${esc(wert)}" ${wert === gewaehlt ? 'selected' : ''} ${aus ? 'disabled' : ''}>${esc(text)}</option>`;
+
+/** Baut den Einsatzmodus in `ziel` auf; gibt eine Aufräumfunktion zurück (stoppt die Uhr). */
+export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
+  const szenarien = ladeSzenarien();
+  let timer: ReturnType<typeof setInterval> | undefined;
+  const stoppe = () => timer !== undefined && clearInterval(timer);
+
+  let wahlFahrzeug = 'LF 20';
+  let wahlModus: Modus = 'A';
+
+  // ---------- Startmenü ----------
+  function startmenue(): void {
+    stoppe();
+    if (!szenarien.length) {
+      ziel.innerHTML = '<main class="platzhalter"><p>Kein gültiges Szenario gefunden.</p></main>';
+      return;
+    }
+    const fz = FAHRZEUGE.fahrzeuge.filter((f) => f.eigenesFahrzeugWaehlbar);
+    ziel.innerHTML = `<main class="einsatz-start">
+      <h2>Eigenes Fahrzeug</h2>
+      <div class="wahl">${fz.map((f) => `<label><input type="radio" name="fz" value="${esc(f.typ)}" ${f.typ === wahlFahrzeug ? 'checked' : ''} /> ${esc(f.typ)} <small>${f.besatzung.fuehrer}/${f.besatzung.mannschaft}</small></label>`).join('')}</div>
+      <h2>Befehlsmodus</h2>
+      <div class="wahl spalte">
+        <label><input type="radio" name="modus" value="A" ${wahlModus === 'A' ? 'checked' : ''} /> A – geführtes Befehlsmenü (Einheit, Auftrag, Mittel, Ziel, Weg)</label>
+        <label><input type="radio" name="modus" value="B" ${wahlModus === 'B' ? 'checked' : ''} /> B – fertige Aktionsknöpfe</label>
+      </div>
+      <button type="button" class="knopf gross" data-aktion="alarm">Alarm auslösen</button>
+    </main>`;
+    ziel.querySelector('[data-aktion="alarm"]')!.addEventListener('click', () => {
+      wahlFahrzeug = ziel.querySelector<HTMLInputElement>('input[name="fz"]:checked')!.value;
+      wahlModus = ziel.querySelector<HTMLInputElement>('input[name="modus"]:checked')!.value as Modus;
+      alarm(szenarien[Math.floor(Math.random() * szenarien.length)]);
+    });
+  }
+
+  // ---------- Alarm ----------
+  function alarm(s: Szenario): void {
+    const mit = [...s.kraefte.alarmiert.map((a) => a.typ), ...s.kraefte.rettungsdienst.map((r) => r.typ)];
+    ziel.innerHTML = `<main class="alarm">
+      <div class="alarm-karte">
+        <p class="alarm-titel">ALARM</p>
+        <h2>${esc(s.alarm.stichwort)}</h2>
+        <p class="adresse">${esc(s.alarm.adresse)}</p>
+        <p>${esc(s.alarm.meldebild)}</p>
+        ${mit.length ? `<p class="leise">Mitalarmiert: ${esc(mit.join(', '))}</p>` : ''}
+        <button type="button" class="knopf gross" data-aktion="ausruecken">Ausrücken</button>
+      </div>
+    </main>`;
+    ziel.querySelector('[data-aktion="ausruecken"]')!.addEventListener('click', () => szene(starte(s, FAHRZEUGE, { fahrzeug: wahlFahrzeug, modus: wahlModus })));
+  }
+
+  // ---------- Szene ----------
+  function szene(start: Zustand): void {
+    let z = start;
+    let form = leeresFormular();
+    let signatur = '';
+    let zuletzt = performance.now();
+
+    ziel.innerHTML = `<main class="szene">
+      <div class="szene-kopf">
+        <span class="uhr" data-uhr>00:00</span>
+        <button type="button" class="umschalter" data-aktion="denkpause"></button>
+        <span class="standort" data-standort></span>
+        <button type="button" class="knopf leise klein" data-aktion="beenden">Übung beenden</button>
+      </div>
+      <section class="erkundung" data-erkundung></section>
+      <section class="meldungen" data-meldungen></section>
+      <aside class="seitenleiste">
+        <section data-mannschaft></section>
+        <section class="befehl" data-befehl></section>
+        <section data-nachalarm></section>
+      </aside>
+    </main>`;
+    const wurzel = ziel.querySelector<HTMLElement>('main.szene')!;
+    const teil = (n: string) => wurzel.querySelector<HTMLElement>(`[data-${n}]`)!;
+
+    const tue = (b: Befehl) => {
+      z = befehl(z, b);
+      zeichne(true);
+    };
+
+    function zeichneErkundung(): void {
+      const s = z.szenario;
+      const punkt = s.punkte.find((p) => p.id === z.standort)!;
+      const l = lage(z);
+      const sicht = s.overlays.filter((o) => o.punkt === punkt.id && (!o.sichtbarWenn || pruefe(o.sichtbarWenn, l)));
+      const personen = personenAmStandort(z).map((p) => {
+        const st = z.personen.find((x) => x.id === p.id)!;
+        const knoepfe = [
+          !st.angesprochen && `<button type="button" class="knopf klein" data-ansprechen="${p.id}">Ansprechen</button>`,
+          p.betreubar && !st.betreut && `<button type="button" class="knopf klein leise" data-betreuung="${p.id}">Betreuung zuweisen</button>`,
+          st.status === 'gerettet' && `<button type="button" class="knopf klein leise" data-uebergabe="${p.id}">An Rettungsdienst übergeben</button>`,
+        ].filter(Boolean).join(' ');
+        const aussagen = st.angesprochen ? `<ul class="aussagen">${p.aussagen.map((a) => `<li>„${esc(a.text)}“</li>`).join('')}</ul>` : '';
+        return `<li class="person"><strong>${esc(p.name)}</strong>${st.betreut ? ' <span class="marke-text">betreut</span>' : ''} ${knoepfe}${aussagen}</li>`;
+      });
+      teil('standort').textContent = `Standort: ${punkt.name}`;
+      teil('erkundung').innerHTML = `
+        <h2>${esc(punkt.name)}</h2>
+        <p class="lage">${esc(punkt.beschreibung)}</p>
+        ${sicht.length ? `<ul class="sicht">${sicht.map((o) => `<li class="${o.art}">${esc(o.text)}</li>`).join('')}</ul>` : ''}
+        ${personen.length ? `<h3>Personen</h3><ul class="personen">${personen.join('')}</ul>` : ''}
+        <h3>Weitergehen</h3>
+        <div class="wege">${punkt.verbindungen.map((v) => `<button type="button" class="knopf leise" data-gehe="${v.ziel}">➜ ${esc(v.label)}</button>`).join('')}</div>`;
+    }
+
+    function zeichneMeldungen(): void {
+      const text = (e: Ereignis) => {
+        if (e.art === 'rueckmeldung' || e.art === 'meldung') return e.text;
+        if (e.art === 'eintreffen') return `Eingetroffen: ${e.was}`;
+        if (e.art === 'befehl') return `Befehl: ${e.text}`;
+        return '';
+      };
+      const zeilen = [...z.protokoll].reverse().filter((e) => text(e)).slice(0, 40);
+      teil('meldungen').innerHTML = `<h3>Meldungen</h3><ol>${zeilen.map((e) => `<li class="${e.art}"><span class="t">${mmss(e.t)}</span>${esc(text(e))}</li>`).join('')}</ol>`;
+    }
+
+    function aufgabeText(m: Zustand['mannschaft'][number]): string {
+      if (m.aufgabe.art === 'frei') return 'frei';
+      if (m.aufgabe.art === 'betreuung') {
+        const id = m.aufgabe.personId;
+        return `Betreuung: ${z.szenario.personen.find((p) => p.id === id)!.name}`;
+      }
+      const id = m.aufgabe.auftragId;
+      const a = z.auftraege.find((x) => x.id === id)!;
+      const aktion = z.szenario.aktionen.find((x) => x.id === a.aktionId)!;
+      return `${aktion.auftrag} ${aktion.ziel}${a.status === 'laeuft' ? ` (noch ${mmss(a.ende - z.zeit)})` : ''}`;
+    }
+
+    function zeichneMannschaft(): void {
+      const gruppen = z.fahrzeuge.filter((f) => f.vorOrt).map((f) => {
+        const ms = z.mannschaft.filter((m) => m.fahrzeug === f.instanzId);
+        return `<h4>${esc(f.typ)}${f.eigenes ? '' : ` (${f.instanzId})`}</h4><table>${ms.map((m) => `<tr class="${m.aufgabe.art}">
+          <td>${esc(m.rolle)}</td><td data-aufgabe="${m.id}">${esc(aufgabeText(m))}</td>
+          <td>${m.aufgabe.art === 'frei' ? '' : `<button type="button" class="mini" data-zurueck="${m.id}" title="Einheit zurückziehen">↩</button>`}</td></tr>`).join('')}</table>`;
+      });
+      const mittel = Object.entries(z.mittel).map(([id, m]) => `${esc(FAHRZEUGE.mittel[id] ?? id)} ${m.gesamt - m.gebunden}/${m.gesamt}`);
+      teil('mannschaft').innerHTML = `<h3>Mannschaft</h3>${gruppen.join('')}<p class="mittel"><strong>Mittel frei:</strong> ${mittel.join(' · ') || '–'}</p>`;
+    }
+
+    // --- Befehl Modus A ---
+    function einheitAusForm(): { wahl?: EinheitWahl; name: string } {
+      if (form.einheit.startsWith('trupp:')) {
+        const [, fahrzeug, trupp] = form.einheit.split(':');
+        const t = standardTrupps(z).find((x) => x.fahrzeug === fahrzeug && x.trupp === trupp);
+        return { wahl: { art: 'trupp', fahrzeug, trupp }, name: t?.name ?? trupp };
+      }
+      const ids = (form.einheit === 'bilden' ? [form.p1, form.p2] : form.einheit === 'person' ? [form.p1] : []).filter(Boolean);
+      return ids.length ? { wahl: { art: 'personen', ids }, name: einheitName(z, ids) } : { name: '' };
+    }
+
+    function zeichneBefehlA(): void {
+      const aktionen = z.szenario.aktionen;
+      const auftraege = [...new Set(aktionen.map((a) => a.auftrag))];
+      const passend = aktionen.filter((a) => a.auftrag === form.auftrag);
+      const mittel = [...new Set(passend.flatMap((a) => a.mittel.optionen))];
+      const aktion = passend.find((a) => a.ziel === form.ziel);
+      const freieM = z.mannschaft.filter((m) => m.aufgabe.art === 'frei');
+      const personWahl = (feld: 'p1' | 'p2') => `<select data-form="${feld}">${option('', '– Person –', form[feld])}${freieM.map((m) => option(m.id, mitgliedName(z, m.id), form[feld])).join('')}</select>`;
+      const e = einheitAusForm();
+      const vorschau = e.name && form.auftrag
+        ? befehlssatz(e.name, form.auftrag, form.mittel.map((m) => FAHRZEUGE.mittel[m] ?? m), form.ziel || undefined, aktion?.wege.find((w) => w.id === form.weg)?.label)
+        : '';
+      teil('befehl').innerHTML = `<h3>Befehl</h3>
+        <label>1 Einheit <select data-form="einheit">${option('', '– wählen –', form.einheit)}
+          ${standardTrupps(z).map((t) => option(`trupp:${t.fahrzeug}:${t.trupp}`, t.name + (t.frei ? '' : ' (gebunden)'), form.einheit, !t.frei)).join('')}
+          ${option('bilden', 'Trupp bilden …', form.einheit)}${option('person', 'Einzelperson …', form.einheit)}</select></label>
+        ${form.einheit === 'bilden' ? `<div class="reihe">${personWahl('p1')}${personWahl('p2')}</div>` : form.einheit === 'person' ? personWahl('p1') : ''}
+        <label>2 Auftrag <select data-form="auftrag">${option('', '– wählen –', form.auftrag)}${auftraege.map((a) => option(a, a, form.auftrag)).join('')}</select></label>
+        <fieldset><legend>3 Mittel</legend>${mittel.length ? mittel.map((m) => `<label class="inline"><input type="checkbox" data-mittel="${m}" ${form.mittel.includes(m) ? 'checked' : ''} /> ${esc(FAHRZEUGE.mittel[m] ?? m)}</label>`).join('') : '<span class="leise">–</span>'}</fieldset>
+        <label>4 Ziel <select data-form="ziel">${option('', 'ohne Angabe', form.ziel)}${passend.map((a) => option(a.ziel, a.ziel, form.ziel)).join('')}</select></label>
+        <label>5 Weg <select data-form="weg">${option('', 'ohne Angabe', form.weg)}${(aktion?.wege ?? []).map((w) => option(w.id, w.label, form.weg)).join('')}</select></label>
+        <p class="vorschau">${vorschau ? `„${esc(vorschau)}“` : '<span class="leise">Befehlsvorschau</span>'}</p>
+        <button type="button" class="knopf" data-aktion="befehl-a" ${e.wahl && form.auftrag ? '' : 'disabled'}>Befehl geben</button>`;
+    }
+
+    function zeichneBefehlB(): void {
+      teil('befehl').innerHTML = `<h3>Befehl</h3><div class="knopfliste">${z.szenario.aktionen
+        .map((a) => `<button type="button" class="knopf leise" data-aktion-b="${a.id}">${esc(a.knopf)}</button>`).join('')}</div>`;
+    }
+
+    function zeichneNachalarm(): void {
+      const anfahrt = [
+        ...z.fahrzeuge.filter((f) => !f.vorOrt).map((f) => ({ was: f.typ, t: f.eintreffen })),
+        ...z.externe.filter((e) => !e.vorOrt).map((e) => ({ was: e.typ, t: e.eintreffen })),
+      ];
+      teil('nachalarm').innerHTML = `<h3>Nachalarmieren</h3>
+        <div class="reihe"><select data-nachalarm-typ>${FAHRZEUGE.fahrzeuge.map((f) => option(f.typ, f.typ, '')).join('')}</select>
+        <button type="button" class="knopf klein" data-aktion="nachalarm">Alarmieren</button>
+        <button type="button" class="knopf klein leise" data-aktion="nachalarm-rd">RTW</button></div>
+        ${anfahrt.length ? `<p class="anfahrt">${anfahrt.map((a) => `Anfahrt ${esc(a.was)}: <span data-eintreffen="${a.t}">${mmss(a.t - z.zeit)}</span>`).join('<br />')}</p>` : ''}`;
+    }
+
+    function zeichneUhr(): void {
+      teil('uhr').textContent = mmss(z.zeit);
+      const k = wurzel.querySelector<HTMLElement>('[data-aktion="denkpause"]')!;
+      k.textContent = z.denkpause.aktiv ? '⏸ Denkpause an' : '⏸ Denkpause aus';
+      k.classList.toggle('an', z.denkpause.aktiv);
+      for (const el of wurzel.querySelectorAll<HTMLElement>('[data-eintreffen]')) el.textContent = mmss(Math.max(0, Number(el.dataset.eintreffen) - z.zeit));
+      for (const el of wurzel.querySelectorAll<HTMLElement>('[data-aufgabe]')) {
+        const m = z.mannschaft.find((x) => x.id === el.dataset.aufgabe);
+        if (m) el.textContent = aufgabeText(m);
+      }
+    }
+
+    function zeichne(alles = false): void {
+      if (istBeendet(z)) {
+        stoppe();
+        ziel.innerHTML = feedbackHtml(z);
+        ziel.querySelector('[data-aktion="neu"]')!.addEventListener('click', startmenue);
+        return;
+      }
+      const neu = `${z.protokoll.length}|${z.standort}|${z.personen.map((p) => +p.angesprochen).join('')}`;
+      if (alles || neu !== signatur) {
+        signatur = neu;
+        zeichneErkundung();
+        zeichneMeldungen();
+        zeichneMannschaft();
+        if (z.modus === 'A') zeichneBefehlA();
+        else zeichneBefehlB();
+        zeichneNachalarm();
+      }
+      zeichneUhr();
+    }
+
+    wurzel.addEventListener('change', (ev) => {
+      const el = ev.target as HTMLInputElement | HTMLSelectElement;
+      if (el.dataset.form) {
+        const feld = el.dataset.form as keyof FormA;
+        if (feld === 'mittel') return;
+        (form[feld] as string) = el.value;
+        if (feld === 'einheit') form.p1 = form.p2 = '';
+        if (feld === 'auftrag') Object.assign(form, { mittel: [], ziel: '', weg: '' });
+        if (feld === 'ziel') form.weg = '';
+        zeichneBefehlA();
+      } else if (el.dataset.mittel) {
+        const m = el.dataset.mittel;
+        form.mittel = (el as HTMLInputElement).checked ? [...form.mittel, m] : form.mittel.filter((x) => x !== m);
+        zeichneBefehlA();
+      }
+    });
+
+    wurzel.addEventListener('click', (ev) => {
+      const el = (ev.target as HTMLElement).closest<HTMLElement>('button');
+      if (!el || istBeendet(z)) return;
+      const d = el.dataset;
+      if (d.gehe) tue({ art: 'gehe', punktId: d.gehe });
+      else if (d.ansprechen) tue({ art: 'ansprechen', personId: d.ansprechen });
+      else if (d.betreuung) tue({ art: 'betreuung', personId: d.betreuung });
+      else if (d.uebergabe) tue({ art: 'uebergabe', personId: d.uebergabe });
+      else if (d.zurueck) tue({ art: 'zurueckziehen', mitglied: d.zurueck });
+      else if (d.aktionB) tue({ art: 'aktion', aktionId: d.aktionB });
+      else if (d.aktion === 'denkpause') {
+        z = setzeDenkpause(z, !z.denkpause.aktiv);
+        zeichne();
+      } else if (d.aktion === 'beenden') tue({ art: 'abbruch' });
+      else if (d.aktion === 'nachalarm') tue({ art: 'nachalarm', typ: wurzel.querySelector<HTMLSelectElement>('[data-nachalarm-typ]')!.value });
+      else if (d.aktion === 'nachalarm-rd') tue({ art: 'nachalarmRettungsdienst' });
+      else if (d.aktion === 'befehl-a') {
+        const e = einheitAusForm();
+        if (!e.wahl) return;
+        const aktion = z.szenario.aktionen.find((a) => a.auftrag === form.auftrag && a.ziel === form.ziel);
+        const weg = aktion?.wege.find((w) => w.id === form.weg)?.label;
+        const b: Befehl = { art: 'auftrag', einheit: e.wahl, auftrag: form.auftrag, mittel: form.mittel, ziel: form.ziel || undefined, weg };
+        form = leeresFormular();
+        tue(b);
+      }
+    });
+
+    zeichne(true);
+    timer = setInterval(() => {
+      const jetzt = performance.now();
+      z = schritt(z, (jetzt - zuletzt) / 1000);
+      zuletzt = jetzt;
+      zeichne();
+    }, TAKT_MS);
+  }
+
+  startmenue();
+  return stoppe;
+}

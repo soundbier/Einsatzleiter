@@ -1,0 +1,163 @@
+// Datenschemata für fahrzeuge.json und szenario.json (siehe docs/design.md, Abschnitt 6).
+
+export interface Unsicher {
+  unsicher?: boolean;
+}
+
+export interface FahrzeugTyp {
+  typ: string;
+  name: string;
+  norm: string;
+  eigenesFahrzeugWaehlbar: boolean;
+  besatzung: { fuehrer: number; mannschaft: number } & Unsicher;
+  fuehrerRolle: string;
+  rollen: string[];
+  trupps: Record<string, string[]>;
+  mittel: ({ id: string; anzahl: number } & Unsicher)[];
+  wassertank?: { liter: number } & Unsicher;
+}
+
+export interface FahrzeugDaten {
+  schemaVersion: 1;
+  rollen: Record<string, string>;
+  mittel: Record<string, string>;
+  mittelJePerson: string[];
+  fahrzeuge: FahrzeugTyp[];
+}
+
+export const PERSON_STATUS = ['verborgen', 'sichtbar', 'gefunden', 'gerettet', 'uebergeben'] as const;
+export type PersonStatus = (typeof PERSON_STATUS)[number];
+
+export type Bedingung =
+  | { alle: Bedingung[] }
+  | { eine: Bedingung[] }
+  | { nicht: Bedingung }
+  | { person: string; status: PersonStatus }
+  | { person: string; betreut: boolean }
+  | { person: string; zustandMindestens: string }
+  | { bereich: string; feuerHoechstens: number }
+  | { bereich: string; feuerMindestens: number }
+  | { bereich: string; rauchHoechstens: number }
+  | { bereich: string; rauchMindestens: number }
+  | { bereich: string; gelueftet: boolean }
+  | { aktionLaeuft: string }
+  | { aktionErledigt: string }
+  | { fahrzeugVorOrt: string }
+  | { rettungsdienstVorOrt: boolean }
+  | { alleBetroffenen: PersonStatus };
+
+export type Wirkung =
+  | { person: string; status: Exclude<PersonStatus, 'verborgen'> }
+  | { person: string; zustand: string }
+  | { person: string; zustandStufe: number }
+  | { bereich: string; feuer: number }
+  | { bereich: string; feuerStufe: number }
+  | { bereich: string; rauch: number }
+  | { bereich: string; rauchStufe: number }
+  | { bereich: string; gelueftet: boolean }
+  | { meldung: string };
+
+export interface Blick {
+  yaw: number;
+  pitch: number;
+}
+export interface Marker extends Blick {
+  punkt: string;
+}
+
+export interface Punkt {
+  id: string;
+  name: string;
+  /** Lagebeschreibung in Textform (Text-UI, später Alternativtext zum Panorama) */
+  beschreibung: string;
+  bild?: string;
+  start?: boolean;
+  blick?: Blick;
+  verbindungen: ({ ziel: string; label: string } & Partial<Blick>)[];
+}
+
+export interface Bereich {
+  id: string;
+  name: string;
+  feuer: number;
+  rauch: number;
+  gelueftet: boolean;
+}
+
+export interface Overlay extends Blick {
+  punkt: string;
+  art: 'rauch' | 'feuer' | 'gefahr';
+  /** Text für die Text-UI, z. B. „Dichter Rauch aus Fenster 2. OG“ */
+  text: string;
+  bild?: string;
+  breite?: number;
+  hoehe?: number;
+  sichtbarWenn: Bedingung | null;
+}
+
+export interface Person {
+  id: string;
+  name: string;
+  art: 'zeuge' | 'betroffener';
+  status: PersonStatus;
+  zustand: string;
+  betreubar: boolean;
+  marker?: Marker;
+  markerNachRettung?: Marker;
+  aussagen: { text: string; wichtig: boolean }[];
+}
+
+export interface Weg {
+  id: string;
+  label: string;
+  dauer: number;
+}
+
+export interface Aktion {
+  id: string;
+  auftrag: string;
+  ziel: string;
+  einheit: 'trupp' | 'person';
+  standardEinheit?: string;
+  mittel: { erforderlich: string[]; optionen: string[] };
+  wege: Weg[];
+  standardWeg: string;
+  voraussetzung: Bedingung | null;
+  rueckmeldungWennNicht: string | null;
+  wirkungen: Wirkung[];
+  rueckmeldung: string;
+  nachEnde: 'frei' | 'gebunden';
+  knopf: string;
+}
+
+export interface Regel {
+  id: string;
+  wenn: Bedingung;
+  nachSekunden: number;
+  wirkungen: Wirkung[];
+  grund: string;
+}
+
+export interface Kraefte {
+  alarmiert: { typ: string; eintreffen: number }[];
+  nachalarm: { standard: number; je: Record<string, number> };
+  rettungsdienst: { id: string; typ: string; eintreffen: number; kapazitaet: number }[];
+  rettungsdienstNachalarm: { eintreffen: number; kapazitaet: number };
+}
+
+export interface Szenario {
+  schemaVersion: 1;
+  id: string;
+  titel: string;
+  alarm: { stichwort: string; meldebild: string; adresse: string };
+  maxSpielzeit?: number;
+  zustaende: string[];
+  punkte: Punkt[];
+  bereiche: Bereich[];
+  overlays: Overlay[];
+  personen: Person[];
+  aktionen: Aktion[];
+  regeln: Regel[];
+  kraefte: Kraefte;
+  ende: Bedingung;
+}

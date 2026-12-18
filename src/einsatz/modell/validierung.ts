@@ -1,0 +1,391 @@
+import { PERSON_STATUS, type FahrzeugDaten } from './typen.ts';
+
+export interface Pruefergebnis {
+  fehler: string[];
+  /** Nicht blockierend, z. B. fehlende Bilder solange es nur die Text-UI gibt */
+  hinweise: string[];
+}
+
+type O = Record<string, unknown>;
+
+/** Kleiner Helfer: prüft Felder und sammelt Meldungen mit Pfad (z. B. `aktionen[3].wege[0].dauer`). */
+class Pruefer {
+  fehler: string[] = [];
+  hinweise: string[] = [];
+  melde(pfad: string, text: string) {
+    this.fehler.push(`${pfad}: ${text}`);
+  }
+  obj(v: unknown, pfad: string): v is O {
+    if (v && typeof v === 'object' && !Array.isArray(v)) return true;
+    this.melde(pfad, 'Objekt erwartet');
+    return false;
+  }
+  str(o: O, k: string, pfad: string, optional = false): string | undefined {
+    const v = o[k];
+    if (v === undefined && optional) return undefined;
+    if (typeof v === 'string' && v.trim() !== '') return v;
+    this.melde(`${pfad}.${k}`, 'Text erwartet');
+    return undefined;
+  }
+  zahl(o: O, k: string, pfad: string, { min = -Infinity, positiv = false, ganz = false, optional = false } = {}): number | undefined {
+    const v = o[k];
+    if (v === undefined && optional) return undefined;
+    if (typeof v !== 'number' || !Number.isFinite(v)) this.melde(`${pfad}.${k}`, 'Zahl erwartet');
+    else if (positiv && v <= 0) this.melde(`${pfad}.${k}`, 'Zahl > 0 erwartet');
+    else if (v < min) this.melde(`${pfad}.${k}`, `Zahl ≥ ${min} erwartet`);
+    else if (ganz && !Number.isInteger(v)) this.melde(`${pfad}.${k}`, 'ganze Zahl erwartet');
+    else return v;
+    return undefined;
+  }
+  bool(o: O, k: string, pfad: string, optional = false): boolean | undefined {
+    const v = o[k];
+    if (v === undefined && optional) return undefined;
+    if (typeof v === 'boolean') return v;
+    this.melde(`${pfad}.${k}`, 'true/false erwartet');
+    return undefined;
+  }
+  liste(o: O, k: string, pfad: string): unknown[] {
+    const v = o[k];
+    if (Array.isArray(v)) return v;
+    this.melde(`${pfad}.${k}`, 'Liste erwartet');
+    return [];
+  }
+  wahl<T extends string>(o: O, k: string, pfad: string, werte: readonly T[]): T | undefined {
+    const v = o[k];
+    if (typeof v === 'string' && (werte as readonly string[]).includes(v)) return v as T;
+    this.melde(`${pfad}.${k}`, `einer von ${werte.join(', ')} erwartet`);
+    return undefined;
+  }
+  ref(id: unknown, menge: Set<string>, pfad: string, was: string) {
+    if (typeof id !== 'string' || !menge.has(id)) this.melde(pfad, `${was} „${String(id)}“ existiert nicht`);
+  }
+  eindeutig(ids: (string | undefined)[], pfad: string): Set<string> {
+    const s = new Set<string>();
+    ids.forEach((id, i) => {
+      if (id === undefined) return;
+      if (s.has(id)) this.melde(`${pfad}[${i}].id`, `ID „${id}“ doppelt`);
+      s.add(id);
+    });
+    return s;
+  }
+}
+
+// ---------- fahrzeuge.json ----------
+
+export function pruefeFahrzeuge(d: unknown): Pruefergebnis {
+  const p = new Pruefer();
+  if (!p.obj(d, 'fahrzeuge.json')) return p;
+  if (d.schemaVersion !== 1) p.melde('schemaVersion', '1 erwartet');
+  const rollen = p.obj(d.rollen, 'rollen') ? new Set(Object.keys(d.rollen as O)) : new Set<string>();
+  const mittel = p.obj(d.mittel, 'mittel') ? new Set(Object.keys(d.mittel as O)) : new Set<string>();
+  p.liste(d, 'mittelJePerson', '').forEach((m, i) => p.ref(m, mittel, `mittelJePerson[${i}]`, 'Mittel'));
+
+  const liste = p.liste(d, 'fahrzeuge', '');
+  const typen: (string | undefined)[] = [];
+  liste.forEach((f, i) => {
+    const pf = `fahrzeuge[${i}]`;
+    if (!p.obj(f, pf)) return;
+    typen.push(p.str(f, 'typ', pf));
+    p.str(f, 'name', pf);
+    p.str(f, 'norm', pf);
+    p.bool(f, 'eigenesFahrzeugWaehlbar', pf);
+    let mannschaft: number | undefined;
+    if (p.obj(f.besatzung, `${pf}.besatzung`)) {
+      const b = f.besatzung as O;
+      p.zahl(b, 'fuehrer', `${pf}.besatzung`, { min: 0, ganz: true });
+      mannschaft = p.zahl(b, 'mannschaft', `${pf}.besatzung`, { min: 0, ganz: true });
+      p.bool(b, 'unsicher', `${pf}.besatzung`, true);
+    }
+    p.ref(f.fuehrerRolle, rollen, `${pf}.fuehrerRolle`, 'Rolle');
+    const fr = p.liste(f, 'rollen', pf);
+    fr.forEach((r, j) => p.ref(r, rollen, `${pf}.rollen[${j}]`, 'Rolle'));
+    if (new Set(fr).size !== fr.length) p.melde(`${pf}.rollen`, 'Rolle doppelt');
+    if (mannschaft !== undefined && fr.length !== mannschaft) p.melde(`${pf}.rollen`, `${fr.length} Rollen, Besatzung nennt ${mannschaft}`);
+    if (p.obj(f.trupps, `${pf}.trupps`)) {
+      for (const [name, t] of Object.entries(f.trupps as O)) {
+        if (!Array.isArray(t) || t.length !== 2) p.melde(`${pf}.trupps.${name}`, 'genau 2 Rollen erwartet');
+        else t.forEach((r, j) => { if (!fr.includes(r)) p.melde(`${pf}.trupps.${name}[${j}]`, `Rolle „${r}“ ist nicht auf dem Fahrzeug`); });
+      }
+    }
+    p.liste(f, 'mittel', pf).forEach((m, j) => {
+      const pm = `${pf}.mittel[${j}]`;
+      if (!p.obj(m, pm)) return;
+      p.ref(m.id, mittel, `${pm}.id`, 'Mittel');
+      p.zahl(m, 'anzahl', pm, { positiv: true, ganz: true });
+      p.bool(m, 'unsicher', pm, true);
+    });
+    if (f.wassertank !== undefined && p.obj(f.wassertank, `${pf}.wassertank`)) {
+      p.zahl(f.wassertank as O, 'liter', `${pf}.wassertank`, { positiv: true });
+    }
+  });
+  p.eindeutig(typen, 'fahrzeuge');
+  return p;
+}
+
+// ---------- szenario.json ----------
+
+interface Refs {
+  punkte: Set<string>;
+  personen: Set<string>;
+  bereiche: Set<string>;
+  aktionen: Set<string>;
+  fahrzeuge: Set<string>;
+  zustaende: string[];
+}
+
+function pruefeBedingung(p: Pruefer, b: unknown, pfad: string, r: Refs): void {
+  if (!p.obj(b, pfad)) return;
+  const k = Object.keys(b);
+  const hat = (...s: string[]) => s.every((x) => k.includes(x)) && k.length === s.length;
+  if (hat('alle') || hat('eine')) {
+    const liste = b[k[0]];
+    if (!Array.isArray(liste) || liste.length === 0) p.melde(`${pfad}.${k[0]}`, 'nicht-leere Liste erwartet');
+    else liste.forEach((x, i) => pruefeBedingung(p, x, `${pfad}.${k[0]}[${i}]`, r));
+  } else if (hat('nicht')) pruefeBedingung(p, b.nicht, `${pfad}.nicht`, r);
+  else if (k.includes('person') && k.length === 2) {
+    p.ref(b.person, r.personen, `${pfad}.person`, 'Person');
+    if ('status' in b) p.wahl(b, 'status', pfad, PERSON_STATUS);
+    else if ('betreut' in b) p.bool(b, 'betreut', pfad);
+    else if ('zustandMindestens' in b) p.wahl(b, 'zustandMindestens', pfad, r.zustaende);
+    else p.melde(pfad, 'unbekannte Personen-Bedingung');
+  } else if (k.includes('bereich') && k.length === 2) {
+    p.ref(b.bereich, r.bereiche, `${pfad}.bereich`, 'Bereich');
+    const art = k.find((x) => x !== 'bereich')!;
+    if (art === 'gelueftet') p.bool(b, art, pfad);
+    else if (['feuerHoechstens', 'feuerMindestens', 'rauchHoechstens', 'rauchMindestens'].includes(art)) p.zahl(b, art, pfad, { min: 0 });
+    else p.melde(pfad, `unbekannte Bereichs-Bedingung „${art}“`);
+  } else if (hat('aktionLaeuft') || hat('aktionErledigt')) p.ref(b[k[0]], r.aktionen, `${pfad}.${k[0]}`, 'Aktion');
+  else if (hat('fahrzeugVorOrt')) p.ref(b.fahrzeugVorOrt, r.fahrzeuge, `${pfad}.fahrzeugVorOrt`, 'Fahrzeugtyp');
+  else if (hat('rettungsdienstVorOrt')) p.bool(b, 'rettungsdienstVorOrt', pfad);
+  else if (hat('alleBetroffenen')) p.wahl(b, 'alleBetroffenen', pfad, PERSON_STATUS);
+  else p.melde(pfad, `unbekannte Bedingung {${k.join(', ')}}`);
+}
+
+function pruefeWirkung(p: Pruefer, w: unknown, pfad: string, r: Refs): void {
+  if (!p.obj(w, pfad)) return;
+  const k = Object.keys(w);
+  if (k.length === 1 && k[0] === 'meldung') p.str(w, 'meldung', pfad);
+  else if (k.includes('person') && k.length === 2) {
+    p.ref(w.person, r.personen, `${pfad}.person`, 'Person');
+    if ('status' in w) p.wahl(w, 'status', pfad, PERSON_STATUS.slice(1));
+    else if ('zustand' in w) p.wahl(w, 'zustand', pfad, r.zustaende);
+    else if ('zustandStufe' in w) p.zahl(w, 'zustandStufe', pfad, { ganz: true });
+    else p.melde(pfad, 'unbekannte Personen-Wirkung');
+  } else if (k.includes('bereich') && k.length === 2) {
+    p.ref(w.bereich, r.bereiche, `${pfad}.bereich`, 'Bereich');
+    const art = k.find((x) => x !== 'bereich')!;
+    if (art === 'gelueftet') p.bool(w, art, pfad);
+    else if (art === 'feuer' || art === 'rauch') p.zahl(w, art, pfad, { min: 0, ganz: true });
+    else if (art === 'feuerStufe' || art === 'rauchStufe') p.zahl(w, art, pfad, { ganz: true });
+    else p.melde(pfad, `unbekannte Bereichs-Wirkung „${art}“`);
+  } else p.melde(pfad, `unbekannte Wirkung {${k.join(', ')}}`);
+}
+
+function pruefeBild(p: Pruefer, o: O, pfad: string, dateien?: Set<string>) {
+  const bild = p.str(o, 'bild', pfad, true);
+  if (bild === undefined) p.hinweise.push(`${pfad}.bild: kein Bild angegeben (nur Text-UI)`);
+  else if (dateien && !dateien.has(bild)) p.melde(`${pfad}.bild`, `Datei „${bild}“ fehlt im Szenario-Ordner`);
+}
+
+function pruefeBlick(p: Pruefer, o: O, pfad: string, optional = false) {
+  p.zahl(o, 'yaw', pfad, { optional });
+  p.zahl(o, 'pitch', pfad, { optional });
+}
+
+/**
+ * Prüft ein Szenario gegen das Schema und querprüft alle Verweise.
+ * `dateien`: relative Pfade der Dateien im Szenario-Ordner (für die Bildprüfung).
+ */
+export function pruefeSzenario(d: unknown, fz: FahrzeugDaten, dateien?: Set<string>): Pruefergebnis {
+  const p = new Pruefer();
+  if (!p.obj(d, 'szenario')) return p;
+  if (d.schemaVersion !== 1) p.melde('schemaVersion', '1 erwartet');
+  p.str(d, 'id', '');
+  p.str(d, 'titel', '');
+  if (p.obj(d.alarm, 'alarm')) for (const k of ['stichwort', 'meldebild', 'adresse']) p.str(d.alarm as O, k, 'alarm');
+  p.zahl(d, 'maxSpielzeit', '', { positiv: true, optional: true });
+  const zustaende = p.liste(d, 'zustaende', '').filter((z): z is string => typeof z === 'string');
+  if (zustaende.length < 2) p.melde('zustaende', 'mindestens 2 Zustände erwartet');
+
+  const ids = (k: string) => p.eindeutig(p.liste(d, k, '').map((x) => (x && typeof x === 'object' ? ((x as O).id as string) : undefined)), k);
+  const mittel = new Set(Object.keys(fz.mittel));
+  const r: Refs = {
+    punkte: ids('punkte'),
+    personen: ids('personen'),
+    bereiche: ids('bereiche'),
+    aktionen: ids('aktionen'),
+    fahrzeuge: new Set(fz.fahrzeuge.map((f) => f.typ)),
+    zustaende,
+  };
+  ids('regeln');
+
+  // Punkte
+  const punkte = p.liste(d, 'punkte', '');
+  const kanten = new Map<string, string[]>();
+  let start: string | undefined;
+  let starts = 0;
+  punkte.forEach((pt, i) => {
+    const pf = `punkte[${i}]`;
+    if (!p.obj(pt, pf)) return;
+    const id = p.str(pt, 'id', pf);
+    p.str(pt, 'name', pf);
+    p.str(pt, 'beschreibung', pf);
+    pruefeBild(p, pt, pf, dateien);
+    if (p.bool(pt, 'start', pf, true)) {
+      starts++;
+      start = id;
+    }
+    if (pt.blick !== undefined && p.obj(pt.blick, `${pf}.blick`)) pruefeBlick(p, pt.blick as O, `${pf}.blick`);
+    const ziele: string[] = [];
+    p.liste(pt, 'verbindungen', pf).forEach((v, j) => {
+      const pv = `${pf}.verbindungen[${j}]`;
+      if (!p.obj(v, pv)) return;
+      p.ref(v.ziel, r.punkte, `${pv}.ziel`, 'Punkt');
+      if (v.ziel === id) p.melde(`${pv}.ziel`, 'Verbindung auf sich selbst');
+      p.str(v, 'label', pv);
+      pruefeBlick(p, v, pv, true);
+      if (typeof v.ziel === 'string') ziele.push(v.ziel);
+    });
+    if (id) kanten.set(id, ziele);
+  });
+  if (starts !== 1) p.melde('punkte', `genau ein Startpunkt erwartet (gefunden: ${starts})`);
+  if (start) {
+    const erreicht = new Set([start]);
+    const offen = [start];
+    while (offen.length) for (const z of kanten.get(offen.pop()!) ?? []) if (!erreicht.has(z)) erreicht.add(z), offen.push(z);
+    for (const id of r.punkte) if (!erreicht.has(id)) p.melde('punkte', `Punkt „${id}“ ist vom Startpunkt aus nicht erreichbar`);
+  }
+
+  // Bereiche
+  p.liste(d, 'bereiche', '').forEach((b, i) => {
+    const pf = `bereiche[${i}]`;
+    if (!p.obj(b, pf)) return;
+    p.str(b, 'id', pf);
+    p.str(b, 'name', pf);
+    for (const k of ['feuer', 'rauch']) {
+      const v = p.zahl(b, k, pf, { min: 0, ganz: true });
+      if (v !== undefined && v > 3) p.melde(`${pf}.${k}`, 'Wert 0–3 erwartet');
+    }
+    p.bool(b, 'gelueftet', pf);
+  });
+
+  // Overlays
+  p.liste(d, 'overlays', '').forEach((o, i) => {
+    const pf = `overlays[${i}]`;
+    if (!p.obj(o, pf)) return;
+    p.ref(o.punkt, r.punkte, `${pf}.punkt`, 'Punkt');
+    p.wahl(o, 'art', pf, ['rauch', 'feuer', 'gefahr'] as const);
+    p.str(o, 'text', pf);
+    pruefeBild(p, o, pf, dateien);
+    pruefeBlick(p, o, pf);
+    if (o.sichtbarWenn !== null) pruefeBedingung(p, o.sichtbarWenn, `${pf}.sichtbarWenn`, r);
+  });
+
+  // Personen
+  p.liste(d, 'personen', '').forEach((ps, i) => {
+    const pf = `personen[${i}]`;
+    if (!p.obj(ps, pf)) return;
+    p.str(ps, 'id', pf);
+    p.str(ps, 'name', pf);
+    p.wahl(ps, 'art', pf, ['zeuge', 'betroffener'] as const);
+    const status = p.wahl(ps, 'status', pf, PERSON_STATUS);
+    p.wahl(ps, 'zustand', pf, zustaende);
+    p.bool(ps, 'betreubar', pf);
+    for (const k of ['marker', 'markerNachRettung']) {
+      if (ps[k] === undefined) continue;
+      if (p.obj(ps[k], `${pf}.${k}`)) {
+        p.ref((ps[k] as O).punkt, r.punkte, `${pf}.${k}.punkt`, 'Punkt');
+        pruefeBlick(p, ps[k] as O, `${pf}.${k}`);
+      }
+    }
+    if (status && status !== 'verborgen' && ps.marker === undefined) p.melde(`${pf}.marker`, 'sichtbare Person braucht einen Marker');
+    p.liste(ps, 'aussagen', pf).forEach((a, j) => {
+      const pa = `${pf}.aussagen[${j}]`;
+      if (!p.obj(a, pa)) return;
+      p.str(a, 'text', pa);
+      p.bool(a, 'wichtig', pa);
+    });
+  });
+
+  // Aktionen
+  p.liste(d, 'aktionen', '').forEach((a, i) => {
+    const pf = `aktionen[${i}]`;
+    if (!p.obj(a, pf)) return;
+    for (const k of ['id', 'auftrag', 'ziel', 'rueckmeldung', 'knopf']) p.str(a, k, pf);
+    const einheit = p.wahl(a, 'einheit', pf, ['trupp', 'person'] as const);
+    const std = p.str(a, 'standardEinheit', pf, true);
+    if (std && einheit === 'person') p.melde(`${pf}.standardEinheit`, 'nur bei einheit „trupp“ erlaubt');
+    if (std && !fz.fahrzeuge.some((f) => std in f.trupps)) p.melde(`${pf}.standardEinheit`, `Trupp „${std}“ gibt es auf keinem Fahrzeug`);
+    if (p.obj(a.mittel, `${pf}.mittel`)) {
+      const m = a.mittel as O;
+      const opt = p.liste(m, 'optionen', `${pf}.mittel`);
+      opt.forEach((x, j) => p.ref(x, mittel, `${pf}.mittel.optionen[${j}]`, 'Mittel'));
+      p.liste(m, 'erforderlich', `${pf}.mittel`).forEach((x, j) => {
+        p.ref(x, mittel, `${pf}.mittel.erforderlich[${j}]`, 'Mittel');
+        if (!opt.includes(x)) p.melde(`${pf}.mittel.erforderlich[${j}]`, `„${String(x)}“ fehlt in optionen`);
+      });
+    }
+    const wege = p.liste(a, 'wege', pf);
+    if (wege.length === 0) p.melde(`${pf}.wege`, 'mindestens ein Weg erwartet');
+    const wegIds = p.eindeutig(wege.map((w, j) => {
+      const pw = `${pf}.wege[${j}]`;
+      if (!p.obj(w, pw)) return undefined;
+      p.str(w, 'label', pw);
+      p.zahl(w, 'dauer', pw, { positiv: true });
+      return p.str(w, 'id', pw);
+    }), `${pf}.wege`);
+    p.ref(a.standardWeg, wegIds, `${pf}.standardWeg`, 'Weg');
+    if (a.voraussetzung !== null) pruefeBedingung(p, a.voraussetzung, `${pf}.voraussetzung`, r);
+    if (a.rueckmeldungWennNicht !== null) p.str(a, 'rueckmeldungWennNicht', pf);
+    p.liste(a, 'wirkungen', pf).forEach((w, j) => pruefeWirkung(p, w, `${pf}.wirkungen[${j}]`, r));
+    p.wahl(a, 'nachEnde', pf, ['frei', 'gebunden'] as const);
+  });
+
+  // Regeln
+  p.liste(d, 'regeln', '').forEach((g, i) => {
+    const pf = `regeln[${i}]`;
+    if (!p.obj(g, pf)) return;
+    p.str(g, 'id', pf);
+    pruefeBedingung(p, g.wenn, `${pf}.wenn`, r);
+    p.zahl(g, 'nachSekunden', pf, { min: 0 });
+    p.liste(g, 'wirkungen', pf).forEach((w, j) => pruefeWirkung(p, w, `${pf}.wirkungen[${j}]`, r));
+    p.str(g, 'grund', pf);
+  });
+
+  // Kräfte
+  if (p.obj(d.kraefte, 'kraefte')) {
+    const k = d.kraefte as O;
+    p.liste(k, 'alarmiert', 'kraefte').forEach((a, i) => {
+      const pf = `kraefte.alarmiert[${i}]`;
+      if (!p.obj(a, pf)) return;
+      p.ref(a.typ, r.fahrzeuge, `${pf}.typ`, 'Fahrzeugtyp');
+      p.zahl(a, 'eintreffen', pf, { min: 0 });
+    });
+    if (p.obj(k.nachalarm, 'kraefte.nachalarm')) {
+      const n = k.nachalarm as O;
+      p.zahl(n, 'standard', 'kraefte.nachalarm', { positiv: true });
+      if (p.obj(n.je, 'kraefte.nachalarm.je')) {
+        for (const [typ, t] of Object.entries(n.je as O)) {
+          p.ref(typ, r.fahrzeuge, `kraefte.nachalarm.je.${typ}`, 'Fahrzeugtyp');
+          if (typeof t !== 'number' || t <= 0) p.melde(`kraefte.nachalarm.je.${typ}`, 'Zahl > 0 erwartet');
+        }
+      }
+    }
+    const rd = p.liste(k, 'rettungsdienst', 'kraefte');
+    p.eindeutig(rd.map((x, i) => {
+      const pf = `kraefte.rettungsdienst[${i}]`;
+      if (!p.obj(x, pf)) return undefined;
+      p.str(x, 'typ', pf);
+      p.zahl(x, 'eintreffen', pf, { min: 0 });
+      p.zahl(x, 'kapazitaet', pf, { positiv: true, ganz: true });
+      return p.str(x, 'id', pf);
+    }), 'kraefte.rettungsdienst');
+    if (p.obj(k.rettungsdienstNachalarm, 'kraefte.rettungsdienstNachalarm')) {
+      p.zahl(k.rettungsdienstNachalarm as O, 'eintreffen', 'kraefte.rettungsdienstNachalarm', { positiv: true });
+      p.zahl(k.rettungsdienstNachalarm as O, 'kapazitaet', 'kraefte.rettungsdienstNachalarm', { positiv: true, ganz: true });
+    }
+  }
+
+  pruefeBedingung(p, d.ende, 'ende', r);
+  return p;
+}

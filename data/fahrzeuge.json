@@ -1,0 +1,453 @@
+{
+  "schemaVersion": 1,
+  "rollen": {
+    "GF": "Gruppenführer",
+    "StF": "Staffelführer",
+    "FF": "Fahrzeugführer",
+    "TF": "Truppführer",
+    "Ma": "Maschinist",
+    "Me": "Melder",
+    "ATF": "Angriffstruppführer",
+    "ATM": "Angriffstruppmann",
+    "WTF": "Wassertruppführer",
+    "WTM": "Wassertruppmann",
+    "STF": "Schlauchtruppführer",
+    "STM": "Schlauchtruppmann",
+    "TM": "Truppmann",
+    "FüAss": "Führungsassistent"
+  },
+  "mittel": {
+    "pa": "Pressluftatmer",
+    "c-rohr": "C-Rohr",
+    "b-rohr": "B-Rohr",
+    "wbk": "Wärmebildkamera",
+    "luefter": "Überdrucklüfter",
+    "steckleiter": "Steckleiter",
+    "fluchthaube": "Fluchthaube",
+    "b-schlauch": "B-Schlauch (Länge)",
+    "standrohr": "Standrohr",
+    "rauchschutzvorhang": "Rauchschutzvorhang"
+  },
+  "mittelJePerson": [
+    "pa"
+  ],
+  "fahrzeuge": [
+    {
+      "typ": "MTW",
+      "name": "Mannschaftstransportwagen",
+      "norm": "keine DIN-Norm (Ländervorgaben, z. B. Bayern: mind. Staffel, max. Gruppe)",
+      "eigenesFahrzeugWaehlbar": true,
+      "besatzung": {
+        "fuehrer": 1,
+        "mannschaft": 8,
+        "unsicher": true
+      },
+      "fuehrerRolle": "GF",
+      "rollen": [
+        "Ma",
+        "Me",
+        "ATF",
+        "ATM",
+        "WTF",
+        "WTM",
+        "STF",
+        "STM"
+      ],
+      "trupps": {
+        "angriffstrupp": [
+          "ATF",
+          "ATM"
+        ],
+        "wassertrupp": [
+          "WTF",
+          "WTM"
+        ],
+        "schlauchtrupp": [
+          "STF",
+          "STM"
+        ]
+      },
+      "mittel": []
+    },
+    {
+      "typ": "ELW 1",
+      "name": "Einsatzleitwagen 1",
+      "norm": "DIN SPEC 14507-2 (Besatzung mindestens Trupp 1/2)",
+      "eigenesFahrzeugWaehlbar": true,
+      "besatzung": {
+        "fuehrer": 1,
+        "mannschaft": 2,
+        "unsicher": true
+      },
+      "fuehrerRolle": "FF",
+      "rollen": [
+        "Ma",
+        "FüAss"
+      ],
+      "trupps": {},
+      "mittel": []
+    },
+    {
+      "typ": "TSF",
+      "name": "Tragkraftspritzenfahrzeug",
+      "norm": "DIN 14530-16",
+      "eigenesFahrzeugWaehlbar": true,
+      "besatzung": {
+        "fuehrer": 1,
+        "mannschaft": 5,
+        "unsicher": false
+      },
+      "fuehrerRolle": "StF",
+      "rollen": [
+        "Ma",
+        "ATF",
+        "ATM",
+        "WTF",
+        "WTM"
+      ],
+      "trupps": {
+        "angriffstrupp": [
+          "ATF",
+          "ATM"
+        ],
+        "wassertrupp": [
+          "WTF",
+          "WTM"
+        ]
+      },
+      "mittel": [
+        {
+          "id": "pa",
+          "anzahl": 4,
+          "unsicher": true
+        },
+        {
+          "id": "c-rohr",
+          "anzahl": 2,
+          "unsicher": true
+        },
+        {
+          "id": "steckleiter",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "b-schlauch",
+          "anzahl": 4,
+          "unsicher": true
+        },
+        {
+          "id": "standrohr",
+          "anzahl": 1,
+          "unsicher": true
+        }
+      ]
+    },
+    {
+      "typ": "TSF-W",
+      "name": "Tragkraftspritzenfahrzeug mit Wassertank",
+      "norm": "DIN 14530-17",
+      "eigenesFahrzeugWaehlbar": true,
+      "besatzung": {
+        "fuehrer": 1,
+        "mannschaft": 5,
+        "unsicher": false
+      },
+      "fuehrerRolle": "StF",
+      "rollen": [
+        "Ma",
+        "ATF",
+        "ATM",
+        "WTF",
+        "WTM"
+      ],
+      "trupps": {
+        "angriffstrupp": [
+          "ATF",
+          "ATM"
+        ],
+        "wassertrupp": [
+          "WTF",
+          "WTM"
+        ]
+      },
+      "mittel": [
+        {
+          "id": "pa",
+          "anzahl": 4,
+          "unsicher": true
+        },
+        {
+          "id": "c-rohr",
+          "anzahl": 2,
+          "unsicher": true
+        },
+        {
+          "id": "steckleiter",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "b-schlauch",
+          "anzahl": 4,
+          "unsicher": true
+        },
+        {
+          "id": "standrohr",
+          "anzahl": 1,
+          "unsicher": true
+        }
+      ],
+      "wassertank": {
+        "liter": 500,
+        "unsicher": true
+      }
+    },
+    {
+      "typ": "LF 20",
+      "name": "Löschgruppenfahrzeug 20",
+      "norm": "DIN 14530-11",
+      "eigenesFahrzeugWaehlbar": true,
+      "besatzung": {
+        "fuehrer": 1,
+        "mannschaft": 8,
+        "unsicher": false
+      },
+      "fuehrerRolle": "GF",
+      "rollen": [
+        "Ma",
+        "Me",
+        "ATF",
+        "ATM",
+        "WTF",
+        "WTM",
+        "STF",
+        "STM"
+      ],
+      "trupps": {
+        "angriffstrupp": [
+          "ATF",
+          "ATM"
+        ],
+        "wassertrupp": [
+          "WTF",
+          "WTM"
+        ],
+        "schlauchtrupp": [
+          "STF",
+          "STM"
+        ]
+      },
+      "mittel": [
+        {
+          "id": "pa",
+          "anzahl": 4,
+          "unsicher": true
+        },
+        {
+          "id": "c-rohr",
+          "anzahl": 3,
+          "unsicher": true
+        },
+        {
+          "id": "b-rohr",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "wbk",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "luefter",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "steckleiter",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "fluchthaube",
+          "anzahl": 2,
+          "unsicher": true
+        },
+        {
+          "id": "b-schlauch",
+          "anzahl": 10,
+          "unsicher": true
+        },
+        {
+          "id": "standrohr",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "rauchschutzvorhang",
+          "anzahl": 1,
+          "unsicher": true
+        }
+      ],
+      "wassertank": {
+        "liter": 2000,
+        "unsicher": true
+      }
+    },
+    {
+      "typ": "HLF 20",
+      "name": "Hilfeleistungslöschgruppenfahrzeug 20",
+      "norm": "DIN 14530-27",
+      "eigenesFahrzeugWaehlbar": true,
+      "besatzung": {
+        "fuehrer": 1,
+        "mannschaft": 8,
+        "unsicher": false
+      },
+      "fuehrerRolle": "GF",
+      "rollen": [
+        "Ma",
+        "Me",
+        "ATF",
+        "ATM",
+        "WTF",
+        "WTM",
+        "STF",
+        "STM"
+      ],
+      "trupps": {
+        "angriffstrupp": [
+          "ATF",
+          "ATM"
+        ],
+        "wassertrupp": [
+          "WTF",
+          "WTM"
+        ],
+        "schlauchtrupp": [
+          "STF",
+          "STM"
+        ]
+      },
+      "mittel": [
+        {
+          "id": "pa",
+          "anzahl": 4,
+          "unsicher": true
+        },
+        {
+          "id": "c-rohr",
+          "anzahl": 3,
+          "unsicher": true
+        },
+        {
+          "id": "b-rohr",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "wbk",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "luefter",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "steckleiter",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "fluchthaube",
+          "anzahl": 2,
+          "unsicher": true
+        },
+        {
+          "id": "b-schlauch",
+          "anzahl": 10,
+          "unsicher": true
+        },
+        {
+          "id": "standrohr",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "rauchschutzvorhang",
+          "anzahl": 1,
+          "unsicher": true
+        }
+      ],
+      "wassertank": {
+        "liter": 2000,
+        "unsicher": true
+      }
+    },
+    {
+      "typ": "TLF 3000",
+      "name": "Tanklöschfahrzeug 3000",
+      "norm": "DIN 14530-22",
+      "eigenesFahrzeugWaehlbar": true,
+      "besatzung": {
+        "fuehrer": 1,
+        "mannschaft": 2,
+        "unsicher": false
+      },
+      "fuehrerRolle": "TF",
+      "rollen": [
+        "Ma",
+        "TM"
+      ],
+      "trupps": {},
+      "mittel": [
+        {
+          "id": "pa",
+          "anzahl": 2,
+          "unsicher": true
+        },
+        {
+          "id": "c-rohr",
+          "anzahl": 2,
+          "unsicher": true
+        },
+        {
+          "id": "b-schlauch",
+          "anzahl": 6,
+          "unsicher": true
+        }
+      ],
+      "wassertank": {
+        "liter": 3000,
+        "unsicher": false
+      }
+    },
+    {
+      "typ": "DLK 23/12",
+      "name": "Drehleiter mit Korb 23/12",
+      "norm": "DIN EN 14043",
+      "eigenesFahrzeugWaehlbar": false,
+      "besatzung": {
+        "fuehrer": 1,
+        "mannschaft": 2,
+        "unsicher": true
+      },
+      "fuehrerRolle": "FF",
+      "rollen": [
+        "Ma",
+        "TM"
+      ],
+      "trupps": {},
+      "mittel": [
+        {
+          "id": "fluchthaube",
+          "anzahl": 2,
+          "unsicher": true
+        }
+      ]
+    }
+  ]
+}
