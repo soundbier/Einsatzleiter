@@ -31,7 +31,7 @@ describe('Mannschafts-Pool', () => {
   });
   it('Betreuung bindet die Person; Zurückziehen gibt frei', () => {
     let z = befehl(neu(), { art: 'betreuung', personId: 'z1' });
-    expect(z.mannschaft.find((m) => m.rolle === 'Me')!.aufgabe).toEqual({ art: 'betreuung', personId: 'z1' });
+    expect(z.mannschaft.find((m) => m.rolle === 'Me')!.aufgabe).toEqual({ art: 'betreuung', personIds: ['z1'] });
     expect(z.personen.find((p) => p.id === 'z1')!.betreut).toBe(true);
     z = befehl(z, { art: 'zurueckziehen', mitglied: 'f1-Me' });
     expect(frei(z)).toContain('Me');

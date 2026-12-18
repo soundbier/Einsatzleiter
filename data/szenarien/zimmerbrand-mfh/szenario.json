@@ -111,7 +111,8 @@
     {
       "id": "mr_whg", "auftrag": "Menschenrettung", "ziel": "Wohnung 2. OG links",
       "einheit": "trupp", "standardEinheit": "angriffstrupp",
-      "mittel": { "erforderlich": ["pa"], "optionen": ["pa", "c-rohr", "wbk", "fluchthaube"] },
+      "mittel": { "erforderlich": ["pa"], "optionen": ["pa", "c-rohr", "wbk", "fluchthaube", "rauchschutzvorhang"] },
+      "vorab": { "mittel": "rauchschutzvorhang", "aktion": "rauchschutz", "dauer": 45 }, "innenangriff": true,
       "wege": [
         { "id": "treppenraum", "label": "über den Treppenraum", "dauer": 180 },
         { "id": "steckleiter", "label": "über die Steckleiter", "dauer": 240 }
@@ -134,7 +135,8 @@
     {
       "id": "brand_whg", "auftrag": "Brandbekämpfung", "ziel": "Wohnung 2. OG links",
       "einheit": "trupp", "standardEinheit": "wassertrupp",
-      "mittel": { "erforderlich": ["pa", "c-rohr"], "optionen": ["pa", "c-rohr", "wbk"] },
+      "mittel": { "erforderlich": ["pa", "c-rohr"], "optionen": ["pa", "c-rohr", "wbk", "rauchschutzvorhang"] },
+      "vorab": { "mittel": "rauchschutzvorhang", "aktion": "rauchschutz", "dauer": 45 }, "innenangriff": true,
       "wege": [
         { "id": "treppenraum", "label": "über den Treppenraum", "dauer": 150 },
         { "id": "steckleiter", "label": "über die Steckleiter", "dauer": 210 }
@@ -149,7 +151,7 @@
       "einheit": "person",
       "mittel": { "erforderlich": ["luefter"], "optionen": ["luefter"] },
       "wege": [ { "id": "hauseingang", "label": "am Hauseingang", "dauer": 90 } ],
-      "standardWeg": "hauseingang",
+      "standardWeg": "hauseingang", "amEingang": true,
       "voraussetzung": { "bereich": "whg", "feuerHoechstens": 0 },
       "rueckmeldungWennNicht": "Lüften erst, wenn das Feuer aus ist – sonst fachen wir es an.",
       "wirkungen": [

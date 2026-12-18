@@ -131,6 +131,12 @@ export interface Aktion {
   rueckmeldung: string;
   nachEnde: 'frei' | 'gebunden';
   knopf: string;
+  /** Wird `mittel` mitgegeben, erledigt die Einheit zuerst `aktion` (eigener Auftrag, `dauer` s); der Hauptauftrag verlängert sich um `dauer`. */
+  vorab?: { mittel: string; aktion: string; dauer: number };
+  /** Vorgehen unter PA ins Gebäude: nur mit gestelltem Sicherungstrupp */
+  innenangriff?: boolean;
+  /** Aufgabe am Hauseingang: darf vom Sicherungstrupp übernommen werden */
+  amEingang?: boolean;
 }
 
 export interface Regel {

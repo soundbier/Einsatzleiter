@@ -1,3 +1,3 @@
-export { befehl, befehlssatz, istBeendet, personenAmStandort, schritt, setzeDenkpause, type Befehl, type EinheitWahl } from './engine.ts';
-export { einheitName, mitgliedName, standardTrupps } from './mannschaft.ts';
+export { befehl, befehlssatz, istBeendet, SOFTBLOCK, personenAmStandort, schritt, setzeDenkpause, type Befehl, type EinheitWahl } from './engine.ts';
+export { betreuerOptionen, einheitName, fahrzeugName, istFrei, mitgliedName, standardTrupps, ZEUGEN_JE_BETREUER } from './mannschaft.ts';
 export { restAlarmierung, STAFFEL_S, starte, type Ereignis, type Modus, type Wahl, type Zustand } from './zustand.ts';

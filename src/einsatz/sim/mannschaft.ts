@@ -1,6 +1,18 @@
-import { fahrzeugTyp, type Mitglied, type Zustand } from './zustand.ts';
+import { fahrzeugTyp, type FahrzeugInstanz, type Mitglied, type Zustand } from './zustand.ts';
 
-export const istFrei = (m: Mitglied) => m.aufgabe.art === 'frei';
+/** Frei für jeden Auftrag (nicht im Sicherungstrupp). */
+export const istFrei = (m: Mitglied) => m.aufgabe.art === 'frei' && !m.sicherung;
+/** Frei für Aufgaben am Hauseingang (auch Sicherungstrupp). */
+export const istFreiAmEingang = (m: Mitglied) => m.aufgabe.art === 'frei';
+
+/** Max. Zeugen je Betreuer an der Sammelstelle */
+export const ZEUGEN_JE_BETREUER = 3;
+
+/** „HLF 20“ bzw. „2. HLF 20“, wenn mehrere Fahrzeuge dieses Typs im Einsatz sind. */
+export function fahrzeugName(z: Zustand, f: FahrzeugInstanz): string {
+  const gleiche = z.fahrzeuge.filter((x) => x.typ === f.typ);
+  return gleiche.length > 1 ? `${gleiche.indexOf(f) + 1}. ${f.typ}` : f.typ;
+}
 
 const gross = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -9,10 +21,9 @@ export function standardTrupps(z: Zustand): { fahrzeug: string; trupp: string; n
   const liste = [];
   const typen = z.fahrzeuge.filter((f) => f.vorOrt);
   for (const f of typen) {
-    const doppelt = typen.filter((x) => x.typ === f.typ).length > 1;
     for (const [trupp, rollen] of Object.entries(fahrzeugTyp(z, f.typ).trupps)) {
       const ids = rollen.map((r) => `${f.instanzId}-${r}`);
-      const zusatz = f.eigenes ? '' : ` ${f.typ}${doppelt ? ` (${f.instanzId})` : ''}`;
+      const zusatz = f.eigenes ? '' : ` ${fahrzeugName(z, f)}`;
       liste.push({
         fahrzeug: f.instanzId, trupp, name: `${gross(trupp)}${zusatz}`, ids,
         frei: ids.every((id) => z.mannschaft.some((m) => m.id === id && istFrei(m))),
@@ -26,7 +37,21 @@ export function mitgliedName(z: Zustand, id: string): string {
   const m = z.mannschaft.find((x) => x.id === id);
   if (!m) return id;
   const f = z.fahrzeuge.find((x) => x.instanzId === m.fahrzeug)!;
-  return f.eigenes ? m.rolle : `${m.rolle} (${f.typ})`;
+  return f.eigenes ? m.rolle : `${m.rolle} (${fahrzeugName(z, f)})`;
+}
+
+/** Wer `personId` betreuen kann; Reihenfolge = Vorschlag (Sammelstelle mit Platz, Melder, übrige Freie). */
+export function betreuerOptionen(z: Zustand, personId: string): { id: string; name: string; belegt: number }[] {
+  const zeuge = z.personen.find((p) => p.id === personId)?.art === 'zeuge';
+  const istZeuge = (id: string) => z.personen.find((p) => p.id === id)?.art === 'zeuge';
+  const sammel = zeuge
+    ? z.mannschaft.filter((m) => m.aufgabe.art === 'betreuung' && !m.aufgabe.personIds.includes(personId)
+      && m.aufgabe.personIds.length < ZEUGEN_JE_BETREUER && m.aufgabe.personIds.every(istZeuge))
+    : [];
+  const fr = freie(z);
+  return [...sammel, ...fr.filter((m) => m.rolle === 'Me'), ...fr.filter((m) => m.rolle !== 'Me')].map((m) => ({
+    id: m.id, name: mitgliedName(z, m.id), belegt: m.aufgabe.art === 'betreuung' ? m.aufgabe.personIds.length : 0,
+  }));
 }
 
 export function einheitName(z: Zustand, ids: string[]): string {

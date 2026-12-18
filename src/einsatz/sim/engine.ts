@@ -1,6 +1,6 @@
 import { pruefe } from '../modell/bedingungen.ts';
 import type { Aktion } from '../modell/typen.ts';
-import { binde, einheitName, fehlendeMittel, freie, istFrei, mittelBedarf, mitgliedName, standardTrupps } from './mannschaft.ts';
+import { betreuerOptionen, binde, einheitName, fehlendeMittel, freie, istFrei, istFreiAmEingang, mittelBedarf, mitgliedName, standardTrupps, ZEUGEN_JE_BETREUER } from './mannschaft.ts';
 import { wende } from './wirkungen.ts';
 import { eintreffen, kopie, lage, neueId, protokolliere, type EndeGrund, type Zustand } from './zustand.ts';
 
@@ -12,6 +12,8 @@ export type Befehl =
   /** Modus B: Aktionsknopf */
   | { art: 'aktion'; aktionId: string }
   | { art: 'betreuung'; personId: string; mitglied?: string }
+  /** Modus A mit Einheit und Mitteln; Modus B ohne Einheit (automatische Wahl) */
+  | { art: 'sicherungstrupp'; einheit?: EinheitWahl; mittel?: string[] }
   | { art: 'uebergabe'; personId: string }
   | { art: 'nachalarm'; typ: string }
   | { art: 'nachalarmRettungsdienst' }
@@ -21,6 +23,14 @@ export type Befehl =
   | { art: 'abbruch' };
 
 const mittelNamen = (z: Zustand, ids: string[]) => ids.map((m) => z.fz.mittel[m] ?? m);
+
+export const SOFTBLOCK = 'Kein Sicherungstrupp gestellt – wir gehen so nicht vor!';
+const SICHERUNG_ZIEL = 'Hauseingang';
+
+/** Läuft (oder hält) ein Auftrag mit Innenangriff? */
+function innenangriffAktiv(z: Zustand): boolean {
+  return z.auftraege.some((a) => (a.status === 'laeuft' || a.status === 'haelt') && z.szenario.aktionen.find((x) => x.id === a.aktionId)?.innenangriff);
+}
 
 /** Befehlssatz für Vorschau und Protokoll. */
 export function befehlssatz(einheit: string, auftrag: string, mittel: string[], ziel?: string, weg?: string): string {
@@ -53,17 +63,32 @@ function fuehreAus(z: Zustand, modus: 'A' | 'B', aktion: Aktion, ids: string[], 
   if (ids.length !== soll) return nein(`Für diesen Auftrag wird ${soll === 2 ? 'ein Trupp (2 Personen)' : 'eine Person'} benötigt.`);
   const mitglieder = ids.map((id) => z.mannschaft.find((m) => m.id === id));
   if (mitglieder.some((m) => !m)) return nein('Einheit ist nicht vor Ort.');
-  if (mitglieder.some((m) => !istFrei(m!))) return nein('Einheit ist bereits gebunden.');
+  const verfuegbar = aktion.amEingang ? istFreiAmEingang : istFrei;
+  if (mitglieder.some((m) => !verfuegbar(m!))) return nein('Einheit ist bereits gebunden.');
   if (z.auftraege.some((a) => a.aktionId === aktion.id && a.status !== 'abgebrochen')) return nein('Auftrag läuft bereits oder ist erledigt.');
-  const bedarf = mittelBedarf(z, mittel, ids.length);
-  const fehlt = fehlendeMittel(z, bedarf);
+
+  // Vorab-Teilaufgabe (z. B. Rauchschutzvorhang), nur wenn sie noch aussteht
+  const vorabAktion = aktion.vorab && mittel.includes(aktion.vorab.mittel) ? z.szenario.aktionen.find((a) => a.id === aktion.vorab!.aktion) : undefined;
+  const vorab = vorabAktion && !z.auftraege.some((a) => a.aktionId === vorabAktion.id && a.status !== 'abgebrochen') ? aktion.vorab! : undefined;
+  const bedarf = mittelBedarf(z, mittel.filter((m) => m !== aktion.vorab?.mittel), ids.length);
+  const bedarfVorab: Record<string, number> = vorab ? { [vorab.mittel]: 1 } : {};
+  const gesamt = { ...bedarf };
+  for (const [m, n] of Object.entries(bedarfVorab)) gesamt[m] = (gesamt[m] ?? 0) + n;
+  const fehlt = fehlendeMittel(z, gesamt);
   if (fehlt.length) return nein(`Nicht genug Mittel verfügbar: ${fehlt.join(', ')}.`);
   if (aktion.voraussetzung && !pruefe(aktion.voraussetzung, lage(z))) return nein(aktion.rueckmeldungWennNicht ?? 'Auftrag derzeit nicht durchführbar.');
+  if (aktion.innenangriff && !z.sicherungstrupp) return nein(SOFTBLOCK);
 
+  binde(z, gesamt, 1);
+  if (vorab) {
+    z.auftraege.push({
+      id: neueId(z, 'a'), aktionId: vorabAktion!.id, einheitName: name, einheit: [], mittel: bedarfVorab,
+      weg: vorabAktion!.standardWeg, start: z.zeit, ende: z.zeit + vorab.dauer, status: 'laeuft',
+    });
+  }
   const id = neueId(z, 'a');
-  binde(z, bedarf, 1);
   for (const m of mitglieder) m!.aufgabe = { art: 'einsatz', auftragId: id };
-  z.auftraege.push({ id, aktionId: aktion.id, einheitName: name, einheit: ids, mittel: bedarf, weg: weg.id, start: z.zeit, ende: z.zeit + weg.dauer, status: 'laeuft' });
+  z.auftraege.push({ id, aktionId: aktion.id, einheitName: name, einheit: ids, mittel: bedarf, weg: weg.id, start: z.zeit, ende: z.zeit + weg.dauer + (vorab?.dauer ?? 0), status: 'laeuft' });
   protokolliere(z, {
     art: 'befehl', modus, text: befehlssatz(name, aktion.auftrag, mittelNamen(z, mittel), aktion.ziel, weg.label),
     einheit: name, auftrag: aktion.auftrag, mittel, ziel: aktion.ziel, weg: weg.label, fehlend, ausgefuehrt: true,
@@ -92,12 +117,45 @@ function befehlB(z: Zustand, aktionId: string): void {
   const aktion = z.szenario.aktionen.find((a) => a.id === aktionId);
   if (!aktion) return;
   let ids: string[];
-  if (aktion.einheit === 'person') ids = freie(z).slice(0, 1).map((m) => m.id);
+  if (aktion.einheit === 'person') {
+    const sicherung = aktion.amEingang ? z.mannschaft.filter((m) => m.sicherung && istFreiAmEingang(m)) : [];
+    ids = [...sicherung, ...freie(z)].slice(0, 1).map((m) => m.id);
+  }
   else {
     const std = standardTrupps(z).find((t) => t.trupp === aktion.standardEinheit && t.frei);
     ids = std ? std.ids : freie(z).slice(0, 2).map((m) => m.id);
   }
   fuehreAus(z, 'B', aktion, ids, aktion.mittel.erforderlich, aktion.standardWeg, []);
+}
+
+function stelleSicherungstrupp(z: Zustand, b: Extract<Befehl, { art: 'sicherungstrupp' }>): void {
+  let ids: string[];
+  if (b.einheit) ids = einheitIds(z, b.einheit);
+  else {
+    const std = ['wassertrupp', 'schlauchtrupp', 'angriffstrupp'].map((t) => standardTrupps(z).find((x) => x.trupp === t && x.frei)).find(Boolean);
+    ids = std ? std.ids : freie(z).slice(0, 2).map((m) => m.id);
+  }
+  const name = ids.length ? einheitName(z, ids) : 'Einheit';
+  const modus = b.einheit ? 'A' : 'B';
+  const mittel = b.mittel ?? ['pa'];
+  const nein = (antwort: string, fehlend: string[] = []) => abgelehnt(z, modus, name, 'Sicherungstrupp', mittel, SICHERUNG_ZIEL, undefined, fehlend, antwort);
+  if (z.sicherungstrupp) return nein(`Sicherungstrupp steht bereits (${z.sicherungstrupp.name}).`);
+  if (!mittel.includes('pa')) return nein('Rückfrage – ohne Pressluftatmer kann ich nicht sichern.', [`Mittel: ${z.fz.mittel.pa ?? 'pa'}`]);
+  if (ids.length !== 2) return nein('Für den Sicherungstrupp wird ein Trupp (2 Personen) benötigt.');
+  const mitglieder = ids.map((id) => z.mannschaft.find((m) => m.id === id));
+  if (mitglieder.some((m) => !m)) return nein('Einheit ist nicht vor Ort.');
+  if (mitglieder.some((m) => !istFrei(m!))) return nein('Einheit ist bereits gebunden.');
+  const bedarf = mittelBedarf(z, ['pa'], 2);
+  const fehlt = fehlendeMittel(z, bedarf);
+  if (fehlt.length) return nein(`Nicht genug Mittel verfügbar: ${fehlt.join(', ')}.`);
+  binde(z, bedarf, 1);
+  for (const m of mitglieder) m!.sicherung = true;
+  z.sicherungstrupp = { ids, name, mittel: bedarf };
+  protokolliere(z, {
+    art: 'befehl', modus, text: befehlssatz(name, 'Sicherungstrupp', mittelNamen(z, ['pa']), SICHERUNG_ZIEL), einheit: name, auftrag: 'Sicherungstrupp',
+    mittel: ['pa'], ziel: SICHERUNG_ZIEL, fehlend: [], ausgefuehrt: true,
+  });
+  protokolliere(z, { art: 'rueckmeldung', text: `${name}: Sicherungstrupp am ${SICHERUNG_ZIEL} steht.` });
 }
 
 function eingebaut(z: Zustand, text: string, einheit: string, auftrag: string, ok: boolean, antwort: string): void {
@@ -150,19 +208,31 @@ export function befehl(alt: Zustand, b: Befehl): Zustand {
     case 'betreuung': {
       const p = z.personen.find((x) => x.id === b.personId);
       const daten = z.szenario.personen.find((x) => x.id === b.personId);
-      const m = b.mitglied ? z.mannschaft.find((x) => x.id === b.mitglied) : freie(z).find((x) => x.rolle === 'Me') ?? freie(z)[0];
+      const optionen = p ? betreuerOptionen(z, p.id) : [];
+      const m = z.mannschaft.find((x) => x.id === (b.mitglied ?? optionen[0]?.id));
       const wer = m ? mitgliedName(z, m.id) : 'Niemand';
       const text = `${wer}: Betreuung ${daten?.name ?? b.personId}`;
-      if (!p || !daten?.betreubar || p.status === 'verborgen' || p.status === 'uebergeben') eingebaut(z, text, wer, 'Betreuung', false, 'Diese Person kann nicht betreut werden.');
-      else if (p.betreut) eingebaut(z, text, wer, 'Betreuung', false, `${daten.name} wird bereits betreut.`);
-      else if (!m || !istFrei(m)) eingebaut(z, text, wer, 'Betreuung', false, 'Keine freie Einsatzkraft für die Betreuung.');
-      else {
-        m.aufgabe = { art: 'betreuung', personId: p.id };
+      const nein = (antwort: string) => eingebaut(z, text, wer, 'Betreuung', false, antwort);
+      if (!p || !daten?.betreubar || p.status === 'verborgen' || p.status === 'uebergeben') nein('Diese Person kann nicht betreut werden.');
+      else if (p.betreut) nein(`${daten.name} wird bereits betreut.`);
+      else if (!m) nein('Keine freie Einsatzkraft für die Betreuung.');
+      else if (!optionen.some((o) => o.id === m.id)) {
+        nein(m.aufgabe.art === 'betreuung'
+          ? (p.art === 'zeuge' ? `${wer}: Ich betreue schon ${m.aufgabe.personIds.length > 1 ? `${m.aufgabe.personIds.length} Personen` : 'eine verletzte Person'} – mehr geht nicht (Sammelstelle max. ${ZEUGEN_JE_BETREUER} Zeugen).` : `${wer}: Ich betreue schon – Verletzte brauchen eine eigene Betreuung.`)
+          : `${wer}: Bin nicht frei.`);
+      } else {
+        const bisher = m.aufgabe.art === 'betreuung' ? m.aufgabe.personIds : [];
+        m.aufgabe = { art: 'betreuung', personIds: [...bisher, p.id] };
         p.betreut = true;
-        eingebaut(z, text, wer, 'Betreuung', true, `${wer}: Betreue ${daten.name}.`);
+        eingebaut(z, text, wer, 'Betreuung', true, p.art === 'zeuge'
+          ? `${wer}: Betreue ${daten.name} an der Sammelstelle (${bisher.length + 1}/${ZEUGEN_JE_BETREUER}).`
+          : `${wer}: Betreue ${daten.name}.`);
       }
       break;
     }
+    case 'sicherungstrupp':
+      stelleSicherungstrupp(z, b);
+      break;
     case 'uebergabe': {
       const p = z.personen.find((x) => x.id === b.personId);
       const rd = z.externe.find((e) => e.vorOrt && e.belegt < e.kapazitaet);
@@ -173,7 +243,11 @@ export function befehl(alt: Zustand, b: Befehl): Zustand {
         rd.belegt++;
         wende(z, [{ person: p.id, status: 'uebergeben' }]);
         p.betreut = false;
-        for (const m of z.mannschaft) if (m.aufgabe.art === 'betreuung' && m.aufgabe.personId === p.id) m.aufgabe = { art: 'frei' };
+        for (const m of z.mannschaft) {
+          if (m.aufgabe.art !== 'betreuung' || !m.aufgabe.personIds.includes(p.id)) continue;
+          const rest = m.aufgabe.personIds.filter((x) => x !== p.id);
+          m.aufgabe = rest.length ? { art: 'betreuung', personIds: rest } : { art: 'frei' };
+        }
         eingebaut(z, text, rd.typ, 'Übergabe', true, `${rd.typ}: ${p.name} übernommen.`);
       }
       break;
@@ -194,16 +268,27 @@ export function befehl(alt: Zustand, b: Befehl): Zustand {
     }
     case 'zurueckziehen': {
       const m = z.mannschaft.find((x) => x.id === b.mitglied);
-      if (!m || m.aufgabe.art === 'frei') break;
+      if (!m) break;
+      const wer = mitgliedName(z, m.id);
       if (m.aufgabe.art === 'betreuung') {
-        const personId = m.aufgabe.personId;
-        z.personen.find((x) => x.id === personId)!.betreut = false;
+        for (const id of m.aufgabe.personIds) z.personen.find((x) => x.id === id)!.betreut = false;
         m.aufgabe = { art: 'frei' };
-        eingebaut(z, `${mitgliedName(z, m.id)}: Betreuung beenden`, mitgliedName(z, m.id), 'Zurückziehen', true, `${mitgliedName(z, m.id)}: Betreuung beendet, bin frei.`);
-      } else {
+        eingebaut(z, `${wer}: Betreuung beenden`, wer, 'Zurückziehen', true, `${wer}: Betreuung beendet, bin frei.`);
+      } else if (m.aufgabe.art === 'einsatz') {
         const a = z.auftraege.find((x) => x.id === (m.aufgabe as { auftragId: string }).auftragId)!;
         gibFrei(z, a.id, a.status === 'laeuft' ? 'abgebrochen' : 'erledigt');
         eingebaut(z, `${a.einheitName}: zurück!`, a.einheitName, 'Zurückziehen', true, `${a.einheitName}: Auftrag beendet, sind frei.`);
+      } else if (m.sicherung && z.sicherungstrupp) {
+        const st = z.sicherungstrupp;
+        const text = `${st.name}: Sicherungstrupp auflösen`;
+        if (innenangriffAktiv(z)) {
+          eingebaut(z, text, st.name, 'Zurückziehen', false, `${st.name}: Negativ – ein Trupp ist noch im Innenangriff, wir bleiben am Eingang.`);
+          break;
+        }
+        binde(z, st.mittel, -1);
+        for (const x of z.mannschaft) if (st.ids.includes(x.id)) x.sicherung = false;
+        z.sicherungstrupp = null;
+        eingebaut(z, text, st.name, 'Zurückziehen', true, `${st.name}: Sicherungstrupp aufgelöst.`);
       }
       break;
     }
