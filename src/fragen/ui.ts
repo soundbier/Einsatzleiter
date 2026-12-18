@@ -1,5 +1,6 @@
 import katalog from '../../data/fragen.csv?raw';
 import { esc } from '../shared/html.ts';
+import { icon } from '../shared/icons.ts';
 import { filtere, waehle, type Filter } from './auswahl.ts';
 import { bewerte, fachVon, ladeLernstand, speichereLernstand, type Lernstand } from './lernstand.ts';
 import { pruefeFragen, type Buchstabe, type Frage } from './validierung.ts';
@@ -30,7 +31,7 @@ export function zeigeFragenmodus(ziel: HTMLElement): void {
 
   function kaestchen(gruppe: string, werte: string[], aktiv: Set<string>): string {
     return werte
-      .map((w) => `<label><input type="checkbox" data-gruppe="${gruppe}" value="${esc(w)}" ${aktiv.has(w) ? 'checked' : ''} /> ${esc(w)}</label>`)
+      .map((w) => `<label><input type="checkbox" data-gruppe="${gruppe}" value="${esc(w)}" ${aktiv.has(w) ? 'checked' : ''} />${esc(w)}</label>`)
       .join('');
   }
 
@@ -42,7 +43,7 @@ export function zeigeFragenmodus(ziel: HTMLElement): void {
     seite.innerHTML = `
       <h3>Lehrgang</h3>${kaestchen('lehrgang', lehrgaenge, filter.lehrgaenge)}
       <h3>Kategorie</h3>${kaestchen('kategorie', kategorien, filter.kategorien)}
-      <p class="zaehler">${liste.length} Fragen<br />davon ${fach1} in Fach 1</p>`;
+      <p class="zaehler">${liste.length} ${liste.length === 1 ? 'Frage' : 'Fragen'}<br />davon ${fach1} in Fach 1</p>`;
   }
 
   function naechste(): void {
@@ -83,15 +84,15 @@ export function zeigeFragenmodus(ziel: HTMLElement): void {
     const ergebnisText = ergebnis === undefined ? '' : `<p class="ergebnis ${ergebnis ? 'richtig' : 'falsch'}">${ergebnis ? 'Richtig' : 'Falsch'}</p>`;
     const loesung = aufgeloest && q.musterloesung ? `<div class="musterloesung"><strong>Musterlösung</strong><p>${esc(q.musterloesung)}</p></div>` : '';
     const frei = q.typ === 'frei' && aufgeloest && ergebnis === undefined
-      ? `<div class="reihe"><button type="button" class="knopf" data-aktion="gewusst">gewusst</button>
-         <button type="button" class="knopf leise" data-aktion="nicht-gewusst">nicht gewusst</button></div>`
+      ? `<div class="reihe"><button type="button" class="knopf" data-aktion="gewusst">Gewusst</button>
+         <button type="button" class="knopf leise" data-aktion="nicht-gewusst">Nicht gewusst</button></div>`
       : '';
     const weiter = aufgeloest && (q.typ === 'mc' || ergebnis !== undefined)
-      ? '<button type="button" class="knopf weiter" data-aktion="weiter">Nächste Frage →</button>'
+      ? `<button type="button" class="knopf weiter" data-aktion="weiter">Nächste Frage ${icon('pfeil')}</button>`
       : '';
 
     karte.innerHTML = `
-      <div class="karte-kopf"><span>${esc(q.lehrgang)} · ${esc(q.kategorie)}</span><span>Fach ${fachVon(lernstand, q.id)}/5</span></div>
+      <div class="karte-kopf"><span>${esc(q.lehrgang)} · ${esc(q.kategorie)}</span><span class="mono">Fach ${fachVon(lernstand, q.id)}/5</span></div>
       <h2 class="frage">${esc(q.frage)}</h2>
       ${inhalt}${ergebnisText}${loesung}${frei}${weiter}
       <p class="quelle">Quelle: ${esc(q.quelle)} · Stand ${esc(q.stand)}</p>`;

@@ -5,6 +5,7 @@ import { MarkersPlugin, type MarkerConfig } from '@photo-sphere-viewer/markers-p
 import '@photo-sphere-viewer/core/index.css';
 import '@photo-sphere-viewer/markers-plugin/index.css';
 import { esc } from '../../shared/html.ts';
+import { icon } from '../../shared/icons.ts';
 import type { Blick } from '../modell/typen.ts';
 import type { SzeneMarker } from './szene-marker.ts';
 
@@ -18,7 +19,7 @@ function markerKonfig(m: SzeneMarker, url: (pfad: string) => string): MarkerConf
   const position = { yaw: m.yaw, pitch: m.pitch };
   switch (m.art) {
     case 'weg':
-      return { id: m.id, position, html: `<span class="pano-weg">➜ ${esc(m.label)}</span>`, anchor: 'center center', data: m };
+      return { id: m.id, position, html: `<span class="pano-weg">${icon('pfeil')}${esc(m.label)}</span>`, anchor: 'center center', data: m };
     case 'person': {
       const klasse = ['pano-person', m.angesprochen && 'angesprochen', m.betreut && 'betreut', m.gerettet && 'gerettet'].filter(Boolean).join(' ');
       return { id: m.id, position, html: `<span class="${klasse}"><i></i>${esc(m.name)}</span>`, anchor: 'center left', data: m, tooltip: { content: 'Ansprechen', position: 'top center' } };

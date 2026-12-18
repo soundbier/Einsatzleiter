@@ -1,4 +1,5 @@
 import { esc } from '../../shared/html.ts';
+import { icon } from '../../shared/icons.ts';
 import { pruefe } from '../modell/bedingungen.ts';
 import type { Szenario } from '../modell/typen.ts';
 import {
@@ -51,16 +52,16 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
       return;
     }
     const fz = FAHRZEUGE.fahrzeuge.filter((f) => f.eigenesFahrzeugWaehlbar);
-    ziel.innerHTML = `<main class="einsatz-start">
+    ziel.innerHTML = `<main class="einsatz-start"><div class="einsatz-karte">
       <h2>Eigenes Fahrzeug</h2>
-      <div class="wahl">${fz.map((f) => `<label><input type="radio" name="fz" value="${esc(f.typ)}" ${f.typ === wahlFahrzeug ? 'checked' : ''} /> ${esc(f.typ)} <small>${f.besatzung.fuehrer}/${f.besatzung.mannschaft}</small></label>`).join('')}</div>
+      <div class="wahl">${fz.map((f) => `<label><input type="radio" name="fz" value="${esc(f.typ)}" ${f.typ === wahlFahrzeug ? 'checked' : ''} />${esc(f.typ)}<small title="Besatzung">${f.besatzung.fuehrer}/${f.besatzung.mannschaft}</small></label>`).join('')}</div>
       <h2>Befehlsmodus</h2>
       <div class="wahl spalte">
-        <label><input type="radio" name="modus" value="A" ${wahlModus === 'A' ? 'checked' : ''} /> A – geführtes Befehlsmenü (Einheit, Auftrag, Mittel, Ziel, Weg)</label>
-        <label><input type="radio" name="modus" value="B" ${wahlModus === 'B' ? 'checked' : ''} /> B – fertige Aktionsknöpfe</label>
+        <label><input type="radio" name="modus" value="A" ${wahlModus === 'A' ? 'checked' : ''} /><span class="modus">A</span>Geführtes Befehlsmenü (Einheit, Auftrag, Mittel, Ziel, Weg)</label>
+        <label><input type="radio" name="modus" value="B" ${wahlModus === 'B' ? 'checked' : ''} /><span class="modus">B</span>Fertige Aktionsknöpfe</label>
       </div>
       <button type="button" class="knopf gross" data-aktion="alarm">Alarm auslösen</button>
-    </main>`;
+    </div></main>`;
     ziel.querySelector('[data-aktion="alarm"]')!.addEventListener('click', () => {
       wahlFahrzeug = ziel.querySelector<HTMLInputElement>('input[name="fz"]:checked')!.value;
       wahlModus = ziel.querySelector<HTMLInputElement>('input[name="modus"]:checked')!.value as Modus;
@@ -73,11 +74,13 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
     const mit = [...s.kraefte.alarmiert.map((a) => a.typ), ...s.kraefte.rettungsdienst.map((r) => r.typ)];
     ziel.innerHTML = `<main class="alarm">
       <div class="alarm-karte">
-        <p class="alarm-titel">ALARM</p>
-        <h2>${esc(s.alarm.stichwort)}</h2>
-        <p class="adresse">${esc(s.alarm.adresse)}</p>
-        <p>${esc(s.alarm.meldebild)}</p>
-        ${mit.length ? `<p class="leise">Mitalarmiert: ${esc(mit.join(', '))}</p>` : ''}
+        <p class="alarm-titel">Alarm</p>
+        <dl>
+          <dt>Stichwort</dt><dd class="stichwort">${esc(s.alarm.stichwort)}</dd>
+          <dt>Einsatzort</dt><dd class="adresse">${esc(s.alarm.adresse)}</dd>
+          <dt>Meldebild</dt><dd>${esc(s.alarm.meldebild)}</dd>
+          ${mit.length ? `<dt>Mitalarmiert</dt><dd class="mitalarmiert">${esc(mit.join(' · '))}</dd>` : ''}
+        </dl>
         <button type="button" class="knopf gross" data-aktion="ausruecken">Ausrücken</button>
       </div>
     </main>`;
@@ -104,7 +107,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
       </div>
       <section class="pano-bereich">
         <div class="pano" data-pano></div>
-        <p class="pano-hilfe">Ziehen = umsehen · ➜ = Punkt wechseln · Person anklicken = ansprechen</p>
+        <p class="pano-hilfe">Ziehen: umsehen · Wegmarke anklicken: Punkt wechseln · Person anklicken: ansprechen</p>
         <div class="popup" data-popup hidden></div>
         <details class="lagetext"><summary>Lagebeschreibung</summary><div data-lagetext></div></details>
       </section>
@@ -152,7 +155,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
       return `<p class="lage">${esc(punkt.beschreibung)}</p>
         ${sicht.length ? `<ul class="sicht">${sicht.map((o) => `<li class="${o.art}">${esc(o.text)}</li>`).join('')}</ul>` : ''}
         ${personen.length ? `<h3>Personen</h3><ul class="personen">${personen.join('')}</ul>` : ''}
-        ${mitBedienung ? `<h3>Weitergehen</h3><div class="wege">${punkt.verbindungen.map((v) => `<button type="button" class="knopf leise" data-gehe="${v.ziel}">➜ ${esc(v.label)}</button>`).join('')}</div>` : ''}`;
+        ${mitBedienung ? `<h3>Weitergehen</h3><div class="wege">${punkt.verbindungen.map((v) => `<button type="button" class="knopf leise" data-gehe="${v.ziel}">${icon('pfeil')}${esc(v.label)}</button>`).join('')}</div>` : ''}`;
     }
 
     function zeichneErkundung(): void {
@@ -173,7 +176,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
       el.hidden = !popup;
       if (!popup) return;
       const p = z.szenario.personen.find((x) => x.id === popup)!;
-      el.innerHTML = `<button type="button" class="mini schliessen" data-popup-zu title="Schließen">✕</button>
+      el.innerHTML = `<button type="button" class="mini schliessen" data-popup-zu title="Schließen" aria-label="Schließen">${icon('schliessen')}</button>
         <strong>${esc(p.name)}</strong>${aussagenHtml(p.id)}<div class="reihe">${personKnoepfe(p.id)}</div>`;
     }
 
@@ -216,7 +219,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
         const ms = z.mannschaft.filter((m) => m.fahrzeug === f.instanzId);
         return `<h4>${esc(f.typ)}${f.eigenes ? '' : ` (${f.instanzId})`}</h4><table>${ms.map((m) => `<tr class="${m.aufgabe.art}">
           <td>${esc(m.rolle)}</td><td data-aufgabe="${m.id}">${esc(aufgabeText(m))}</td>
-          <td>${m.aufgabe.art === 'frei' ? '' : `<button type="button" class="mini" data-zurueck="${m.id}" title="Einheit zurückziehen">↩</button>`}</td></tr>`).join('')}</table>`;
+          <td>${m.aufgabe.art === 'frei' ? '' : `<button type="button" class="mini" data-zurueck="${m.id}" title="Einheit zurückziehen" aria-label="Einheit zurückziehen">${icon('rueckgaengig')}</button>`}</td></tr>`).join('')}</table>`;
       });
       const mittel = Object.entries(z.mittel).map(([id, m]) => `${esc(FAHRZEUGE.mittel[id] ?? id)} ${m.gesamt - m.gebunden}/${m.gesamt}`);
       teil('mannschaft').innerHTML = `<h3>Mannschaft</h3>${gruppen.join('')}<p class="mittel"><strong>Mittel frei:</strong> ${mittel.join(' · ') || '–'}</p>`;
@@ -246,14 +249,14 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
         ? befehlssatz(e.name, form.auftrag, form.mittel.map((m) => FAHRZEUGE.mittel[m] ?? m), form.ziel || undefined, aktion?.wege.find((w) => w.id === form.weg)?.label)
         : '';
       teil('befehl').innerHTML = `<h3>Befehl</h3>
-        <label>1 Einheit <select data-form="einheit">${option('', '– wählen –', form.einheit)}
+        <label><span class="nr">1</span>Einheit <select data-form="einheit">${option('', '– wählen –', form.einheit)}
           ${standardTrupps(z).map((t) => option(`trupp:${t.fahrzeug}:${t.trupp}`, t.name + (t.frei ? '' : ' (gebunden)'), form.einheit, !t.frei)).join('')}
           ${option('bilden', 'Trupp bilden …', form.einheit)}${option('person', 'Einzelperson …', form.einheit)}</select></label>
         ${form.einheit === 'bilden' ? `<div class="reihe">${personWahl('p1')}${personWahl('p2')}</div>` : form.einheit === 'person' ? personWahl('p1') : ''}
-        <label>2 Auftrag <select data-form="auftrag">${option('', '– wählen –', form.auftrag)}${auftraege.map((a) => option(a, a, form.auftrag)).join('')}</select></label>
-        <fieldset><legend>3 Mittel</legend>${mittel.length ? mittel.map((m) => `<label class="inline"><input type="checkbox" data-mittel="${m}" ${form.mittel.includes(m) ? 'checked' : ''} /> ${esc(FAHRZEUGE.mittel[m] ?? m)}</label>`).join('') : '<span class="leise">–</span>'}</fieldset>
-        <label>4 Ziel <select data-form="ziel">${option('', 'ohne Angabe', form.ziel)}${passend.map((a) => option(a.ziel, a.ziel, form.ziel)).join('')}</select></label>
-        <label>5 Weg <select data-form="weg">${option('', 'ohne Angabe', form.weg)}${(aktion?.wege ?? []).map((w) => option(w.id, w.label, form.weg)).join('')}</select></label>
+        <label><span class="nr">2</span>Auftrag <select data-form="auftrag">${option('', '– wählen –', form.auftrag)}${auftraege.map((a) => option(a, a, form.auftrag)).join('')}</select></label>
+        <fieldset><legend><span class="nr">3</span>Mittel</legend>${mittel.length ? mittel.map((m) => `<label class="inline"><input type="checkbox" data-mittel="${m}" ${form.mittel.includes(m) ? 'checked' : ''} />${esc(FAHRZEUGE.mittel[m] ?? m)}</label>`).join('') : '<span class="leise">–</span>'}</fieldset>
+        <label><span class="nr">4</span>Ziel <select data-form="ziel">${option('', 'ohne Angabe', form.ziel)}${passend.map((a) => option(a.ziel, a.ziel, form.ziel)).join('')}</select></label>
+        <label><span class="nr">5</span>Weg <select data-form="weg">${option('', 'ohne Angabe', form.weg)}${(aktion?.wege ?? []).map((w) => option(w.id, w.label, form.weg)).join('')}</select></label>
         <p class="vorschau">${vorschau ? `„${esc(vorschau)}“` : '<span class="leise">Befehlsvorschau</span>'}</p>
         <button type="button" class="knopf" data-aktion="befehl-a" ${e.wahl && form.auftrag ? '' : 'disabled'}>Befehl geben</button>`;
     }
@@ -278,8 +281,12 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
     function zeichneUhr(): void {
       teil('uhr').textContent = mmss(z.zeit);
       const k = wurzel.querySelector<HTMLElement>('[data-aktion="denkpause"]')!;
-      k.textContent = z.denkpause.aktiv ? '⏸ Denkpause an' : '⏸ Denkpause aus';
-      k.classList.toggle('an', z.denkpause.aktiv);
+      const pause = z.denkpause.aktiv ? 'an' : 'aus';
+      if (k.dataset.zustand !== pause) {
+        k.dataset.zustand = pause;
+        k.innerHTML = `${icon('pause')}Denkpause ${pause}`;
+        k.classList.toggle('an', z.denkpause.aktiv);
+      }
       for (const el of wurzel.querySelectorAll<HTMLElement>('[data-eintreffen]')) el.textContent = mmss(Math.max(0, Number(el.dataset.eintreffen) - z.zeit));
       for (const el of wurzel.querySelectorAll<HTMLElement>('[data-aufgabe]')) {
         const m = z.mannschaft.find((x) => x.id === el.dataset.aufgabe);
