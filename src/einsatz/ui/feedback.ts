@@ -40,7 +40,7 @@ export function feedbackHtml(z: Zustand): string {
   const opfer = f.personen.filter((p) => p.art !== 'zeuge');
   const gerettet = opfer.filter((p) => p.gerettetUm !== null).length;
   const punkte = e.besucht.length + e.nichtBesucht.length;
-  const ton = f.grund === 'endbedingung' ? 'gut' : f.grund === 'zeit' ? 'warn' : 'neutral';
+  const ton = f.grund === 'endbedingung' ? 'gut' : f.grund === 'zeit' ? 'warn' : 'schlecht';
   const kennzahl = (ic: IconName, wert: string, text: string, klasse = '') =>
     `<div class="kennzahl ${klasse}">${icon(ic)}<b>${wert}</b><span>${text}</span></div>`;
   const chips = (namen: string[], klasse: string) => namen.map((n) => `<span class="chip ${klasse}">${esc(n)}</span>`).join('');
@@ -67,7 +67,9 @@ export function feedbackHtml(z: Zustand): string {
       </section>
       <section class="fb-karte"><h3>${icon('befehl')}Befehle</h3>
         ${z.modus === 'A'
-          ? (f.unvollstaendig.length
+          ? (!z.protokoll.some((e) => e.art === 'befehl')
+            ? '<p class="leise">Keine Befehle gegeben.</p>'
+            : f.unvollstaendig.length
             ? `<p class="fb-label">Unvollständig: ${f.unvollstaendig.length}</p><ul class="fb-liste">${f.unvollstaendig.map((u) => `<li><span class="t">${mmss(u.t)}</span><span>„${esc(u.text)}“<small>fehlt: ${esc(u.fehlend.join(', '))}${u.ausgefuehrt ? '' : ' · nicht ausgeführt'}</small></span></li>`).join('')}</ul>`
             : `<p class="fb-leer">${icon('haken')}Alle Befehle vollständig.</p>`)
           : '<p class="leise">Modus B – Befehle werden nicht auf Vollständigkeit geprüft.</p>'}

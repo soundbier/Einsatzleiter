@@ -8,7 +8,7 @@ import { pruefeFragen, type Buchstabe, type Frage } from './validierung.ts';
 const eindeutig = (werte: string[]) => [...new Set(werte)].sort((a, b) => a.localeCompare(b, 'de'));
 
 /** Baut den Fragenmodus in `ziel` auf. */
-export function zeigeFragenmodus(ziel: HTMLElement): void {
+export function zeigeFragenmodus(ziel: HTMLElement): () => void {
   const { fragen, fehler } = pruefeFragen(katalog);
   for (const f of fehler) console.warn(`fragen.csv Zeile ${f.zeile}: ${f.meldung}`);
 
@@ -19,6 +19,8 @@ export function zeigeFragenmodus(ziel: HTMLElement): void {
   };
   let aktuell: Frage | undefined;
   let aufgeloest = false;
+  /** die vom Nutzer gewählten Antworten (angeklickt bzw. angekreuzt) */
+  let gewaehlt = new Set<Buchstabe>();
 
   ziel.innerHTML = `<main class="fragen">
     <aside class="filter"></aside>
@@ -42,22 +44,24 @@ export function zeigeFragenmodus(ziel: HTMLElement): void {
     const fach1 = liste.filter((q) => fachVon(lernstand, q.id) === 1).length;
     seite.innerHTML = `
       <h3>Lehrgang</h3>${kaestchen('lehrgang', lehrgaenge, filter.lehrgaenge)}
-      <h3>Kategorie</h3>${kaestchen('kategorie', kategorien, filter.kategorien)}
+      <div class="filter-kopf"><h3>Kategorie</h3><span><button type="button" class="text-knopf" data-alle="kategorie">Alle</button><button type="button" class="text-knopf" data-keine="kategorie">Keine</button></span></div>
+      ${kaestchen('kategorie', kategorien, filter.kategorien)}
       <p class="zaehler">${liste.length} ${liste.length === 1 ? 'Frage' : 'Fragen'}<br />davon ${fach1} in Fach 1</p>`;
   }
 
   function naechste(): void {
     aktuell = waehle(gefiltert(), lernstand, aktuell?.id);
     aufgeloest = false;
+    gewaehlt = new Set();
     zeichneKarte();
   }
 
   function antwortListe(q: Frage, mehrfach: boolean): string {
     return q.antworten
       .map(({ buchstabe, text }) => {
-        const klasse = aufgeloest ? (q.richtig.includes(buchstabe) ? 'richtig' : 'falsch') : '';
+        const klasse = aufgeloest ? `${q.richtig.includes(buchstabe) ? 'richtig' : 'falsch'}${gewaehlt.has(buchstabe) ? ' gewaehlt' : ''}` : '';
         const marke = mehrfach
-          ? `<input type="checkbox" value="${buchstabe}" ${aufgeloest ? 'disabled' : ''} />`
+          ? `<input type="checkbox" value="${buchstabe}" ${aufgeloest ? 'disabled' : ''} ${gewaehlt.has(buchstabe) ? 'checked' : ''} />`
           : `<span class="buchstabe">${buchstabe.toUpperCase()}</span>`;
         const tag = mehrfach ? 'label' : 'button';
         const attr = mehrfach ? '' : ` type="button" data-antwort="${buchstabe}" ${aufgeloest ? 'disabled' : ''}`;
@@ -95,7 +99,7 @@ export function zeigeFragenmodus(ziel: HTMLElement): void {
       <div class="karte-kopf"><span>${esc(q.lehrgang)} · ${esc(q.kategorie)}</span><span class="mono">Fach ${fachVon(lernstand, q.id)}/5</span></div>
       <h2 class="frage">${esc(q.frage)}</h2>
       ${inhalt}${ergebnisText}${loesung}${frei}${weiter}
-      <p class="quelle">Quelle: ${esc(q.quelle)} · Stand ${esc(q.stand)}</p>`;
+      <p class="quelle"><span>Quelle: ${esc(q.quelle)} · Stand ${esc(q.stand)}</span><span class="tasten">${q.typ === 'frei' ? '<kbd>Enter</kbd> aufdecken / weiter' : `<kbd>1–${q.antworten.length}</kbd> antworten · <kbd>Enter</kbd> ${mehrfach ? 'prüfen / weiter' : 'weiter'}`}</span></p>`;
   }
 
   function werte(gewusst: boolean): void {
@@ -119,15 +123,51 @@ export function zeigeFragenmodus(ziel: HTMLElement): void {
     if (!aktuell || !gefiltert().includes(aktuell)) naechste();
   });
 
+  seite.addEventListener('click', (e) => {
+    const k = (e.target as HTMLElement).closest<HTMLElement>('[data-alle], [data-keine]');
+    if (!k) return;
+    filter.kategorien.clear();
+    if (k.dataset.alle) for (const q of fragen) if (filter.lehrgaenge.has(q.lehrgang)) filter.kategorien.add(q.kategorie);
+    zeichneFilter();
+    if (!aktuell || !gefiltert().includes(aktuell)) naechste();
+  });
+
+  // Tastatur: 1–4 bzw. A–D wählt eine Antwort, Enter prüft, deckt auf oder geht weiter.
+  function taste(e: KeyboardEvent): void {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target as HTMLElement;
+    if (t.closest('select, textarea, input[type="text"], .filter')) return;
+    const nr = '1234'.indexOf(e.key) >= 0 ? '1234'.indexOf(e.key) : 'abcd'.indexOf(e.key.toLowerCase());
+    if (nr >= 0 && e.key.length === 1) {
+      const ziel = karte.querySelectorAll<HTMLElement>('.antwort')[nr];
+      const box = ziel?.querySelector<HTMLInputElement>('input');
+      if (box && !box.disabled) box.checked = !box.checked;
+      else if (ziel instanceof HTMLButtonElement && !ziel.disabled) ziel.click();
+      else return;
+      e.preventDefault();
+    } else if (e.key === 'Enter' && !(t instanceof HTMLButtonElement) && t.tagName !== 'A') {
+      const knopf = karte.querySelector<HTMLElement>('[data-aktion="weiter"], [data-aktion="pruefen"], [data-aktion="aufdecken"]');
+      if (!knopf) return;
+      e.preventDefault();
+      knopf.click();
+      karte.querySelector<HTMLElement>('[data-aktion="weiter"], .antwort:not(:disabled), [data-aktion="aufdecken"]')?.focus();
+    }
+  }
+  document.addEventListener('keydown', taste);
+
   karte.addEventListener('click', (e) => {
     const el = (e.target as HTMLElement).closest<HTMLElement>('[data-antwort], [data-aktion]');
     if (!el || !aktuell) return;
     const q = aktuell;
-    if (el.dataset.antwort) return werte(q.richtig.includes(el.dataset.antwort as Buchstabe));
+    if (el.dataset.antwort) {
+      const b = el.dataset.antwort as Buchstabe;
+      gewaehlt = new Set([b]);
+      return werte(q.richtig.includes(b));
+    }
     switch (el.dataset.aktion) {
       case 'pruefen': {
-        const gewaehlt = [...karte.querySelectorAll<HTMLInputElement>('.antwort input:checked')].map((i) => i.value);
-        return werte(gewaehlt.length === q.richtig.length && gewaehlt.every((b) => q.richtig.includes(b as Buchstabe)));
+        gewaehlt = new Set([...karte.querySelectorAll<HTMLInputElement>('.antwort input:checked')].map((i) => i.value as Buchstabe));
+        return werte(gewaehlt.size === q.richtig.length && [...gewaehlt].every((b) => q.richtig.includes(b)));
       }
       case 'aufdecken':
         aufgeloest = true;
@@ -143,4 +183,5 @@ export function zeigeFragenmodus(ziel: HTMLElement): void {
 
   zeichneFilter();
   naechste();
+  return () => document.removeEventListener('keydown', taste);
 }
