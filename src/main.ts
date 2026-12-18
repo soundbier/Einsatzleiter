@@ -5,39 +5,76 @@ import { parseRoute, routeHref, type Route } from './router.ts';
 import katalog from '../data/fragen.csv?raw';
 import { pruefeFragen } from './fragen/validierung.ts';
 import { FAHRZEUGE, ladeSzenarien } from './einsatz/ui/daten.ts';
+import { fachVon, ladeLernstand } from './fragen/lernstand.ts';
+import { icon } from './shared/icons.ts';
+import { esc } from './shared/html.ts';
+import { themaKnopf, verdrahteThema } from './shared/thema.ts';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 
-const MARKE = '<span class="marke-zeichen"></span>Einsatzleiter-Trainer';
+const MARKE = '<span class="marke-zeichen" aria-hidden="true"></span>Einsatzleiter-Trainer';
 
-/** Kopfzeile: auf der Startseite nur die Marke, sonst Marke (Link zur Startseite) / Seitentitel. */
+/** Kopfzeile: auf der Startseite nur die Marke, sonst Marke (Link zur Startseite) / Seitentitel; rechts der Themenknopf. */
 function kopf(titel?: string): string {
-  return titel
-    ? `<header class="kopf"><a class="marke" href="${routeHref('start')}">${MARKE}</a><span class="trenner">/</span><h1>${titel}</h1></header>`
-    : `<header class="kopf"><h1 class="marke">${MARKE}</h1></header>`;
+  const links = titel
+    ? `<a class="marke" href="${routeHref('start')}">${MARKE}</a><span class="trenner">/</span><h1>${titel}</h1>`
+    : `<h1 class="marke">${MARKE}</h1>`;
+  return `<header class="kopf">${links}<span class="kopf-rechts">${themaKnopf()}</span></header>`;
 }
 
 const anzahl = (n: number, eins: string, mehr: string) => `${n} ${n === 1 ? eins : mehr}`;
 
 function startseite(): string {
   const { fragen } = pruefeFragen(katalog);
-  const lehrgaenge = new Set(fragen.map((q) => q.lehrgang)).size;
-  const szenarien = ladeSzenarien().length;
+  const lehrgaenge = [...new Set(fragen.map((q) => q.lehrgang))];
+  const szenarien = ladeSzenarien();
   const fahrzeuge = FAHRZEUGE.fahrzeuge.filter((f) => f.eigenesFahrzeugWaehlbar).length;
+  const lernstand = ladeLernstand(localStorage);
+  const faecher = [1, 2, 3, 4, 5].map((n) => fragen.filter((q) => fachVon(lernstand, q.id) === n).length);
+  const bearbeitet = fragen.filter((q) => lernstand[q.id]).length;
+  const sicher = faecher[3] + faecher[4];
+  const balken = faecher
+    .map((n, i) => (n ? `<span class="fach-${i + 1}" style="flex:${n}" title="Fach ${i + 1}: ${anzahl(n, 'Frage', 'Fragen')}"></span>` : ''))
+    .join('');
   return `${kopf()}
-  <main class="kacheln">
-    <a class="kachel" href="${routeHref('fragen')}">
-      <h2>Fragenmodus</h2>
-      <p>NLBK-Fragenkataloge<br />Quiz und Karteikarten</p>
-      <p class="meta">${anzahl(fragen.length, 'Frage', 'Fragen')} · ${anzahl(lehrgaenge, 'Lehrgang', 'Lehrgänge')}</p>
-      <span class="knopf">Starten</span>
-    </a>
-    <a class="kachel" href="${routeHref('einsatz')}">
-      <h2>Einsatzmodus</h2>
-      <p>360°-Planspiel<br />als Gruppenführer</p>
-      <p class="meta">${anzahl(szenarien, 'Szenario', 'Szenarien')} · ${anzahl(fahrzeuge, 'Fahrzeug', 'Fahrzeuge')}</p>
-      <span class="knopf">Starten</span>
-    </a>
+  <main class="start">
+    <section class="start-intro">
+      <p class="start-kicker">Übung für Gruppenführer</p>
+      <h2>Wissen festigen, Einsätze durchspielen.</h2>
+      <p class="start-text">Fragen aus den Lernunterlagen GF I und GF II im Karteikasten, dazu ein 360°-Planspiel, in dem du erkundest, Befehle gibst und hinterher eine Auswertung bekommst.</p>
+    </section>
+    <div class="modi">
+      <a class="modus-karte" href="${routeHref('fragen')}">
+        <span class="modus-icon">${icon('buch', 24)}</span>
+        <h3>Fragenmodus</h3>
+        <p>Quiz und Karteikarten nach dem Leitner-Prinzip. Falsch beantwortete Fragen kommen öfter dran.</p>
+        <dl class="modus-zahlen">
+          <div><dt>Fragen</dt><dd>${fragen.length}</dd></div>
+          <div><dt>Lehrgänge</dt><dd>${esc(lehrgaenge.join(' · '))}</dd></div>
+          <div><dt>Bearbeitet</dt><dd>${bearbeitet}</dd></div>
+        </dl>
+        <span class="knopf">Fragen üben ${icon('pfeil')}</span>
+      </a>
+      <a class="modus-karte" href="${routeHref('einsatz')}">
+        <span class="modus-icon rot">${icon('alarm', 24)}</span>
+        <h3>Einsatzmodus</h3>
+        <p>360°-Planspiel als Gruppenführer: Lage erkunden, Personen ansprechen, Trupps einsetzen, nachalarmieren.</p>
+        <dl class="modus-zahlen">
+          <div><dt>Szenarien</dt><dd>${szenarien.length}</dd></div>
+          <div><dt>Fahrzeugtypen</dt><dd>${fahrzeuge}</dd></div>
+          <div><dt>Befehlsmodi</dt><dd>2</dd></div>
+        </dl>
+        <span class="knopf">Einsatz starten ${icon('pfeil')}</span>
+      </a>
+    </div>
+    <section class="lernstand">
+      <div class="lernstand-kopf">
+        <h3>Dein Lernstand</h3>
+        <span>${bearbeitet ? `${sicher} von ${fragen.length} Fragen sitzen (Fach 4–5)` : 'Noch keine Frage beantwortet'}</span>
+      </div>
+      <div class="faecher-balken">${balken}</div>
+      <ol class="faecher-legende">${faecher.map((n, i) => `<li><i class="fach-${i + 1}"></i>Fach ${i + 1}<b>${n}</b></li>`).join('')}</ol>
+    </section>
   </main>`;
 }
 
@@ -64,6 +101,7 @@ function render(): void {
   aufraeumen = SEITEN[parseRoute(location.hash)](app);
 }
 
+verdrahteThema();
 window.addEventListener('hashchange', render);
 render();
 
