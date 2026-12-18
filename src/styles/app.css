@@ -299,6 +299,19 @@ select {
 .seitenleiste td:first-child { width: 48px; padding-left: 0; font: 500 13px var(--mono); }
 .seitenleiste td:last-child { width: 28px; text-align: right; }
 .seitenleiste tr.frei td:nth-child(2) { color: var(--gruen); }
+.seitenleiste tr.sicherung td:nth-child(2) { color: var(--text-2); }
+.fz-block + .fz-block { margin-top: 8px; }
+.fz-block > summary { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 4px 0; cursor: pointer; list-style: none; border-bottom: 1px solid var(--rand); }
+.fz-block > summary::-webkit-details-marker { display: none; }
+.fz-block > summary::before { content: '▸'; width: 12px; color: var(--leise); font-size: 11px; }
+.fz-block[open] > summary::before { content: '▾'; }
+.fz-name { flex: 1; font: 500 13px var(--mono); }
+.fz-name small { margin-left: 4px; font: 12px system-ui, sans-serif; color: var(--leise); }
+.fz-frei { font: 12px var(--mono); color: var(--gruen); }
+.fz-frei.leer { color: var(--leise); }
+.fz-block table { margin: 2px 0 4px; }
+.betreuung-wahl { display: inline-flex; gap: 6px; align-items: center; }
+.betreuung-wahl select { max-width: 220px; }
 .mittel { margin: 12px 0 0; color: var(--text-2); line-height: 1.6; }
 .mittel strong { font-weight: 500; color: var(--text); }
 .befehl label { display: block; margin: 0 0 12px; color: var(--text-2); font-size: 13px; }
