@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { auswerten } from '../feedback/auswerten.ts';
 import { befehl, istBeendet, setzeDenkpause, starte, type Zustand } from '../sim/index.ts';
+import { restAlarmierung } from '../sim/zustand.ts';
 import { laufe, letzte } from './hilfen.ts';
 import { FZ, testSzenario } from './test-szenario.ts';
 
-const neu = (fahrzeug = 'LF 20', modus: 'A' | 'B' = 'A') => starte(testSzenario(), FZ, { fahrzeug, modus });
+const neu = (fahrzeug = 'LF 20', modus: 'A' | 'B' = 'A') => starte(testSzenario(), FZ, { fahrzeuge: [fahrzeug], modus });
 const frei = (z: Zustand) => z.mannschaft.filter((m) => m.aufgabe.art === 'frei').map((m) => m.rolle);
 const AT = { art: 'trupp', fahrzeug: 'f1', trupp: 'angriffstrupp' } as const;
 
@@ -203,7 +204,42 @@ describe('Ende und Feedback', () => {
   it('maxSpielzeit beendet mit Grund „zeit“', () => {
     const s = testSzenario();
     s.maxSpielzeit = 5;
-    const z = laufe(starte(s, FZ, { fahrzeug: 'LF 20', modus: 'B' }), 10);
+    const z = laufe(starte(s, FZ, { fahrzeuge: ['LF 20'], modus: 'B' }), 10);
     expect(z.beendet).toEqual({ grund: 'zeit', um: 5 });
+  });
+});
+
+describe('Ausrückeordnung', () => {
+  const mit = (fahrzeuge: string[]) => starte(testSzenario(), FZ, { fahrzeuge, modus: 'A' });
+
+  it('weitere eigene Fahrzeuge treffen gestaffelt ein, Szenario-Kräfte danach', () => {
+    const z = mit(['LF 20', 'MTW', 'DLK 23/12']);
+    expect(z.fahrzeuge.map((f) => [f.instanzId, f.typ, f.eintreffen, f.eigenes])).toEqual([
+      ['f1', 'LF 20', 0, true],
+      ['f2', 'MTW', 90, false],
+      ['f3', 'DLK 23/12', 180, false],
+      ['f4', 'TSF', 50, false],
+    ]);
+  });
+
+  it('selbst gewählter Typ wird vom Szenario nicht doppelt alarmiert', () => {
+    const z = mit(['LF 20', 'TSF']);
+    expect(z.fahrzeuge.some((f) => f.eintreffen === 50)).toBe(false);
+    expect(z.fahrzeuge.filter((f) => f.typ === 'TSF')).toHaveLength(1);
+  });
+
+  it('restAlarmierung entfernt je gewähltem Fahrzeug höchstens ein Vorkommen', () => {
+    expect(restAlarmierung([{ typ: 'DLK 23/12', eintreffen: 420 }], ['LF 20', 'DLK 23/12', 'DLK 23/12'])).toEqual([]);
+    expect(restAlarmierung([{ typ: 'TSF', eintreffen: 50 }], ['LF 20'])).toEqual([{ typ: 'TSF', eintreffen: 50 }]);
+  });
+
+  it('Nachalarm erzeugt keine doppelte instanzId', () => {
+    const z = befehl(mit(['LF 20', 'MTW']), { art: 'nachalarm', typ: 'LF 20' });
+    const ids = z.fahrzeuge.map((f) => f.instanzId);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('leere Auswahl wirft', () => {
+    expect(() => mit([])).toThrow();
   });
 });

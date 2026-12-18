@@ -107,8 +107,22 @@ export interface Zustand {
 }
 
 export interface Wahl {
-  fahrzeug: string;
+  /** Eigene Ausrückeordnung in Wahlreihenfolge; das erste ist das Fahrzeug des Spielers. */
+  fahrzeuge: string[];
   modus: Modus;
+}
+
+/** Abstand (s), mit dem weitere eigene Fahrzeuge nacheinander eintreffen. */
+export const STAFFEL_S = 90;
+
+/** Szenario-Alarmierung ohne die Typen, die selbst mitgebracht werden (je eigenem Fahrzeug ein Vorkommen). */
+export function restAlarmierung<T extends { typ: string }>(alarmiert: T[], eigene: string[]): T[] {
+  const rest = [...alarmiert];
+  for (const typ of eigene) {
+    const i = rest.findIndex((a) => a.typ === typ);
+    if (i >= 0) rest.splice(i, 1);
+  }
+  return rest;
 }
 
 /** Tiefe Kopie ohne die unveränderlichen Stammdaten. */
@@ -181,13 +195,14 @@ export function starte(szenario: Szenario, fz: FahrzeugDaten, wahl: Wahl): Zusta
     beendet: null,
     zaehler: 0,
   };
-  fahrzeugTyp(z, wahl.fahrzeug);
-  const eigenes: FahrzeugInstanz = { instanzId: 'f1', typ: wahl.fahrzeug, eintreffen: 0, vorOrt: false, eigenes: true };
-  z.fahrzeuge.push(eigenes);
-  eintreffen(z, eigenes);
-  protokolliere(z, { art: 'eintreffen', was: `${wahl.fahrzeug} (eigenes Fahrzeug)` });
-  szenario.kraefte.alarmiert.forEach((a, i) => {
-    z.fahrzeuge.push({ instanzId: `f${i + 2}`, typ: a.typ, eintreffen: a.eintreffen, vorOrt: false, eigenes: false });
-  });
+  if (!wahl.fahrzeuge.length) throw new Error('Mindestens ein eigenes Fahrzeug wählen');
+  for (const typ of wahl.fahrzeuge) fahrzeugTyp(z, typ);
+  wahl.fahrzeuge.forEach((typ, i) => z.fahrzeuge.push({ instanzId: `f${i + 1}`, typ, eintreffen: i * STAFFEL_S, vorOrt: false, eigenes: i === 0 }));
+  eintreffen(z, z.fahrzeuge[0]);
+  protokolliere(z, { art: 'eintreffen', was: `${wahl.fahrzeuge[0]} (eigenes Fahrzeug)` });
+  for (const a of restAlarmierung(szenario.kraefte.alarmiert, wahl.fahrzeuge)) {
+    z.fahrzeuge.push({ instanzId: `f${z.fahrzeuge.length + 1}`, typ: a.typ, eintreffen: a.eintreffen, vorOrt: false, eigenes: false });
+  }
+  z.zaehler = z.fahrzeuge.length;
   return z;
 }
