@@ -18,7 +18,7 @@ describe('MVP-Szenario: Durchspiel von Alarm bis Feedback', () => {
     z = laufe(z, 185); // Menschenrettung fertig (180 s), Angriffstrupp frei
     z = befehl(z, { art: 'aktion', aktionId: 'brand_whg' });
     z = laufe(z, 240); // DLK ab 420 s
-    z = befehl(z, { art: 'aktion', aktionId: 'mr_dlk' });
+    z = befehl(z, { art: 'aktion', aktionId: 'mr_3og' });
     z = befehl(z, { art: 'aktion', aktionId: 'lueftung' });
     expect(z.auftraege.at(-1)!.einheit).toEqual(['f1-WTF']); // Sicherungstrupp stellt den Lüfter
     z = laufe(z, 300);
@@ -55,7 +55,7 @@ describe('MVP-Szenario: Durchspiel von Alarm bis Feedback', () => {
     z = laufe(z, 230);
     z = befehl(z, { art: 'auftrag', einheit: trupp('schlauchtrupp'), auftrag: 'Brandbekämpfung', mittel: ['pa', 'c-rohr'], ziel: 'Wohnung 2. OG links', weg: 'über den Treppenraum' });
     z = laufe(z, 180); // DLK ab 420 s
-    z = befehl(z, { art: 'auftrag', einheit: person('f1-ATF', 'f1-ATM'), auftrag: 'Menschenrettung', mittel: [], ziel: 'Fenster 3. OG Rückseite', weg: 'über die Drehleiter an der Gebäuderückseite' });
+    z = befehl(z, { art: 'auftrag', einheit: person('f1-ATF', 'f1-ATM'), auftrag: 'Menschenrettung', mittel: [], ziel: 'Person 3. OG (Fenster Rückseite)', weg: 'über die Drehleiter an der Gebäuderückseite' });
     z = befehl(z, { art: 'auftrag', einheit: person('f1-WTM'), auftrag: 'Überdrucklüftung', mittel: ['luefter'], ziel: 'Treppenraum und Wohnung 2. OG', weg: 'am Hauseingang' });
     z = laufe(z, 310);
     for (const p of ['kind', 'mutter', 'fenster']) z = befehl(z, { art: 'uebergabe', personId: p });

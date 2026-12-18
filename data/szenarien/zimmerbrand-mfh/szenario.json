@@ -111,11 +111,18 @@
     {
       "id": "mr_whg", "auftrag": "Menschenrettung", "ziel": "Wohnung 2. OG links",
       "einheit": "trupp", "standardEinheit": "angriffstrupp",
-      "mittel": { "erforderlich": ["pa"], "optionen": ["pa", "c-rohr", "wbk", "fluchthaube", "rauchschutzvorhang"] },
+      "mittel": { "erforderlich": ["pa"], "optionen": ["pa", "c-rohr", "wbk", "fluchthaube", "rauchschutzvorhang", "steckleiter"] },
       "vorab": { "mittel": "rauchschutzvorhang", "aktion": "rauchschutz", "dauer": 45 }, "innenangriff": true,
       "wege": [
         { "id": "treppenraum", "label": "über den Treppenraum", "dauer": 180 },
-        { "id": "steckleiter", "label": "über die Steckleiter", "dauer": 240 }
+        { "id": "steckleiter", "label": "über die Steckleiter", "dauer": 240, "erforderlich": ["pa", "steckleiter"] },
+        {
+          "id": "dlk", "label": "über die Drehleiter an der Gebäuderückseite (Küchenfenster)", "dauer": 300,
+          "voraussetzung": { "fahrzeugVorOrt": "DLK 23/12" }, "rueckmeldungWennNicht": "Ohne Drehleiter vor Ort geht das nicht.",
+          "zusatzkraefte": [ { "fahrzeug": "DLK 23/12", "rolle": "Ma", "aufgabe": "Drehleiter bedienen" } ],
+          "rueckmeldung": "Angriffstrupp: Frau und Kind über die Drehleiter gerettet und am Boden.",
+          "knopf": "Menschenrettung Wohnung 2. OG über Drehleiter"
+        }
       ],
       "standardWeg": "treppenraum", "voraussetzung": null, "rueckmeldungWennNicht": null,
       "wirkungen": [ { "person": "kind", "status": "gerettet" }, { "person": "mutter", "status": "gerettet" } ],
@@ -135,11 +142,11 @@
     {
       "id": "brand_whg", "auftrag": "Brandbekämpfung", "ziel": "Wohnung 2. OG links",
       "einheit": "trupp", "standardEinheit": "wassertrupp",
-      "mittel": { "erforderlich": ["pa", "c-rohr"], "optionen": ["pa", "c-rohr", "wbk", "rauchschutzvorhang"] },
+      "mittel": { "erforderlich": ["pa", "c-rohr"], "optionen": ["pa", "c-rohr", "wbk", "rauchschutzvorhang", "steckleiter"] },
       "vorab": { "mittel": "rauchschutzvorhang", "aktion": "rauchschutz", "dauer": 45 }, "innenangriff": true,
       "wege": [
         { "id": "treppenraum", "label": "über den Treppenraum", "dauer": 150 },
-        { "id": "steckleiter", "label": "über die Steckleiter", "dauer": 210 }
+        { "id": "steckleiter", "label": "über die Steckleiter", "dauer": 210, "erforderlich": ["pa", "c-rohr", "steckleiter"] }
       ],
       "standardWeg": "treppenraum", "voraussetzung": null, "rueckmeldungWennNicht": null,
       "wirkungen": [ { "bereich": "whg", "feuer": 0 }, { "meldung": "Feuer in der Wohnung 2. OG links aus, Nachlöscharbeiten laufen." } ],
@@ -162,16 +169,27 @@
       "nachEnde": "frei", "knopf": "Überdrucklüftung Treppenraum"
     },
     {
-      "id": "mr_dlk", "auftrag": "Menschenrettung", "ziel": "Fenster 3. OG Rückseite",
-      "einheit": "trupp",
-      "mittel": { "erforderlich": [], "optionen": ["fluchthaube"] },
-      "wege": [ { "id": "dlk", "label": "über die Drehleiter an der Gebäuderückseite", "dauer": 300 } ],
-      "standardWeg": "dlk",
-      "voraussetzung": { "fahrzeugVorOrt": "DLK 23/12" },
-      "rueckmeldungWennNicht": "Ohne Drehleiter kommen wir an das Fenster im 3. OG nicht heran.",
+      "id": "mr_3og", "auftrag": "Menschenrettung", "ziel": "Person 3. OG (Fenster Rückseite)",
+      "einheit": "trupp", "standardEinheit": "angriffstrupp",
+      "mittel": { "erforderlich": [], "optionen": ["pa", "fluchthaube"] },
+      "wege": [
+        {
+          "id": "dlk", "label": "über die Drehleiter an der Gebäuderückseite", "dauer": 300,
+          "voraussetzung": { "fahrzeugVorOrt": "DLK 23/12" }, "rueckmeldungWennNicht": "Ohne Drehleiter kommen wir an das Fenster im 3. OG nicht heran.",
+          "zusatzkraefte": [ { "fahrzeug": "DLK 23/12", "rolle": "Ma", "aufgabe": "Drehleiter bedienen" } ],
+          "knopf": "Menschenrettung 3. OG über Drehleiter"
+        },
+        {
+          "id": "treppenraum", "label": "über den Treppenraum", "dauer": 240,
+          "erforderlich": ["pa", "fluchthaube"], "innenangriff": true,
+          "rueckmeldung": "Trupp: Person aus dem 3. OG mit Fluchthaube über den Treppenraum ins Freie gebracht.",
+          "knopf": "Menschenrettung 3. OG über Treppenraum (Fluchthaube)"
+        }
+      ],
+      "standardWeg": "dlk", "voraussetzung": null, "rueckmeldungWennNicht": null,
       "wirkungen": [ { "person": "fenster", "status": "gerettet" } ],
       "rueckmeldung": "Drehleiter: Person vom Fenster 3. OG gerettet und am Boden.",
-      "nachEnde": "frei", "knopf": "Menschenrettung über Drehleiter (3. OG Rückseite)"
+      "nachEnde": "frei", "knopf": "Menschenrettung 3. OG über Drehleiter"
     }
   ],
 
@@ -189,7 +207,7 @@
     {
       "id": "r_treppenraum",
       "wenn": { "alle": [
-        { "eine": [ { "aktionLaeuft": "mr_whg" }, { "aktionLaeuft": "brand_whg" } ] },
+        { "eine": [ { "aktionLaeuft": "mr_whg", "ueber": "treppenraum" }, { "aktionLaeuft": "brand_whg", "ueber": "treppenraum" } ] },
         { "nicht": { "aktionErledigt": "rauchschutz" } }
       ] },
       "nachSekunden": 60,

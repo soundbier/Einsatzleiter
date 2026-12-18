@@ -3,7 +3,7 @@ import type { FahrzeugDaten, PersonStatus, Szenario, Wirkung } from '../modell/t
 
 export type Modus = 'A' | 'B';
 
-export type Aufgabe = { art: 'frei' } | { art: 'betreuung'; personIds: string[] } | { art: 'einsatz'; auftragId: string };
+export type Aufgabe = { art: 'frei' } | { art: 'betreuung'; personIds: string[] } | { art: 'einsatz'; auftragId: string; /** Zusatzaufgabe, z. B. „Drehleiter bedienen“ */ als?: string };
 
 export interface Mitglied {
   id: string;

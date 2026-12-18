@@ -40,7 +40,7 @@ export type Bedingung =
   | { bereich: string; rauchHoechstens: number }
   | { bereich: string; rauchMindestens: number }
   | { bereich: string; gelueftet: boolean }
-  | { aktionLaeuft: string }
+  | { aktionLaeuft: string; ueber?: string }
   | { aktionErledigt: string }
   | { fahrzeugVorOrt: string }
   | { rettungsdienstVorOrt: boolean }
@@ -110,10 +110,31 @@ export interface Person {
   aussagen: { text: string; wichtig: boolean }[];
 }
 
+/** Kraft, die bei einem Weg automatisch mitgebunden wird (z. B. Maschinist der Drehleiter). */
+export interface Zusatzkraft {
+  fahrzeug: string;
+  rolle: string;
+  /** Aufgabe in der Mannschaftsübersicht, z. B. „Drehleiter bedienen“ */
+  aufgabe: string;
+}
+
+/** Weg zum Ziel. Optionale Felder ergänzen bzw. ersetzen die Angaben der Aktion für diesen Weg. */
 export interface Weg {
   id: string;
   label: string;
   dauer: number;
+  /** ersetzt `mittel.erforderlich` der Aktion */
+  erforderlich?: string[];
+  /** gilt zusätzlich zur Voraussetzung der Aktion */
+  voraussetzung?: Bedingung;
+  rueckmeldungWennNicht?: string;
+  /** ersetzt `innenangriff` der Aktion */
+  innenangriff?: boolean;
+  zusatzkraefte?: Zusatzkraft[];
+  /** ersetzt `rueckmeldung` der Aktion */
+  rueckmeldung?: string;
+  /** eigener Aktionsknopf (Modus B) für diesen Weg */
+  knopf?: string;
 }
 
 export interface Aktion {

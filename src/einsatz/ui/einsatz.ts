@@ -270,7 +270,10 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
         const id = m.aufgabe.auftragId;
         const a = z.auftraege.find((x) => x.id === id)!;
         const aktion = z.szenario.aktionen.find((x) => x.id === a.aktionId)!;
-        text = `${aktion.auftrag} ${aktion.ziel}${a.status === 'laeuft' ? ` (noch ${mmss(a.ende - z.zeit)})` : ''}`;
+        const rest = a.status === 'laeuft' ? `noch ${mmss(a.ende - z.zeit)}` : '';
+        text = m.aufgabe.als
+          ? `${m.aufgabe.als} (${aktion.auftrag} ${aktion.ziel}${rest ? `, ${rest}` : ''})`
+          : `${aktion.auftrag} ${aktion.ziel}${rest ? ` (${rest})` : ''}`;
       }
       return sicherung ? `${text} · ${sicherung}` : text;
     }
@@ -350,7 +353,8 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
     function zeichneBefehlB(): void {
       teil('befehl').innerHTML = `<h3>Befehl</h3><div class="knopfliste">
         <button type="button" class="knopf leise" data-aktion="sicherungstrupp" ${z.sicherungstrupp ? 'disabled' : ''}>${z.sicherungstrupp ? `Sicherungstrupp steht (${esc(z.sicherungstrupp.name)})` : 'Sicherungstrupp am Hauseingang stellen'}</button>${z.szenario.aktionen
-        .map((a) => `<button type="button" class="knopf leise" data-aktion-b="${a.id}">${esc(a.knopf)}</button>`).join('')}</div>`;
+        .flatMap((a) => a.wege.filter((w) => w.knopf || w.id === a.standardWeg).map((w) =>
+          `<button type="button" class="knopf leise" data-aktion-b="${a.id}" data-weg-b="${w.id}">${esc(w.knopf ?? a.knopf)}</button>`)).join('')}</div>`;
     }
 
     function zeichneNachalarm(): void {
@@ -440,7 +444,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
       } else if (d.aktion === 'sicherungstrupp') tue({ art: 'sicherungstrupp' });
       else if (d.uebergabe) tue({ art: 'uebergabe', personId: d.uebergabe });
       else if (d.zurueck) tue({ art: 'zurueckziehen', mitglied: d.zurueck });
-      else if (d.aktionB) tue({ art: 'aktion', aktionId: d.aktionB });
+      else if (d.aktionB) tue({ art: 'aktion', aktionId: d.aktionB, wegId: d.wegB });
       else if (d.aktion === 'denkpause') {
         z = setzeDenkpause(z, !z.denkpause.aktiv);
         zeichne();
