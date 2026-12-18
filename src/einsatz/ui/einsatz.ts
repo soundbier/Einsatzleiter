@@ -161,7 +161,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
         <button type="button" class="knopf leise klein" data-aktion="beenden">${icon('flagge')}Übung beenden</button>
       </div>
       <section class="pano-bereich">
-        <div class="pano" data-pano></div>
+        <div class="pano" data-pano tabindex="-1"></div>
         <p class="pano-hilfe"><span><kbd>Ziehen</kbd> umsehen</span><span><kbd>Wegmarke</kbd> Punkt wechseln</span><span><kbd>Person</kbd> ansprechen</span></p>
         <div class="popup" data-popup hidden></div>
         <details class="lagetext"><summary>${icon('auge')}Lagebeschreibung</summary><div data-lagetext></div></details>
@@ -243,14 +243,17 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
         <strong>${esc(p.name)}</strong>${aussagenHtml(p.id)}<div class="reihe">${personKnoepfe(p.id)}</div>`;
     }
 
-    function waehleMarker(m: SzeneMarker): void {
+    function waehleMarker(m: SzeneMarker, perTastatur = false): void {
       if (istBeendet(z)) return;
       if (m.art === 'weg') {
         popup = null;
         tue({ art: 'gehe', punktId: m.ziel });
+        // Fokus bleibt im Panorama, damit Tab wieder zu den neuen Markern führt
+        if (perTastatur) teil('pano').focus();
       } else if (m.art === 'person') {
         popup = m.personId;
         tue({ art: 'ansprechen', personId: m.personId });
+        if (perTastatur) teil('popup').querySelector<HTMLElement>('[data-popup-zu]')?.focus();
       }
     }
 

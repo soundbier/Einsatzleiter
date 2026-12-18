@@ -19,6 +19,8 @@ export function zeigeFragenmodus(ziel: HTMLElement): void {
   };
   let aktuell: Frage | undefined;
   let aufgeloest = false;
+  /** die vom Nutzer gewählten Antworten (angeklickt bzw. angekreuzt) */
+  let gewaehlt = new Set<Buchstabe>();
 
   ziel.innerHTML = `<main class="fragen">
     <aside class="filter"></aside>
@@ -49,15 +51,16 @@ export function zeigeFragenmodus(ziel: HTMLElement): void {
   function naechste(): void {
     aktuell = waehle(gefiltert(), lernstand, aktuell?.id);
     aufgeloest = false;
+    gewaehlt = new Set();
     zeichneKarte();
   }
 
   function antwortListe(q: Frage, mehrfach: boolean): string {
     return q.antworten
       .map(({ buchstabe, text }) => {
-        const klasse = aufgeloest ? (q.richtig.includes(buchstabe) ? 'richtig' : 'falsch') : '';
+        const klasse = aufgeloest ? `${q.richtig.includes(buchstabe) ? 'richtig' : 'falsch'}${gewaehlt.has(buchstabe) ? ' gewaehlt' : ''}` : '';
         const marke = mehrfach
-          ? `<input type="checkbox" value="${buchstabe}" ${aufgeloest ? 'disabled' : ''} />`
+          ? `<input type="checkbox" value="${buchstabe}" ${aufgeloest ? 'disabled' : ''} ${gewaehlt.has(buchstabe) ? 'checked' : ''} />`
           : `<span class="buchstabe">${buchstabe.toUpperCase()}</span>`;
         const tag = mehrfach ? 'label' : 'button';
         const attr = mehrfach ? '' : ` type="button" data-antwort="${buchstabe}" ${aufgeloest ? 'disabled' : ''}`;
@@ -123,11 +126,15 @@ export function zeigeFragenmodus(ziel: HTMLElement): void {
     const el = (e.target as HTMLElement).closest<HTMLElement>('[data-antwort], [data-aktion]');
     if (!el || !aktuell) return;
     const q = aktuell;
-    if (el.dataset.antwort) return werte(q.richtig.includes(el.dataset.antwort as Buchstabe));
+    if (el.dataset.antwort) {
+      const b = el.dataset.antwort as Buchstabe;
+      gewaehlt = new Set([b]);
+      return werte(q.richtig.includes(b));
+    }
     switch (el.dataset.aktion) {
       case 'pruefen': {
-        const gewaehlt = [...karte.querySelectorAll<HTMLInputElement>('.antwort input:checked')].map((i) => i.value);
-        return werte(gewaehlt.length === q.richtig.length && gewaehlt.every((b) => q.richtig.includes(b as Buchstabe)));
+        gewaehlt = new Set([...karte.querySelectorAll<HTMLInputElement>('.antwort input:checked')].map((i) => i.value as Buchstabe));
+        return werte(gewaehlt.size === q.richtig.length && [...gewaehlt].every((b) => q.richtig.includes(b)));
       }
       case 'aufdecken':
         aufgeloest = true;
