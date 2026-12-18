@@ -16,6 +16,14 @@ describe('pruefeFragen', () => {
     expect(r.fragen.map((f) => f.richtig)).toEqual([['a', 'b'], []]);
     expect(r.fragen[0].antworten).toHaveLength(2);
   });
+  it('akzeptiert sc mit genau einer richtigen Antwort', () => {
+    const r = pruefeFragen(csv(
+      'X-1;GF;Recht;sc;Frage?;A;B;C;;b;;Q;2024',
+      'X-2;GF;Recht;sc;Frage?;A;B;;;a,b;;Q;2024',
+    ));
+    expect(r.fragen.map((f) => f.id)).toEqual(['X-1']);
+    expect(r.fehler.map((f) => `${f.zeile}: ${f.meldung}`)).toEqual(['3: sc: genau ein Buchstabe in „richtig“ erlaubt']);
+  });
   it('meldet falsche Kopfzeile', () => {
     expect(pruefeFragen('id;frage\n').fehler[0].meldung).toMatch(/Kopfzeile/);
   });
@@ -30,7 +38,7 @@ describe('pruefeFragen', () => {
     const m = r.fehler.map((f) => `${f.zeile}: ${f.meldung}`);
     expect(m).toContain('3: ID „X-1“ doppelt (zuerst in Zeile 2)');
     expect(m).toContain('3: mc: „richtig“ zeigt auf leere antwort_c');
-    expect(m).toContain('4: typ „quiz“ ungültig (erlaubt: mc, frei)');
+    expect(m).toContain('4: typ „quiz“ ungültig (erlaubt: sc, mc, frei)');
     expect(m).toContain('5: Pflichtfeld „lehrgang“ ist leer');
     expect(m).toContain('5: frei: antwort_a … antwort_d müssen leer sein');
     expect(m).toContain('5: frei: „richtig“ muss leer sein');

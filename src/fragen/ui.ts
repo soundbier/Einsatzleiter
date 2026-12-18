@@ -74,7 +74,7 @@ export function zeigeFragenmodus(ziel: HTMLElement): void {
     }
     const mehrfach = q.typ === 'mc' && q.richtig.length > 1;
     let inhalt = '';
-    if (q.typ === 'mc') {
+    if (q.typ !== 'frei') {
       inhalt = `${mehrfach ? '<p class="hinweis">Mehrere Antworten richtig</p>' : ''}
         <div class="antworten">${antwortListe(q, mehrfach)}</div>
         ${mehrfach && !aufgeloest ? '<button type="button" class="knopf" data-aktion="pruefen">Prüfen</button>' : ''}`;
@@ -87,7 +87,7 @@ export function zeigeFragenmodus(ziel: HTMLElement): void {
       ? `<div class="reihe"><button type="button" class="knopf" data-aktion="gewusst">Gewusst</button>
          <button type="button" class="knopf leise" data-aktion="nicht-gewusst">Nicht gewusst</button></div>`
       : '';
-    const weiter = aufgeloest && (q.typ === 'mc' || ergebnis !== undefined)
+    const weiter = aufgeloest && (q.typ !== 'frei' || ergebnis !== undefined)
       ? `<button type="button" class="knopf weiter" data-aktion="weiter">Nächste Frage ${icon('pfeil')}</button>`
       : '';
 
