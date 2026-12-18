@@ -1,0 +1,521 @@
+# Einsatzleiter-Trainer – Design
+
+Stand: Phase 0. Dieses Dokument beschreibt Architektur, Datenschemata und Bildschirmaufbau. Es enthält keinen Produktcode; Typen sind als Schema-Skizzen notiert.
+
+## 1. Ziele und Grenzen
+
+- Übungs-Web-App für Gruppenführer: Führungsvorgang nach FwDV 3 (Erkunden → Beurteilen → Befehlen) und Lernen mit den NLBK-Fragenkatalogen.
+- PC-Browser ab 1280 px Breite, installierbare PWA. Kein Offline-Betrieb, kein Handy-Layout.
+- Statische Seite auf Cloudflare Pages. Kein Backend, kein Login, keine Datenbank. Zugangsschutz übernimmt Cloudflare Access (außerhalb dieses Repos).
+- Alle Inhalte (Fragen, Fahrzeuge, Szenarien, Bilder) sind Datendateien im Repo. Neue Inhalte = neue Dateien + Push, keine Code-Änderung. Kein Szenario-Editor in der App.
+
+## 2. Technik
+
+| Bereich | Wahl |
+|---|---|
+| Build | Vite, TypeScript (strict), ES-Module |
+| UI | Plain TypeScript + DOM, eigenes CSS, kein UI-Framework |
+| 360° | **Photo Sphere Viewer** (`@photo-sphere-viewer/core` + `@photo-sphere-viewer/markers-plugin`) |
+| Tests | Vitest |
+| Routing | Hash-Routing (`#/`, `#/fragen`, `#/einsatz`) – keine Server-Rewrites nötig |
+| Persistenz | `localStorage` (nur Lernstand Fragenmodus) |
+| Skripte | TypeScript, ausgeführt mit Node ≥ 22.6 über `--experimental-strip-types` (keine Zusatzabhängigkeit) |
+
+**Begründung 360°-Bibliothek:** Photo Sphere Viewer bringt equirectangulare Anzeige, anklickbare Marker an Yaw/Pitch-Positionen und Panoramawechsel fertig mit; mit reinem Three.js müssten wir genau das selbst bauen.
+
+Hinweis: Photo Sphere Viewer setzt `three` als Peer-Abhängigkeit voraus. Das ist technisch Teil der gewählten Bibliothek, wird aber in Phase 4 vor dem Hinzufügen noch einmal zur Freigabe vorgelegt (siehe plan.md).
+
+PWA: handgeschriebenes `public/manifest.webmanifest`, Icons 192/512 px und ein minimaler Service Worker ohne Caching (nur für die Installierbarkeit). Kein `vite-plugin-pwa`.
+
+## 3. Verzeichnisstruktur (Zielzustand)
+
+```
+/data/
+  fragen.csv                      Fragenkatalog (aus NLBK-PDFs)
+  fahrzeuge.json                  genormte Fahrzeuge, Besatzung, Mittel
+  szenarien/
+    zimmerbrand-mfh/
+      szenario.json               Szenario-Definition
+      bilder/*.jpg                Panoramen (equirectangular, 2:1)
+      overlays/*.png              Rauch/Feuer/Gefahr (transparent)
+/quellen/nlbk/*.pdf               Original-PDFs (nur Quelle, nicht ausgeliefert)
+/scripts/
+  pruefe-fragen.ts                prüft data/fragen.csv
+  pruefe-inhalte.ts               prüft fahrzeuge.json + alle Szenarien
+/src/
+  main.ts, router.ts, styles/
+  shared/csv.ts                   CSV-Parser (Semikolon, Anführungszeichen, UTF-8)
+  fragen/                         Laden, Validierung, Lernstand, Auswahl, UI
+  einsatz/
+    modell/                       Typen, Validierung, Bedingungen
+    sim/                          Engine, Mannschaft, Regeln, Aufträge, Ende
+    feedback/                     Auswertung aus dem Ereignisprotokoll
+    ui/                           Startmenü, Alarm, Szene, Panorama, Befehl A/B, Feedback
+/public/manifest.webmanifest, icons/, sw.js
+/tools/blender/render_panoramen.py
+/docs/design.md, plan.md
+```
+
+Daten laden: Vite `import.meta.glob('/data/szenarien/*/szenario.json')` und `import.meta.glob('/data/szenarien/**/*.{jpg,png,webp}', { query: '?url' })` finden neue Szenarien und Bilder beim Build automatisch. `fragen.csv` wird als `?raw` importiert. Cloudflare baut bei jedem Push neu – ein neues Szenario-Verzeichnis erscheint also ohne Code-Änderung.
+
+Build-Kette: `npm run build` = `pruefen` (beide Skripte) → `tsc --noEmit` → `vite build`. Ungültige Daten lassen den Cloudflare-Build scheitern, statt eine kaputte App auszuliefern.
+
+## 4. Modul 1: Fragenmodus
+
+### 4.1 CSV-Schema `data/fragen.csv`
+
+UTF-8 (ohne BOM), Trennzeichen `;`, Feldbegrenzer `"` (Pflicht, wenn ein Feld `;`, `"` oder Zeilenumbruch enthält; `"` wird als `""` verdoppelt). Erste Zeile = Kopfzeile:
+
+```
+id;lehrgang;kategorie;typ;frage;antwort_a;antwort_b;antwort_c;antwort_d;richtig;musterloesung;quelle;stand
+```
+
+| Spalte | Pflicht | Regel |
+|---|---|---|
+| id | ja | eindeutig, z. B. `GF-BRA-012` (Lehrgang-Kategorie-Nr. laut PDF) |
+| lehrgang | ja | z. B. `Truppführer`, `Gruppenführer` (wörtlich aus PDF) |
+| kategorie | ja | Sachgebiet laut PDF |
+| typ | ja | `mc` oder `frei` |
+| frage | ja | wörtlich |
+| antwort_a … antwort_d | bei `mc`: a und b Pflicht, c/d optional; bei `frei`: leer | wörtlich |
+| richtig | bei `mc` Pflicht, bei `frei` leer | Buchstaben `a`–`d`, mehrere mit `,` (z. B. `a,c`); jeder Buchstabe muss auf eine nicht-leere Antwort zeigen |
+| musterloesung | bei `frei` Pflicht, bei `mc` optional | wörtlich |
+| quelle | ja | PDF-Dateiname + Seite, z. B. `GF_Fragenkatalog.pdf S. 4` |
+| stand | ja | Stand des Katalogs laut PDF |
+
+Prüfskript `scripts/pruefe-fragen.ts`: Spaltenzahl je Zeile, Pflichtfelder, doppelte IDs, `typ` gültig, `richtig` passt zu `typ` (siehe Tabelle). Ausgabe: Liste der Fehler mit Zeilennummer, Exit-Code 1 bei Fehlern. Dieselbe Validierungsfunktion nutzt die App beim Laden (ungültige Zeilen werden dann übersprungen und in der Konsole gemeldet).
+
+PDF-Umwandlung: einmalig durch mich (Claude) mit `pdftotext -layout` im Container plus Durchsicht; es wird nichts umformuliert. Das Werkzeug ist keine Repo-Abhängigkeit. Fehlen die PDFs, wird die CSV mit 5 Beispielzeilen angelegt (klar als Beispiel markiert: `quelle` = `BEISPIEL`).
+
+### 4.2 Lernstand und Auswahl
+
+- `localStorage`-Schlüssel `elt.lernstand.v1`: `{ [id]: { fach: 1..5, richtig: n, falsch: n, zuletzt: ISO-Zeit } }`.
+- Leitner-Fächer: neu = Fach 1; richtig/gewusst → Fach + 1 (max. 5); falsch/nicht gewusst → Fach 1.
+- Auswahl: gewichteter Zufall über die gefilterten Fragen, Gewicht = 2^(5 − Fach) → Fach 1 kommt 16-mal häufiger als Fach 5. Die zuletzt gezeigte Frage wird nicht direkt wiederholt.
+- Filter: Lehrgang (Mehrfachauswahl, Werte aus den Daten) und Kategorie (Mehrfachauswahl, abhängig vom Lehrgang).
+
+### 4.3 Bedienung
+
+- `mc` mit genau einer richtigen Antwort: Klick auf eine Antwort löst sofort auf (grün/rot, richtige Antwort markiert, ggf. Musterlösung).
+- `mc` mit mehreren richtigen Antworten: Hinweis „Mehrere Antworten richtig“, Kästchen ankreuzen, „Prüfen“. Richtig nur bei exakt passender Menge.
+- `frei`: Karteikarte – Frage → „Antwort aufdecken“ → Musterlösung → „gewusst“ / „nicht gewusst“.
+- Danach „Nächste Frage“. Anzeige: Quelle und Stand klein unter der Frage.
+
+## 5. Modul 2: Einsatzmodus
+
+### 5.1 Ablauf
+
+```
+Startmenü ──► Alarm ──► Szene (laufender Einsatz) ──► Feedback
+ Fahrzeug     Stichwort,   Erkunden, Befehlen,          Auswertung,
+ Modus A/B    Meldebild    Echtzeit-Simulation          „Neuer Einsatz“
+```
+
+- Szenario-Wahl: Die App wählt zufällig ein Szenario aus `data/szenarien/` (der Spieler soll das Lagebild nicht vorab kennen). Bei einem Szenario ist es immer dieses.
+- Spielzeit t = 0 ist das Eintreffen des eigenen Fahrzeugs an der Einsatzstelle. Zeit läuft 1:1 zur Echtzeit.
+- Der Spieler ist der Fahrzeugführer des gewählten Fahrzeugs. Er gehört nicht zum Mannschafts-Pool.
+
+### 5.2 Architektur der Simulation
+
+Reine, deterministische Funktionen ohne DOM – dadurch mit Vitest testbar:
+
+```
+starte(szenario, fahrzeuge, wahl)                 → Zustand
+schritt(zustand, dtSek)                           → Zustand  (+ neue Ereignisse im Protokoll)
+befehl(zustand, befehl)                           → Zustand  (+ Rückmeldung)
+setzeDenkpause(zustand, an: boolean)              → Zustand
+istBeendet(zustand)                               → boolean
+auswerten(zustand)                                → Feedback
+```
+
+Die UI ruft `schritt` alle 250 ms mit der gemessenen Echtzeit-Differenz auf und rendert neu. Tests rufen `schritt` mit festen dt-Werten auf.
+
+**Zustand (Skizze):**
+
+```
+Zustand {
+  zeit: number                    // Spielzeit in s, läuft immer
+  verschlechterungszeit: number   // läuft nur ohne Denkpause
+  denkpause: { aktiv, seit } ; denkpausen: [{ von, bis }]
+  standort: punktId               // aktueller Erkundungspunkt
+  fahrzeuge: [{ instanzId, typ, eintreffen, vorOrt }]
+  mannschaft: [{ id, fahrzeugInstanz, rolle, aufgabe }]
+     aufgabe = { art: "frei" }
+             | { art: "betreuung", personId }
+             | { art: "einsatz", auftragId }      // Trupp oder Einzelperson im Auftrag
+  mittel: { [mittelId]: { gesamt, gebunden } }   // Summe aller Fahrzeuge vor Ort
+  personen: [{ id, status, zustand, betreut, gefundenUm, gerettetUm, uebergebenUm }]
+     status = verborgen | sichtbar | gefunden | gerettet | uebergeben
+  bereiche: [{ id, feuer: 0..3, rauch: 0..3, gelueftet: boolean }]
+  auftraege: [{ id, aktionId, einheit: personId[], mittel, weg, start, ende, status }]
+  regeln: [{ id, akkumuliert: s, ausgeloest: boolean }]
+  externe: [{ id, typ, eintreffen, vorOrt, kapazitaet }]   // Rettungsdienst
+  protokoll: Ereignis[]           // Befehle, Rückmeldungen, Verschlechterungen, Eintreffen
+  beendet: null | { grund: "endbedingung" | "abbruch", um }
+}
+```
+
+**Mannschafts-Pool:** Jede Person hat genau eine `aufgabe`. Ein Trupp braucht 2 Personen mit `frei`. Wer in Betreuung gebunden ist, fehlt für Trupps. Einheiten:
+- Standard-Trupps nach Sitzplatz (z. B. Angriffstrupp = Angriffstruppführer + Angriffstruppmann) – wählbar nur, wenn beide frei sind.
+- „Trupp bilden“: zwei beliebige freie Personen.
+- Einzelperson (für Betreuung/Befragung und Aufgaben mit `einheit: "person"`).
+
+**Verschlechterungsregeln:** Jede Regel hat eine Bedingung `wenn` und eine Schwelle `nachSekunden`. Solange `wenn` wahr ist und keine Denkpause läuft, wächst ihr Akkumulator mit dt. Erreicht er die Schwelle, wird die Regel genau einmal ausgelöst, ihre `wirkungen` werden angewendet und mit `grund` protokolliert. Damit lassen sich „zu spät“ (Bedingung von Anfang an wahr, z. B. „Person nicht gerettet“) und „falsch“ (Bedingung erst durch einen Befehl wahr, z. B. „Wohnungstür offen und kein Rohr vor“) einheitlich abbilden.
+
+**Denkpause:** setzt nur das Wachstum von `verschlechterungszeit` und aller Regel-Akkumulatoren aus. Spielzeit, Auftragsfortschritt und Eintreffen von Fahrzeugen laufen weiter. Jede Pause wird als Intervall protokolliert.
+
+**Aufträge:** Ein Befehl wird gegen die `aktionen` des Szenarios aufgelöst. Ablauf: Prüfung (Einheit frei, Mittel verfügbar, `voraussetzung` erfüllt) → bei Fehler Rückmeldung, nichts passiert, Protokoll → sonst Einheit und Mittel binden, Auftrag läuft `dauer` Sekunden (abhängig vom Weg) → `wirkungen` anwenden, Rückmeldung → Einheit bleibt gebunden oder wird frei (`nachEnde`). Über „Einheit zurückziehen“ wird ein laufender Auftrag ohne Wirkung abgebrochen und die Einheit frei.
+
+Fest eingebaute Aufträge (für jedes Szenario gleich, deshalb Code):
+- **Betreuung/Befragung**: 1 freie Person ↔ 1 Person mit `betreubar: true`. Setzt `betreut`. Endet bei Übergabe an den Rettungsdienst oder durch Zurückziehen.
+- **Übergabe an Rettungsdienst**: Person mit Status `gerettet`, Rettungsdienst vor Ort mit freier Kapazität → Status `uebergeben`, Betreuer wird frei.
+- **Nachalarmierung**: Fahrzeugtyp aus `fahrzeuge.json` → trifft nach der im Szenario festgelegten Zeit ein. Bei Eintreffen kommen seine Mannschaft (ohne dessen Führer) und seine Mittel in den Pool.
+- **Einheit zurückziehen**: siehe oben.
+
+Alle anderen Aufträge (Menschenrettung, Brandbekämpfung, Wasserversorgung, Lüftung, …) sind Szenario-Daten.
+
+**Endbedingungen:** Bedingung `ende` im Szenario, nach jedem Schritt geprüft. Optional `maxSpielzeit` (Ende mit Grund „Zeit abgelaufen“). Zusätzlich Knopf „Übung beenden“ (Ende mit Grund „abgebrochen“), damit man jederzeit zum Feedback kommt.
+
+### 5.3 Befehlsmodi
+
+**Modus A – geführtes Befehlsmenü** (Befehlsschema FwDV 3), fünf Schritte nacheinander, jeder mit „ohne Angabe“ außer Einheit und Auftrag:
+
+1. Einheit: Standard-Trupp / Trupp bilden / Einzelperson
+2. Auftrag: Auftragsarten aus den Szenario-Aktionen + eingebaute
+3. Mittel: Mehrfachauswahl aus `mittel.optionen` der passenden Aktionen
+4. Ziel: Ziele der Aktionen mit diesem Auftrag
+5. Weg: Wege der gewählten Aktion
+→ Vorschau als Befehlssatz („Angriffstrupp zur Menschenrettung mit PA und C-Rohr in die Wohnung 2. OG links über den Treppenraum – vor!“) → „Befehl geben“.
+
+Unvollständigkeit (wird protokolliert und im Feedback gezeigt):
+- Ziel fehlt oder erforderliches Mittel fehlt → Rückfrage der Einheit, Befehl wird **nicht** ausgeführt.
+- Weg fehlt → Standardweg der Aktion wird genommen, Befehl wird ausgeführt.
+- Nicht erforderliche Mittel fehlen nicht – sie sind optional.
+
+**Modus B – Aktionsknöpfe:** Je Aktion ein Knopf mit dem Text `knopf`. Die App nimmt `standardEinheit` (sonst zwei beliebige freie Personen), die erforderlichen Mittel und den Standardweg. Eingebaute Aufträge erscheinen als Knöpfe am Personen-Marker bzw. in der Nachalarm-Liste.
+
+### 5.4 Bedingungssprache (JSON)
+
+Wird in `voraussetzung`, Regeln (`wenn`) und `ende` verwendet:
+
+```
+{ "alle":  [B, …] }                          alle wahr
+{ "eine":  [B, …] }                          mindestens eine wahr
+{ "nicht": B }
+{ "person": "p1", "status": "uebergeben" }   Status ≥ angegebener (Reihenfolge: verborgen < sichtbar < gefunden < gerettet < uebergeben)
+{ "person": "p1", "betreut": true }
+{ "person": "p1", "zustandMindestens": "kritisch" }
+{ "bereich": "whg", "feuerHoechstens": 0 }
+{ "bereich": "whg", "rauchMindestens": 2 }
+{ "bereich": "whg", "gelueftet": true }
+{ "aktionLaeuft": "brandbek_whg" }
+{ "aktionErledigt": "wasser_hydrant" }
+{ "fahrzeugVorOrt": "DLK 23/12" }
+{ "rettungsdienstVorOrt": true }
+{ "alleBetroffenen": "uebergeben" }          alle Personen mit art "betroffener"
+```
+
+**Wirkungen:**
+
+```
+{ "person": "p1", "status": "gefunden" | "gerettet" | "sichtbar" }
+{ "person": "p1", "zustand": "kritisch" }
+{ "person": "p1", "zustandStufe": +1 }
+{ "bereich": "whg", "feuer": 0 }   { "bereich": "flur", "rauchStufe": +1 }
+{ "bereich": "whg", "gelueftet": true }
+{ "meldung": "Text für das Funk-/Meldungsprotokoll" }
+```
+
+## 6. Datenschemata
+
+Die TypeScript-Typen in `src/einsatz/modell/` sind maßgeblich. Daneben gibt es eine handgeschriebene Validierungsfunktion (keine Zusatzbibliothek), die eine Fehlerliste mit Pfadangabe liefert (z. B. `aktionen[3].wege[0].dauer: Zahl > 0 erwartet`). Sie läuft im Prüfskript beim Build und in Tests. Zusätzlich querprüft sie Referenzen (jede `punktId`, `personId`, `bereichId`, `aktionId`, `mittelId`, Fahrzeugtyp und Bild muss existieren; Erkundungspunkte müssen vom Startpunkt aus erreichbar sein).
+
+### 6.1 `data/fahrzeuge.json`
+
+```jsonc
+{
+  "schemaVersion": 1,
+  "rollen": {                       // Kurzzeichen → Anzeigename
+    "GF": "Gruppenführer", "StF": "Staffelführer", "FF": "Fahrzeugführer",
+    "Ma": "Maschinist", "Me": "Melder",
+    "ATF": "Angriffstruppführer", "ATM": "Angriffstruppmann",
+    "WTF": "Wassertruppführer",   "WTM": "Wassertruppmann",
+    "STF": "Schlauchtruppführer", "STM": "Schlauchtruppmann",
+    "TM": "Truppmann", "FüAss": "Führungsassistent"
+  },
+  "mittel": { "pa": "Pressluftatmer", "c-rohr": "C-Rohr", "wbk": "Wärmebildkamera",
+              "luefter": "Überdrucklüfter", "steckleiter": "Steckleiter", "fluchthaube": "Fluchthaube" },
+  "fahrzeuge": [
+    {
+      "typ": "LF 20",
+      "name": "Löschgruppenfahrzeug 20",
+      "norm": "DIN 14530-…",                    // in Phase 3 recherchiert
+      "eigenesFahrzeugWaehlbar": true,
+      "besatzung": { "fuehrer": 1, "mannschaft": 8, "unsicher": false },
+      "fuehrerRolle": "GF",
+      "rollen": ["Ma","Me","ATF","ATM","WTF","WTM","STF","STM"],
+      "trupps": { "angriffstrupp": ["ATF","ATM"], "wassertrupp": ["WTF","WTM"], "schlauchtrupp": ["STF","STM"] },
+      "mittel": [ { "id": "pa", "anzahl": 4, "unsicher": true } ],
+      "wassertank": { "liter": 2000, "unsicher": true }
+    }
+  ]
+}
+```
+
+Regeln: Die Länge von `rollen` muss `besatzung.mannschaft` entsprechen. Jeder Wert, der nicht eindeutig aus der Norm belegt ist, bekommt `"unsicher": true` (auf der Ebene des Werts). Kein Wert wird geraten: Ist eine Zahl nicht belegbar, steht sie trotzdem als Vorgabe drin (nur bei der vorgegebenen Besatzung) und ist markiert; bei Mitteln ohne Beleg wird der Eintrag weggelassen oder markiert.
+
+Vorgegebene Besatzungen (in Phase 3 gegen die jeweilige DIN-Norm zu prüfen): TSF 1/5, TSF-W 1/5, LF 20 1/8, HLF 20 1/8, TLF 3000 1/2, ELW 1 1/2, MTW 1/8. Bekannte Prüfpunkte: MTW ist kein Fahrzeug der Reihe DIN 14530; ob eine Feuerwehr-Norm eine Besatzung festlegt, ist zu klären – sonst `unsicher`.
+
+Für die Nachalarmierung enthält die Liste zusätzlich zu den 7 wählbaren Fahrzeugen die Drehleiter **DLK 23/12** (DIN EN 14043), da sie für das MVP-Szenario (2. Rettungsweg) gebraucht wird. Weitere Fahrzeuge können später ohne Code-Änderung ergänzt werden.
+
+### 6.2 `data/szenarien/<id>/szenario.json`
+
+```jsonc
+{
+  "schemaVersion": 1,
+  "id": "zimmerbrand-mfh",
+  "titel": "Zimmerbrand, Mehrfamilienhaus, Personen vermisst",
+  "alarm": {
+    "stichwort": "F2 Y – Zimmerbrand, Menschenleben in Gefahr",
+    "meldebild": "Rauch aus Fenster 2. OG, Anrufer meldet Bewohner vermisst",
+    "adresse": "Musterstraße 12"
+  },
+  "maxSpielzeit": 3600,
+  "zustaende": ["unverletzt", "leicht", "schwer", "kritisch"],   // geordnete Skala
+
+  "punkte": [
+    {
+      "id": "vorne", "name": "Gebäudevorderseite", "bild": "bilder/vorne.jpg",
+      "start": true, "blick": { "yaw": 0, "pitch": 0 },
+      "verbindungen": [ { "ziel": "eingang", "yaw": 0.4, "pitch": -0.1, "label": "Zum Hauseingang" } ]
+    }
+  ],
+
+  "bereiche": [ { "id": "whg", "name": "Wohnung 2. OG links", "feuer": 2, "rauch": 3, "gelueftet": false } ],
+
+  "overlays": [
+    { "punkt": "vorne", "art": "rauch", "bild": "overlays/rauch.png",
+      "yaw": 0.2, "pitch": 0.3, "breite": 300, "hoehe": 200,
+      "sichtbarWenn": { "bereich": "whg", "rauchMindestens": 1 } }
+  ],
+
+  "personen": [
+    {
+      "id": "p1", "name": "Anruferin", "art": "zeuge",
+      "status": "sichtbar", "zustand": "unverletzt", "betreubar": true,
+      "marker": { "punkt": "vorne", "yaw": -0.5, "pitch": -0.05 },
+      "aussagen": [
+        { "text": "Im 2. OG links wohnt Frau K. mit ihrem Sohn.", "wichtig": true },
+        { "text": "Das passiert hier ständig, die Hausverwaltung tut nichts.", "wichtig": false }
+      ]
+    },
+    {
+      "id": "p2", "name": "Kind (vermisst)", "art": "betroffener",
+      "status": "verborgen", "zustand": "leicht", "betreubar": true,
+      "markerNachRettung": { "punkt": "vorne", "yaw": -0.8, "pitch": -0.1 },
+      "aussagen": [ { "text": "…", "wichtig": true } ]
+    }
+  ],
+
+  "aktionen": [
+    {
+      "id": "mr_whg",
+      "auftrag": "Menschenrettung",
+      "ziel": "Wohnung 2. OG links",
+      "einheit": "trupp",
+      "standardEinheit": "angriffstrupp",
+      "mittel": { "erforderlich": ["pa"], "optionen": ["pa", "c-rohr", "wbk", "fluchthaube"] },
+      "wege": [
+        { "id": "treppenraum", "label": "über den Treppenraum", "dauer": 180 },
+        { "id": "steckleiter", "label": "über die Steckleiter", "dauer": 240 }
+      ],
+      "standardWeg": "treppenraum",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [ { "person": "p2", "status": "gerettet" } ],
+      "rueckmeldung": "Angriffstrupp: Kind gefunden und ins Freie gebracht.",
+      "nachEnde": "frei",
+      "knopf": "Angriffstrupp: Menschenrettung Wohnung 2. OG"
+    }
+  ],
+
+  "regeln": [
+    {
+      "id": "r_p2_schwer",
+      "wenn": { "nicht": { "person": "p2", "status": "gerettet" } },
+      "nachSekunden": 300,
+      "wirkungen": [ { "person": "p2", "zustand": "schwer" } ],
+      "grund": "Kind nach 5 min noch nicht gerettet – Rauchgasvergiftung verschlimmert sich."
+    }
+  ],
+
+  "kraefte": {
+    "alarmiert": [ { "typ": "DLK 23/12", "eintreffen": 420 } ],
+    "nachalarm": { "standard": 900, "je": { "LF 20": 600, "DLK 23/12": 480 } },
+    "rettungsdienst": [ { "id": "rtw1", "typ": "RTW", "eintreffen": 300, "kapazitaet": 1 } ],
+    "rettungsdienstNachalarm": { "eintreffen": 600, "kapazitaet": 1 }
+  },
+
+  "ende": {
+    "alle": [
+      { "alleBetroffenen": "uebergeben" },
+      { "bereich": "whg", "feuerHoechstens": 0 },
+      { "bereich": "whg", "gelueftet": true }
+    ]
+  }
+}
+```
+
+Konventionen: Winkel in Radiant (wie Photo Sphere Viewer), Zeiten in Sekunden Spielzeit, Bildpfade relativ zum Szenario-Ordner. Panoramen equirectangular im Seitenverhältnis 2:1 (Platzhalter 4096 × 2048, JPEG).
+
+### 6.3 Ereignisprotokoll (Grundlage für das Feedback)
+
+```
+Ereignis = { t, art, … }
+  art: befehl        { modus, einheit, auftrag, mittel, ziel, weg, fehlend: string[], ausgefuehrt }
+       rueckmeldung  { text }
+       verschlechterung { regelId, grund, wirkungen }
+       eintreffen    { fahrzeug | rettungsdienst }
+       personStatus  { personId, status }
+       denkpause     { an: boolean }
+       ende          { grund }
+```
+
+### 6.4 Feedback-Inhalt
+
+- Personen: je Person Status (gefunden / gerettet / übergeben / nicht gefunden) mit Zeitpunkt und Endzustand.
+- Verschlechterungen: ausgelöste Regeln mit Zeitpunkt und `grund`.
+- Zeitstrahl: alle Befehle und Rückmeldungen in zeitlicher Reihenfolge, Denkpausen als markierte Abschnitte.
+- Denkpausen-Zeit gesamt und Anzahl.
+- Nur Modus A: Liste unvollständiger Befehle mit fehlenden Elementen.
+
+## 7. Bildschirmaufbau (Textskizzen, 1280 × 800)
+
+### 7.1 Startseite
+
+```
+┌──────────────────────────────────────────────────────────────────┐
+│ Einsatzleiter-Trainer                                            │
+├──────────────────────────────────────────────────────────────────┤
+│   ┌─────────────────────────┐     ┌─────────────────────────┐    │
+│   │      FRAGENMODUS        │     │      EINSATZMODUS       │    │
+│   │ NLBK-Fragenkataloge     │     │ 360°-Planspiel als      │    │
+│   │ Quiz und Karteikarten   │     │ Gruppenführer           │    │
+│   │        [Starten]        │     │        [Starten]        │    │
+│   └─────────────────────────┘     └─────────────────────────┘    │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+### 7.2 Fragenmodus
+
+```
+┌──────────────────────────────────────────────────────────────────┐
+│ ← Start   Fragenmodus                                            │
+├────────────────┬─────────────────────────────────────────────────┤
+│ Lehrgang       │  Gruppenführer · Brandschutz          Fach 2/5  │
+│ [x] Truppführer│                                                 │
+│ [x] Gruppenf.  │  Welche Aufgaben hat der Wassertrupp …?         │
+│                │                                                 │
+│ Kategorie      │  ( A ) Antworttext …                            │
+│ [x] Brandschutz│  ( B ) Antworttext …                            │
+│ [ ] Recht      │  ( C ) Antworttext …                            │
+│ [ ] …          │  ( D ) Antworttext …                            │
+│                │                                                 │
+│ 132 Fragen     │  ── nach Auflösung: grün/rot, Musterlösung ──   │
+│ davon 18 in    │                              [Nächste Frage →]  │
+│ Fach 1         │  Quelle: GF_Katalog.pdf S. 4 · Stand 2024       │
+└────────────────┴─────────────────────────────────────────────────┘
+Karteikarte (frei): Frage → [Antwort aufdecken] → Musterlösung → [gewusst] [nicht gewusst]
+```
+
+### 7.3 Einsatz – Startmenü und Alarm
+
+```
+┌──────────────────────────────────────────────────────────────────┐
+│ ← Start   Einsatzmodus                                           │
+├──────────────────────────────────────────────────────────────────┤
+│ Eigenes Fahrzeug                                                 │
+│  ( ) MTW 1/8  ( ) ELW 1 1/2  ( ) TSF 1/5  ( ) TSF-W 1/5          │
+│  (•) LF 20 1/8  ( ) HLF 20 1/8  ( ) TLF 3000 1/2                 │
+│                                                                  │
+│ Befehlsmodus                                                     │
+│  (•) A – geführtes Befehlsmenü (Einheit, Auftrag, Mittel, Ziel,  │
+│          Weg)                                                    │
+│  ( ) B – fertige Aktionsknöpfe                                   │
+│                                              [Alarm auslösen]    │
+└──────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────┐
+│                         ALARM                                    │
+│        F2 Y – Zimmerbrand, Menschenleben in Gefahr               │
+│        Musterstraße 12                                           │
+│        Rauch aus Fenster 2. OG, Bewohner vermisst                │
+│        Mitalarmiert: DLK 23/12, RTW                              │
+│                                              [Ausrücken]         │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+### 7.4 Einsatz – Szene (laufender Einsatz)
+
+```
+┌──────────────────────────────────────────────┬───────────────────┐
+│ 00:04:37  ⏸ Denkpause [aus]   Standort:      │ MANNSCHAFT        │
+│ Gebäudevorderseite         [Übung beenden]   │ LF 20             │
+├──────────────────────────────────────────────┤  Ma   frei         │
+│                                              │  Me   Betreuung:  │
+│           360°-PANORAMA                      │       Anruferin   │
+│                                              │  ATF ┐ Einsatz:   │
+│      ☁ Rauch-Overlay       ◉ Person          │  ATM ┘ MR Whg 2.OG│
+│                                              │  WTF  frei        │
+│   ➜ Zum Hauseingang        ◉ Zeuge           │  …                │
+│                                              │ Mittel: PA 2/4    │
+│  (Ziehen = umsehen, Pfeil = Punkt wechseln,  ├───────────────────┤
+│   Marker = Person ansprechen)                │ BEFEHL            │
+│                                              │ Modus A: Schritt- │
+│ ┌─ Person-Popup ─────────────────┐           │ folge 1–5 mit     │
+│ │ Anruferin: „Im 2. OG links …“  │           │ Befehlsvorschau   │
+│ │ [Betreuung zuweisen] [Übergabe]│           │ Modus B: Knöpfe   │
+│ └────────────────────────────────┘           ├───────────────────┤
+│                                              │ [Nachalarmieren ▾]│
+├──────────────────────────────────────────────┤ Anfahrt: DLK 1:23 │
+│ MELDUNGEN  04:12 ATF: Vorgehen über Treppen- │                   │
+│            raum … 03:50 RTW eingetroffen …   │                   │
+└──────────────────────────────────────────────┴───────────────────┘
+ Panorama ≈ 70 % Breite, Seitenleiste ≈ 30 % (min. 360 px)
+```
+
+### 7.5 Feedback
+
+```
+┌──────────────────────────────────────────────────────────────────┐
+│ Einsatzende – Zimmerbrand MFH        Dauer 23:41  Grund: erfüllt │
+├───────────────────────────────┬──────────────────────────────────┤
+│ PERSONEN                      │ VERSCHLECHTERUNGEN               │
+│ Kind   gerettet 06:10,        │ 05:00 Kind → schwer: „nach 5 min │
+│        übergeben 08:02 schwer │       noch nicht gerettet …“     │
+│ Mutter gerettet 04:30 …       │ 07:30 Rauch Treppenraum +1: …    │
+├───────────────────────────────┴──────────────────────────────────┤
+│ ZEITSTRAHL  |──B──B──R──▒▒▒──B──V──R──B──|                       │
+│  B = Befehl, R = Rückmeldung, V = Verschlechterung, ▒ = Denkpause│
+│  (Liste darunter mit allen Einträgen)                            │
+├──────────────────────────────────────────────────────────────────┤
+│ Denkpausen: 3×, gesamt 02:15                                     │
+│ Unvollständige Befehle (nur Modus A): 2                          │
+│  03:12 „Wassertrupp Brandbekämpfung …“ – fehlt: Weg              │
+│                                     [Neuer Einsatz] [Startseite] │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+## 8. MVP-Szenario „Zimmerbrand, Mehrfamilienhaus, Personen vermisst“ (Grobentwurf)
+
+- Punkte: Gebäudevorderseite (Start), Hauseingang, Treppenraum EG, Gebäuderückseite.
+- Bereiche: Wohnung 2. OG links (Feuer 2, Rauch 3), Treppenraum (Rauch 1).
+- Personen: Anruferin (Zeugin, wichtig), Nachbar (unwichtige Aussagen), vermisste Mutter und Kind (verborgen), verletzte Person am Fenster 3. OG (sichtbar, wartet auf DLK/Rettung).
+- Aktionen: Wasserversorgung (Hydrant), Menschenrettung Wohnung, Brandbekämpfung Wohnung, Rauchschutz Wohnungstür, Überdrucklüftung, Menschenrettung über DLK.
+- Regeln: Zustand der Vermissten verschlechtert sich mit der Zeit; Rauch im Treppenraum steigt, wenn Wohnungstür ohne Rohr geöffnet wird; Feuer breitet sich ohne Brandbekämpfung aus.
+- Ende: alle Personen übergeben, Feuer aus, Wohnung gelüftet.
+- Alle Texte und Zeiten sind fiktive Übungsinhalte und werden in Phase 4 als Datei ausgearbeitet.
+
+## 9. Blender-Werkzeug
+
+`tools/blender/render_panoramen.py` (Blender ≥ 4.0, Cycles): rendert für jedes Empty mit dem Namenspräfix `EP_` ein equirectangulares Panorama (Kamera an der Empty-Position, Panorama-Typ Equirectangular, 4096 × 2048) nach `//panoramen/<id>.jpg`. Aufruf: `blender datei.blend --background --python tools/blender/render_panoramen.py`. Die Bilder werden dann in den Szenario-Ordner kopiert und in `szenario.json` referenziert.
