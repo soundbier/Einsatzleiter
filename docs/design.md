@@ -209,6 +209,7 @@ Wird in `voraussetzung`, Regeln (`wenn`) und `ende` verwendet:
 { "bereich": "whg", "rauchMindestens": 2 }
 { "bereich": "whg", "gelueftet": true }
 { "aktionLaeuft": "brandbek_whg" }
+{ "aktionLaeuft": "brandbek_whg", "ueber": "treppenraum" }   nur wenn über diesen Weg
 { "aktionErledigt": "wasser_hydrant" }
 { "fahrzeugVorOrt": "DLK 23/12" }
 { "rettungsdienstVorOrt": true }
@@ -327,7 +328,14 @@ Für die Nachalarmierung enthält die Liste zusätzlich zu den 7 wählbaren Fahr
       "mittel": { "erforderlich": ["pa"], "optionen": ["pa", "c-rohr", "wbk", "fluchthaube"] },
       "wege": [
         { "id": "treppenraum", "label": "über den Treppenraum", "dauer": 180 },
-        { "id": "steckleiter", "label": "über die Steckleiter", "dauer": 240 }
+        { "id": "steckleiter", "label": "über die Steckleiter", "dauer": 240, "erforderlich": ["pa", "steckleiter"] },
+        {
+          "id": "dlk", "label": "über die Drehleiter", "dauer": 300,
+          "voraussetzung": { "fahrzeugVorOrt": "DLK 23/12" }, "rueckmeldungWennNicht": "Ohne Drehleiter geht das nicht.",
+          "zusatzkraefte": [ { "fahrzeug": "DLK 23/12", "rolle": "Ma", "aufgabe": "Drehleiter bedienen" } ],
+          "rueckmeldung": "Angriffstrupp: Kind über die Drehleiter gerettet.",
+          "knopf": "Menschenrettung Wohnung 2. OG über Drehleiter"
+        }
       ],
       "standardWeg": "treppenraum",
       "voraussetzung": null,
@@ -338,6 +346,8 @@ Für die Nachalarmierung enthält die Liste zusätzlich zu den 7 wählbaren Fahr
       "knopf": "Angriffstrupp: Menschenrettung Wohnung 2. OG"
     }
   ],
+
+Wege können die Angaben der Aktion je Weg ergänzen oder ersetzen (alle optional): `erforderlich` (ersetzt `mittel.erforderlich`), `voraussetzung` + `rueckmeldungWennNicht` (zusätzlich zur Aktion), `innenangriff` (ersetzt den Wert der Aktion), `zusatzkraefte` (werden beim Befehl automatisch mitgebunden, z. B. Maschinist der DLK; ist keiner frei, wird abgelehnt), `rueckmeldung` (ersetzt die der Aktion), `markerNachRettung` (wo über diesen Weg Gerettete danach stehen) und `knopf` (eigener Aktionsknopf in Modus B). Ohne Wegangabe in Modus A nimmt die Einheit den Standardweg, sonst den ersten Weg, der mit den genannten Mitteln und der Lage machbar ist.
 
   "regeln": [
     {

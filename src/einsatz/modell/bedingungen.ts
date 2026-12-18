@@ -5,7 +5,7 @@ export interface Lage {
   zustaende: string[];
   personen: { id: string; art: string; status: PersonStatus; zustand: string; betreut: boolean }[];
   bereiche: { id: string; feuer: number; rauch: number; gelueftet: boolean }[];
-  auftraege: { aktionId: string | null; status: 'laeuft' | 'haelt' | 'erledigt' | 'abgebrochen' }[];
+  auftraege: { aktionId: string | null; weg?: string; status: 'laeuft' | 'haelt' | 'erledigt' | 'abgebrochen' }[];
   fahrzeuge: { typ: string; vorOrt: boolean }[];
   externe: { vorOrt: boolean }[];
 }
@@ -32,7 +32,7 @@ export function pruefe(b: Bedingung, l: Lage): boolean {
     if ('rauchMindestens' in b) return r.rauch >= b.rauchMindestens;
     return r.gelueftet === b.gelueftet;
   }
-  if ('aktionLaeuft' in b) return l.auftraege.some((a) => a.aktionId === b.aktionLaeuft && (a.status === 'laeuft' || a.status === 'haelt'));
+  if ('aktionLaeuft' in b) return l.auftraege.some((a) => a.aktionId === b.aktionLaeuft && (!b.ueber || a.weg === b.ueber) && (a.status === 'laeuft' || a.status === 'haelt'));
   if ('aktionErledigt' in b) return l.auftraege.some((a) => a.aktionId === b.aktionErledigt && (a.status === 'haelt' || a.status === 'erledigt'));
   if ('fahrzeugVorOrt' in b) return l.fahrzeuge.some((f) => f.typ === b.fahrzeugVorOrt && f.vorOrt);
   if ('rettungsdienstVorOrt' in b) return l.externe.some((e) => e.vorOrt) === b.rettungsdienstVorOrt;

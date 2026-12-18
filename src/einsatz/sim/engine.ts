@@ -1,8 +1,8 @@
 import { pruefe } from '../modell/bedingungen.ts';
-import type { Aktion } from '../modell/typen.ts';
+import type { Aktion, Weg } from '../modell/typen.ts';
 import { betreuerOptionen, binde, einheitName, fehlendeMittel, freie, istFrei, istFreiAmEingang, mittelBedarf, mitgliedName, standardTrupps, ZEUGEN_JE_BETREUER } from './mannschaft.ts';
 import { wende } from './wirkungen.ts';
-import { eintreffen, kopie, lage, neueId, protokolliere, type EndeGrund, type Zustand } from './zustand.ts';
+import { eintreffen, kopie, lage, neueId, personMarker, protokolliere, type EndeGrund, type Zustand } from './zustand.ts';
 
 export type EinheitWahl = { art: 'trupp'; fahrzeug: string; trupp: string } | { art: 'personen'; ids: string[] };
 
@@ -10,7 +10,7 @@ export type Befehl =
   /** Modus A: geführtes Befehlsschema; leere Felder = „ohne Angabe“ */
   | { art: 'auftrag'; einheit: EinheitWahl; auftrag: string; mittel: string[]; ziel?: string; weg?: string }
   /** Modus B: Aktionsknopf */
-  | { art: 'aktion'; aktionId: string }
+  | { art: 'aktion'; aktionId: string; wegId?: string }
   | { art: 'betreuung'; personId: string; mitglied?: string }
   /** Modus A mit Einheit und Mitteln; Modus B ohne Einheit (automatische Wahl) */
   | { art: 'sicherungstrupp'; einheit?: EinheitWahl; mittel?: string[] }
@@ -27,9 +27,39 @@ const mittelNamen = (z: Zustand, ids: string[]) => ids.map((m) => z.fz.mittel[m]
 export const SOFTBLOCK = 'Kein Sicherungstrupp gestellt – wir gehen so nicht vor!';
 const SICHERUNG_ZIEL = 'Hauseingang';
 
+/** Innenangriff unter PA? Der Weg kann die Angabe der Aktion ersetzen. */
+export const istInnenangriff = (aktion: Aktion, weg: Weg | undefined): boolean => weg?.innenangriff ?? aktion.innenangriff ?? false;
+/** Für diesen Weg erforderliche Mittel */
+export const erforderlich = (aktion: Aktion, weg: Weg | undefined): string[] => weg?.erforderlich ?? aktion.mittel.erforderlich;
+
 /** Läuft (oder hält) ein Auftrag mit Innenangriff? */
 function innenangriffAktiv(z: Zustand): boolean {
-  return z.auftraege.some((a) => (a.status === 'laeuft' || a.status === 'haelt') && z.szenario.aktionen.find((x) => x.id === a.aktionId)?.innenangriff);
+  return z.auftraege.some((a) => {
+    if (a.status !== 'laeuft' && a.status !== 'haelt') return false;
+    const aktion = z.szenario.aktionen.find((x) => x.id === a.aktionId);
+    return !!aktion && istInnenangriff(aktion, aktion.wege.find((w) => w.id === a.weg));
+  });
+}
+
+/** Voraussetzungen von Aktion und Weg; liefert die Absage oder null. */
+function nichtMoeglich(z: Zustand, aktion: Aktion, weg: Weg): string | null {
+  if (aktion.voraussetzung && !pruefe(aktion.voraussetzung, lage(z))) return aktion.rueckmeldungWennNicht ?? 'Auftrag derzeit nicht durchführbar.';
+  if (weg.voraussetzung && !pruefe(weg.voraussetzung, lage(z))) return weg.rueckmeldungWennNicht ?? `Auftrag ${weg.label} derzeit nicht durchführbar.`;
+  return null;
+}
+
+/** Freie Zusatzkräfte für einen Weg (ohne `ausser`); bei Mangel die Absage. */
+function zusatzkraefte(z: Zustand, weg: Weg, ausser: string[]): { ids: string[]; als: string[] } | { fehlt: string } {
+  const ids: string[] = [];
+  const als: string[] = [];
+  for (const zk of weg.zusatzkraefte ?? []) {
+    const m = z.mannschaft.find((x) => x.rolle === zk.rolle && istFrei(x) && !ausser.includes(x.id) && !ids.includes(x.id)
+      && z.fahrzeuge.find((f) => f.instanzId === x.fahrzeug)?.typ === zk.fahrzeug);
+    if (!m) return { fehlt: `${z.fz.rollen[zk.rolle] ?? zk.rolle} (${zk.fahrzeug}) ist nicht frei – ${zk.aufgabe} nicht möglich.` };
+    ids.push(m.id);
+    als.push(zk.aufgabe);
+  }
+  return { ids, als };
 }
 
 /** Befehlssatz für Vorschau und Protokoll. */
@@ -76,8 +106,11 @@ function fuehreAus(z: Zustand, modus: 'A' | 'B', aktion: Aktion, ids: string[], 
   for (const [m, n] of Object.entries(bedarfVorab)) gesamt[m] = (gesamt[m] ?? 0) + n;
   const fehlt = fehlendeMittel(z, gesamt);
   if (fehlt.length) return nein(`Nicht genug Mittel verfügbar: ${fehlt.join(', ')}.`);
-  if (aktion.voraussetzung && !pruefe(aktion.voraussetzung, lage(z))) return nein(aktion.rueckmeldungWennNicht ?? 'Auftrag derzeit nicht durchführbar.');
-  if (aktion.innenangriff && !z.sicherungstrupp) return nein(SOFTBLOCK);
+  const grund = nichtMoeglich(z, aktion, weg);
+  if (grund) return nein(grund);
+  if (istInnenangriff(aktion, weg) && !z.sicherungstrupp) return nein(SOFTBLOCK);
+  const zusatz = zusatzkraefte(z, weg, ids);
+  if ('fehlt' in zusatz) return nein(zusatz.fehlt);
 
   binde(z, gesamt, 1);
   if (vorab) {
@@ -88,11 +121,13 @@ function fuehreAus(z: Zustand, modus: 'A' | 'B', aktion: Aktion, ids: string[], 
   }
   const id = neueId(z, 'a');
   for (const m of mitglieder) m!.aufgabe = { art: 'einsatz', auftragId: id };
+  zusatz.ids.forEach((zid, i) => (z.mannschaft.find((m) => m.id === zid)!.aufgabe = { art: 'einsatz', auftragId: id, als: zusatz.als[i] }));
   z.auftraege.push({ id, aktionId: aktion.id, einheitName: name, einheit: ids, mittel: bedarf, weg: weg.id, start: z.zeit, ende: z.zeit + weg.dauer + (vorab?.dauer ?? 0), status: 'laeuft' });
   protokolliere(z, {
     art: 'befehl', modus, text: befehlssatz(name, aktion.auftrag, mittelNamen(z, mittel), aktion.ziel, weg.label),
     einheit: name, auftrag: aktion.auftrag, mittel, ziel: aktion.ziel, weg: weg.label, fehlend, ausgefuehrt: true,
   });
+  zusatz.ids.forEach((zid, i) => protokolliere(z, { art: 'rueckmeldung', text: `${mitgliedName(z, zid)}: ${zusatz.als[i]} – verstanden.` }));
 }
 
 function befehlA(z: Zustand, b: Extract<Befehl, { art: 'auftrag' }>): void {
@@ -103,29 +138,39 @@ function befehlA(z: Zustand, b: Extract<Befehl, { art: 'auftrag' }>): void {
   if (!b.ziel) return abgelehnt(z, 'A', name, b.auftrag, b.mittel, b.ziel, b.weg, ['Ziel'], 'Rückfrage – wohin?');
   const aktion = kandidaten.find((a) => a.ziel === b.ziel);
   if (!aktion) return abgelehnt(z, 'A', name, b.auftrag, b.mittel, b.ziel, b.weg, [], 'Rückfrage – dieses Ziel passt nicht zum Auftrag.');
-  const ohne = aktion.mittel.erforderlich.filter((m) => !b.mittel.includes(m));
+  const genannt = b.weg ? aktion.wege.find((w) => w.label === b.weg || w.id === b.weg) : undefined;
+  if (b.weg && !genannt) return abgelehnt(z, 'A', name, b.auftrag, b.mittel, b.ziel, b.weg, [], 'Rückfrage – diesen Weg gibt es nicht.');
+  // Ohne Weg wählt die Einheit selbst: Standardweg, sonst der erste, der mit den Mitteln und der Lage geht
+  const reihe = [aktion.wege.find((w) => w.id === aktion.standardWeg)!, ...aktion.wege.filter((w) => w.id !== aktion.standardWeg)];
+  const weg = genannt ?? reihe.find((w) => erforderlich(aktion, w).every((m) => b.mittel.includes(m)) && !nichtMoeglich(z, aktion, w)) ?? reihe[0];
+  const ohne = erforderlich(aktion, weg).filter((m) => !b.mittel.includes(m));
   if (ohne.length) {
     const namen = mittelNamen(z, ohne);
     return abgelehnt(z, 'A', name, b.auftrag, b.mittel, b.ziel, b.weg, namen.map((n) => `Mittel: ${n}`), `Rückfrage – ohne ${namen.join(', ')} gehe ich da nicht vor.`);
   }
-  const weg = b.weg ? aktion.wege.find((w) => w.label === b.weg || w.id === b.weg) : undefined;
-  if (b.weg && !weg) return abgelehnt(z, 'A', name, b.auftrag, b.mittel, b.ziel, b.weg, [], 'Rückfrage – diesen Weg gibt es nicht.');
-  fuehreAus(z, 'A', aktion, ids, b.mittel, weg?.id ?? aktion.standardWeg, weg ? [] : ['Weg']);
+  fuehreAus(z, 'A', aktion, ids, b.mittel, weg.id, genannt ? [] : ['Weg']);
 }
 
-function befehlB(z: Zustand, aktionId: string): void {
+function befehlB(z: Zustand, aktionId: string, wegId?: string): void {
   const aktion = z.szenario.aktionen.find((a) => a.id === aktionId);
-  if (!aktion) return;
+  const weg = aktion?.wege.find((w) => w.id === (wegId ?? aktion.standardWeg));
+  if (!aktion || !weg) return;
+  // Zusatzkräfte (z. B. Maschinist DLK) nicht in die Einheit ziehen
+  const reserviert = (() => {
+    const r = zusatzkraefte(z, weg, []);
+    return 'ids' in r ? r.ids : [];
+  })();
+  const kandidaten = freie(z).filter((m) => !reserviert.includes(m.id));
   let ids: string[];
   if (aktion.einheit === 'person') {
     const sicherung = aktion.amEingang ? z.mannschaft.filter((m) => m.sicherung && istFreiAmEingang(m)) : [];
-    ids = [...sicherung, ...freie(z)].slice(0, 1).map((m) => m.id);
+    ids = [...sicherung, ...kandidaten].slice(0, 1).map((m) => m.id);
   }
   else {
     const std = standardTrupps(z).find((t) => t.trupp === aktion.standardEinheit && t.frei);
-    ids = std ? std.ids : freie(z).slice(0, 2).map((m) => m.id);
+    ids = std ? std.ids : kandidaten.slice(0, 2).map((m) => m.id);
   }
-  fuehreAus(z, 'B', aktion, ids, aktion.mittel.erforderlich, aktion.standardWeg, []);
+  fuehreAus(z, 'B', aktion, ids, erforderlich(aktion, weg), weg.id, []);
 }
 
 function stelleSicherungstrupp(z: Zustand, b: Extract<Befehl, { art: 'sicherungstrupp' }>): void {
@@ -190,8 +235,7 @@ export function personenAmStandort(z: Zustand) {
   return z.szenario.personen.filter((p) => {
     const s = z.personen.find((x) => x.id === p.id)!;
     if (s.status === 'verborgen' || s.status === 'uebergeben') return false;
-    const m = (s.status === 'gerettet' && p.markerNachRettung) || p.marker;
-    return m?.punkt === z.standort;
+    return personMarker(s, p)?.punkt === z.standort;
   });
 }
 
@@ -203,7 +247,7 @@ export function befehl(alt: Zustand, b: Befehl): Zustand {
       befehlA(z, b);
       break;
     case 'aktion':
-      befehlB(z, b.aktionId);
+      befehlB(z, b.aktionId, b.wegId);
       break;
     case 'betreuung': {
       const p = z.personen.find((x) => x.id === b.personId);
@@ -339,8 +383,14 @@ export function schritt(alt: Zustand, dt: number): Zustand {
     const aktion = z.szenario.aktionen.find((x) => x.id === a.aktionId)!;
     if (aktion.nachEnde === 'frei') gibFrei(z, a.id, 'erledigt');
     else a.status = 'haelt';
+    const weg = aktion.wege.find((w) => w.id === a.weg);
     wende(z, aktion.wirkungen);
-    protokolliere(z, { art: 'rueckmeldung', text: aktion.rueckmeldung });
+    if (weg?.markerNachRettung) {
+      for (const w of aktion.wirkungen) {
+        if ('person' in w && 'status' in w && w.status === 'gerettet') z.personen.find((p) => p.id === w.person)!.markerNachRettung = weg.markerNachRettung;
+      }
+    }
+    protokolliere(z, { art: 'rueckmeldung', text: weg?.rueckmeldung ?? aktion.rueckmeldung });
   }
   if (!pause) {
     for (const r of z.regeln) {

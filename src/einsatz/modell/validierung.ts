@@ -154,6 +154,9 @@ function pruefeBedingung(p: Pruefer, b: unknown, pfad: string, r: Refs): void {
     if (art === 'gelueftet') p.bool(b, art, pfad);
     else if (['feuerHoechstens', 'feuerMindestens', 'rauchHoechstens', 'rauchMindestens'].includes(art)) p.zahl(b, art, pfad, { min: 0 });
     else p.melde(pfad, `unbekannte Bereichs-Bedingung „${art}“`);
+  } else if (hat('aktionLaeuft', 'ueber')) {
+    p.ref(b.aktionLaeuft, r.aktionen, `${pfad}.aktionLaeuft`, 'Aktion');
+    p.str(b, 'ueber', pfad);
   } else if (hat('aktionLaeuft') || hat('aktionErledigt')) p.ref(b[k[0]], r.aktionen, `${pfad}.${k[0]}`, 'Aktion');
   else if (hat('fahrzeugVorOrt')) p.ref(b.fahrzeugVorOrt, r.fahrzeuge, `${pfad}.fahrzeugVorOrt`, 'Fahrzeugtyp');
   else if (hat('rettungsdienstVorOrt')) p.bool(b, 'rettungsdienstVorOrt', pfad);
@@ -333,6 +336,30 @@ export function pruefeSzenario(d: unknown, fz: FahrzeugDaten, dateien?: Set<stri
       if (!p.obj(w, pw)) return undefined;
       p.str(w, 'label', pw);
       p.zahl(w, 'dauer', pw, { positiv: true });
+      if (w.erforderlich !== undefined) {
+        const opt = ((a.mittel as O | undefined)?.optionen as unknown[] | undefined) ?? [];
+        p.liste(w, 'erforderlich', pw).forEach((x, n) => {
+          p.ref(x, mittel, `${pw}.erforderlich[${n}]`, 'Mittel');
+          if (!opt.includes(x)) p.melde(`${pw}.erforderlich[${n}]`, `„${String(x)}“ fehlt in mittel.optionen`);
+        });
+      }
+      if (w.voraussetzung !== undefined) pruefeBedingung(p, w.voraussetzung, `${pw}.voraussetzung`, r);
+      for (const k of ['rueckmeldungWennNicht', 'rueckmeldung', 'knopf']) p.str(w, k, pw, true);
+      p.bool(w, 'innenangriff', pw, true);
+      if (w.markerNachRettung !== undefined && p.obj(w.markerNachRettung, `${pw}.markerNachRettung`)) {
+        p.ref((w.markerNachRettung as O).punkt, r.punkte, `${pw}.markerNachRettung.punkt`, 'Punkt');
+        pruefeBlick(p, w.markerNachRettung as O, `${pw}.markerNachRettung`);
+      }
+      if (w.zusatzkraefte !== undefined) {
+        p.liste(w, 'zusatzkraefte', pw).forEach((zk, n) => {
+          const pz = `${pw}.zusatzkraefte[${n}]`;
+          if (!p.obj(zk, pz)) return;
+          p.ref(zk.fahrzeug, r.fahrzeuge, `${pz}.fahrzeug`, 'Fahrzeugtyp');
+          const typ = fz.fahrzeuge.find((f) => f.typ === zk.fahrzeug);
+          if (typ && !typ.rollen.includes(zk.rolle as string)) p.melde(`${pz}.rolle`, `Rolle „${String(zk.rolle)}“ ist nicht auf ${typ.typ}`);
+          p.str(zk, 'aufgabe', pz);
+        });
+      }
       return p.str(w, 'id', pw);
     }), `${pf}.wege`);
     p.ref(a.standardWeg, wegIds, `${pf}.standardWeg`, 'Weg');
