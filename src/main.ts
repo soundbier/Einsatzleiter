@@ -1,4 +1,5 @@
 import './styles/app.css';
+import { zeigeFragenmodus } from './fragen/ui.ts';
 import { parseRoute, routeHref, type Route } from './router.ts';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -28,14 +29,19 @@ function platzhalter(titel: string, phase: number): string {
   return `${kopf(titel, true)}<main class="platzhalter"><p>Folgt in Phase ${phase}.</p></main>`;
 }
 
-const SEITEN: Record<Route, () => string> = {
-  start: startseite,
-  fragen: () => platzhalter('Fragenmodus', 2),
-  einsatz: () => platzhalter('Einsatzmodus', 3),
+const SEITEN: Record<Route, (ziel: HTMLElement) => void> = {
+  start: (ziel) => (ziel.innerHTML = startseite()),
+  fragen: (ziel) => {
+    ziel.innerHTML = kopf('Fragenmodus', true);
+    const rumpf = document.createElement('div');
+    ziel.append(rumpf);
+    zeigeFragenmodus(rumpf);
+  },
+  einsatz: (ziel) => (ziel.innerHTML = platzhalter('Einsatzmodus', 3)),
 };
 
 function render(): void {
-  app.innerHTML = SEITEN[parseRoute(location.hash)]();
+  SEITEN[parseRoute(location.hash)](app);
 }
 
 window.addEventListener('hashchange', render);

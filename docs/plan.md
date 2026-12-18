@@ -19,14 +19,15 @@ Vor jeder neuen Abhängigkeit außer Vite, TypeScript, Vitest und der 360°-Bibl
 7. Ein Smoke-Test (Vitest) für den Router.
 - Abnahme: `npm run build` und `npm test` laufen; Vorschau zeigt Startseite; Chrome/Edge bieten „Installieren“ an.
 
-## Phase 2 – Fragenmodus
-1. `src/shared/csv.ts`: CSV-Parser (Semikolon, Anführungszeichen, Zeilenumbrüche in Feldern, UTF-8) + Tests.
-2. `src/fragen/validierung.ts`: Pflichtfelder, doppelte IDs, `typ`, `richtig` passt zu `typ` + Tests.
-3. `scripts/pruefe-fragen.ts`: ruft Parser + Validierung auf, Fehlerliste mit Zeilennummern, Exit-Code; eingebunden in `npm run pruefen` und `build`.
-4. PDFs in `/quellen/nlbk/` umwandeln → `data/fragen.csv` (wörtlich, nichts erfinden). **Aktuell existiert `/quellen/nlbk/` nicht** → falls bis Phase 2 keine PDFs da sind: 5 Beispielzeilen (`quelle` = `BEISPIEL`), Meldung im Bericht.
-5. `src/fragen/lernstand.ts` (localStorage, Leitner 1–5) und `auswahl.ts` (gewichteter Zufall) + Tests.
-6. UI: Filter Lehrgang/Kategorie, mc-Quiz mit sofortiger Auflösung, Karteikarte für `frei`.
-- Abnahme: Prüfskript meldet Fehler in einer absichtlich kaputten Test-CSV; Fragen lassen sich filtern und beantworten; Lernstand bleibt nach Neuladen erhalten.
+## Phase 2 – Fragenmodus (schlank)
+Fokus liegt auf dem Einsatzmodus. Der Fragenkatalog wird vorerst **nicht** aus den NLBK-PDFs befüllt; alle Dateien entstehen trotzdem, `data/fragen.csv` enthält nur eine Musterfrage (`id` = `MUSTER-001`, `quelle` = `MUSTER`).
+1. [x] `src/shared/csv.ts`: CSV-Parser (Semikolon, Anführungszeichen, Zeilenumbrüche in Feldern, UTF-8) + Tests.
+2. [x] `src/fragen/validierung.ts`: Kopfzeile, Spaltenzahl, Pflichtfelder, doppelte IDs, `typ`, `richtig` passt zu `typ` + Tests.
+3. [x] `scripts/pruefe-fragen.ts`: Fehlerliste mit Zeilennummern, Exit-Code; eingebunden in `npm run pruefen` und `build`. Kaputte Test-CSV: `scripts/testdaten/fragen-kaputt.csv`.
+4. [x] `data/fragen.csv` mit einer Musterfrage. **Umwandlung der NLBK-PDFs verschoben** (nach Phase 4).
+5. [x] `src/fragen/lernstand.ts` (localStorage, Leitner 1–5) und `auswahl.ts` (gewichteter Zufall) + Tests.
+6. [x] UI: Filter Lehrgang/Kategorie, mc-Quiz mit sofortiger Auflösung, Karteikarte für `frei`.
+- Abnahme: `npm run pruefen -- scripts/testdaten/fragen-kaputt.csv` meldet Fehler; Musterfrage lässt sich beantworten; Lernstand bleibt nach Neuladen erhalten.
 
 ## Phase 3 – Einsatzmodus-Kern (ohne 360°)
 1. Norm-Recherche Fahrzeuge: Besatzung jedes Fahrzeugs gegen die DIN-Norm prüfen; nicht belegbare Werte `"unsicher": true`. Ergebnis als Tabelle im PR.
@@ -58,6 +59,8 @@ Vor jeder neuen Abhängigkeit außer Vite, TypeScript, Vitest und der 360°-Bibl
 8. Durchspiel-Test: Szenario automatisiert über die Sim-Funktionen von Alarm bis Ende spielen (Vitest).
 - Abnahme: In der Vorschau spielbar von Alarm bis Feedback in Modus A und B.
 
+## Später – Fragenkatalog befüllen
+- NLBK-PDFs nach `/quellen/nlbk/` (Upload über GitHub-Weboberfläche) und wörtlich in `data/fragen.csv` übertragen; Musterfrage `MUSTER-001` entfernen.
+
 ## Offene Punkte (vor/bei den Phasen zu klären)
-- NLBK-PDFs fehlen in `/quellen/nlbk/` (Upload über GitHub-Weboberfläche möglich).
 - Branch-Namen: Die Arbeitsumgebung gibt den Branch `claude/beautiful-pasteur-3i2v81` vor; pro Phase entsteht ein eigener PR.

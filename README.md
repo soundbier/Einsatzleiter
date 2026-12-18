@@ -1,6 +1,6 @@
 # Einsatzleiter-Trainer
 
-Übungs-Web-App für Feuerwehr-Gruppenführer: Fragenmodus (NLBK-Fragenkataloge) und Einsatzmodus (360°-Planspiel). Design und Plan: [docs/design.md](docs/design.md), [docs/plan.md](docs/plan.md).
+Übungs-Web-App für Feuerwehr-Gruppenführer: Fragenmodus (NLBK-Fragenkataloge, vorerst nur eine Musterfrage) und Einsatzmodus (360°-Planspiel). Design und Plan: [docs/design.md](docs/design.md), [docs/plan.md](docs/plan.md).
 
 ## Cloudflare Pages
 

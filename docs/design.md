@@ -19,7 +19,7 @@ Stand: Phase 0. Dieses Dokument beschreibt Architektur, Datenschemata und Bildsc
 | Tests | Vitest |
 | Routing | Hash-Routing (`#/`, `#/fragen`, `#/einsatz`) – keine Server-Rewrites nötig |
 | Persistenz | `localStorage` (nur Lernstand Fragenmodus) |
-| Skripte | TypeScript, ausgeführt mit Node ≥ 22.6 über `--experimental-strip-types` (keine Zusatzabhängigkeit) |
+| Skripte | TypeScript, direkt mit Node ≥ 22.18 ausgeführt (Type-Stripping); Node-Typen als kleine Deklaration `scripts/node.d.ts` statt `@types/node` |
 
 **Begründung 360°-Bibliothek:** Photo Sphere Viewer bringt equirectangulare Anzeige, anklickbare Marker an Yaw/Pitch-Positionen und Panoramawechsel fertig mit; mit reinem Three.js müssten wir genau das selbst bauen.
 
@@ -85,7 +85,7 @@ id;lehrgang;kategorie;typ;frage;antwort_a;antwort_b;antwort_c;antwort_d;richtig;
 
 Prüfskript `scripts/pruefe-fragen.ts`: Spaltenzahl je Zeile, Pflichtfelder, doppelte IDs, `typ` gültig, `richtig` passt zu `typ` (siehe Tabelle). Ausgabe: Liste der Fehler mit Zeilennummer, Exit-Code 1 bei Fehlern. Dieselbe Validierungsfunktion nutzt die App beim Laden (ungültige Zeilen werden dann übersprungen und in der Konsole gemeldet).
 
-PDF-Umwandlung: einmalig durch mich (Claude) mit `pdftotext -layout` im Container plus Durchsicht; es wird nichts umformuliert. Das Werkzeug ist keine Repo-Abhängigkeit. Fehlen die PDFs, wird die CSV mit 5 Beispielzeilen angelegt (klar als Beispiel markiert: `quelle` = `BEISPIEL`).
+PDF-Umwandlung: einmalig durch mich (Claude) mit `pdftotext -layout` im Container plus Durchsicht; es wird nichts umformuliert. Das Werkzeug ist keine Repo-Abhängigkeit. Vorerst zurückgestellt (Fokus Einsatzmodus): `data/fragen.csv` enthält nur eine Musterfrage (`id` = `MUSTER-001`, `quelle` = `MUSTER`), bis die PDFs übertragen werden.
 
 ### 4.2 Lernstand und Auswahl
 

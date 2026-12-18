@@ -1,0 +1,2 @@
+id;lehrgang;kategorie;typ;frage;antwort_a;antwort_b;antwort_c;antwort_d;richtig;musterloesung;quelle;stand
+MUSTER-001;Muster;Muster;mc;Musterfrage (Platzhalter, wird durch den NLBK-Fragenkatalog ersetzt);Antwort A;Antwort B;Antwort C;Antwort D;a;Musterlösung;MUSTER;MUSTER
