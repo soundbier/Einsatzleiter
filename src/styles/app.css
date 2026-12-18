@@ -185,6 +185,24 @@ select {
 .wahl small { margin-left: auto; font: 13px var(--mono); color: var(--leise); }
 .wahl .modus { font: 500 13px var(--mono); color: var(--text-2); }
 .einsatz-karte .knopf { margin-top: 32px; }
+.fz-liste { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.fz-zeile {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 6px 4px 12px;
+  border: 1px solid var(--rand); border-radius: 8px;
+  transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
+}
+.fz-zeile.aktiv { border-color: var(--rot); background: rgb(183 28 28 / 0.04); }
+.fz-zeile small { margin-left: auto; font: 13px var(--mono); color: var(--leise); }
+.zaehler { display: flex; align-items: center; gap: 2px; }
+.zaehler output { min-width: 24px; text-align: center; font: 500 14px var(--mono); }
+.zaehler button {
+  width: 32px; height: 32px; border: 0; border-radius: 6px; background: transparent; color: var(--text);
+  font-size: 18px; line-height: 1; cursor: pointer;
+}
+.zaehler button:hover:not(:disabled) { background: var(--erhoeht); }
+.zaehler button:disabled { color: var(--rand-stark); cursor: default; }
+.fz-folge { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0 0; font: 13px var(--mono); color: var(--text-2); }
+.fz-folge span { margin-left: auto; color: var(--text); }
 
 .alarm-karte {
   width: 640px; padding: 36px 32px 32px; background: var(--flaeche); border: 1px solid var(--rand);

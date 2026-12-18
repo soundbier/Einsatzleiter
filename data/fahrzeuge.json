@@ -429,7 +429,7 @@
       "typ": "DLK 23/12",
       "name": "Drehleiter mit Korb 23/12",
       "norm": "DIN EN 14043",
-      "eigenesFahrzeugWaehlbar": false,
+      "eigenesFahrzeugWaehlbar": true,
       "besatzung": {
         "fuehrer": 1,
         "mannschaft": 2,

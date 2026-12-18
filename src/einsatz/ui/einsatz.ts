@@ -3,7 +3,7 @@ import { icon } from '../../shared/icons.ts';
 import { pruefe } from '../modell/bedingungen.ts';
 import type { Szenario } from '../modell/typen.ts';
 import {
-  befehl, befehlssatz, einheitName, istBeendet, mitgliedName, personenAmStandort, schritt, setzeDenkpause, standardTrupps, starte,
+  befehl, befehlssatz, einheitName, istBeendet, mitgliedName, personenAmStandort, restAlarmierung, schritt, setzeDenkpause, STAFFEL_S, standardTrupps, starte,
   type Befehl, type EinheitWahl, type Ereignis, type Modus, type Zustand,
 } from '../sim/index.ts';
 import { lage } from '../sim/zustand.ts';
@@ -29,6 +29,33 @@ const leeresFormular = (): FormA => ({ einheit: '', p1: '', p2: '', auftrag: '',
 const option = (wert: string, text: string, gewaehlt: string, aus = false) =>
   `<option value="${esc(wert)}" ${wert === gewaehlt ? 'selected' : ''} ${aus ? 'disabled' : ''}>${esc(text)}</option>`;
 
+/** Zählerzeilen je wählbarem Fahrzeugtyp, Reihenfolge und Gesamtstärke. */
+function ausrueckeordnungHtml(wahl: string[]): string {
+  const typen = FAHRZEUGE.fahrzeuge.filter((f) => f.eigenesFahrzeugWaehlbar);
+  const zeilen = typen.map((f) => {
+    const n = wahl.filter((t) => t === f.typ).length;
+    return `<div class="fz-zeile${n ? ' aktiv' : ''}">
+      <span class="fz-typ">${esc(f.typ)}</span>
+      <small title="Besatzung">${f.besatzung.fuehrer}/${f.besatzung.mannschaft}</small>
+      <span class="zaehler">
+        <button type="button" data-typ="${esc(f.typ)}" data-schritt="-" aria-label="${esc(f.typ)} entfernen" ${n ? '' : 'disabled'}>−</button>
+        <output>${n}</output>
+        <button type="button" data-typ="${esc(f.typ)}" data-schritt="+" aria-label="${esc(f.typ)} hinzufügen">+</button>
+      </span>
+    </div>`;
+  }).join('');
+  let fuehrer = 0;
+  let mannschaft = 0;
+  for (const t of wahl) {
+    const b = FAHRZEUGE.fahrzeuge.find((f) => f.typ === t)!.besatzung;
+    fuehrer += b.fuehrer;
+    mannschaft += b.mannschaft;
+  }
+  const folge = wahl.map((t, i) => `${i + 1}. ${esc(t)}${i === 0 ? ' (du)' : ` +${mmss(i * STAFFEL_S)}`}`).join(' · ');
+  return `<div class="fz-liste">${zeilen}</div>
+    <p class="fz-folge">${wahl.length ? `${folge}<span>Stärke ${fuehrer}/${mannschaft} = ${fuehrer + mannschaft}</span>` : 'Mindestens ein Fahrzeug wählen.'}</p>`;
+}
+
 /** Baut den Einsatzmodus in `ziel` auf; gibt eine Aufräumfunktion zurück (stoppt die Uhr). */
 export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
   const szenarien = ladeSzenarien();
@@ -41,7 +68,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
     panorama = undefined;
   };
 
-  let wahlFahrzeug = 'LF 20';
+  let wahlFahrzeuge: string[] = ['LF 20'];
   let wahlModus: Modus = 'A';
 
   // ---------- Startmenü ----------
@@ -51,10 +78,9 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
       ziel.innerHTML = '<main class="platzhalter"><p>Kein gültiges Szenario gefunden.</p></main>';
       return;
     }
-    const fz = FAHRZEUGE.fahrzeuge.filter((f) => f.eigenesFahrzeugWaehlbar);
     ziel.innerHTML = `<main class="einsatz-start"><div class="einsatz-karte">
-      <h2>Eigenes Fahrzeug</h2>
-      <div class="wahl">${fz.map((f) => `<label><input type="radio" name="fz" value="${esc(f.typ)}" ${f.typ === wahlFahrzeug ? 'checked' : ''} />${esc(f.typ)}<small title="Besatzung">${f.besatzung.fuehrer}/${f.besatzung.mannschaft}</small></label>`).join('')}</div>
+      <h2>Eigene Ausrückeordnung</h2>
+      <div data-ausrueckeordnung></div>
       <h2>Befehlsmodus</h2>
       <div class="wahl spalte">
         <label><input type="radio" name="modus" value="A" ${wahlModus === 'A' ? 'checked' : ''} /><span class="modus">A</span>Geführtes Befehlsmenü (Einheit, Auftrag, Mittel, Ziel, Weg)</label>
@@ -62,8 +88,26 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
       </div>
       <button type="button" class="knopf gross" data-aktion="alarm">Alarm auslösen</button>
     </div></main>`;
-    ziel.querySelector('[data-aktion="alarm"]')!.addEventListener('click', () => {
-      wahlFahrzeug = ziel.querySelector<HTMLInputElement>('input[name="fz"]:checked')!.value;
+    const bereich = ziel.querySelector<HTMLElement>('[data-ausrueckeordnung]')!;
+    const alarmKnopf = ziel.querySelector<HTMLButtonElement>('[data-aktion="alarm"]')!;
+    const zeichne = () => {
+      bereich.innerHTML = ausrueckeordnungHtml(wahlFahrzeuge);
+      alarmKnopf.disabled = !wahlFahrzeuge.length;
+    };
+    bereich.addEventListener('click', (e) => {
+      const k = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-typ]');
+      if (!k) return;
+      const typ = k.dataset.typ!;
+      if (k.dataset.schritt === '+') wahlFahrzeuge.push(typ);
+      else {
+        const i = wahlFahrzeuge.lastIndexOf(typ);
+        if (i >= 0) wahlFahrzeuge.splice(i, 1);
+      }
+      zeichne();
+    });
+    zeichne();
+    alarmKnopf.addEventListener('click', () => {
+      if (!wahlFahrzeuge.length) return;
       wahlModus = ziel.querySelector<HTMLInputElement>('input[name="modus"]:checked')!.value as Modus;
       alarm(szenarien[Math.floor(Math.random() * szenarien.length)]);
     });
@@ -71,7 +115,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
 
   // ---------- Alarm ----------
   function alarm(s: Szenario): void {
-    const mit = [...s.kraefte.alarmiert.map((a) => a.typ), ...s.kraefte.rettungsdienst.map((r) => r.typ)];
+    const mit = [...restAlarmierung(s.kraefte.alarmiert, wahlFahrzeuge).map((a) => a.typ), ...s.kraefte.rettungsdienst.map((r) => r.typ)];
     ziel.innerHTML = `<main class="alarm">
       <div class="alarm-karte">
         <p class="alarm-titel">Alarm</p>
@@ -84,7 +128,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
         <button type="button" class="knopf gross" data-aktion="ausruecken">Ausrücken</button>
       </div>
     </main>`;
-    ziel.querySelector('[data-aktion="ausruecken"]')!.addEventListener('click', () => szene(starte(s, FAHRZEUGE, { fahrzeug: wahlFahrzeug, modus: wahlModus })));
+    ziel.querySelector('[data-aktion="ausruecken"]')!.addEventListener('click', () => szene(starte(s, FAHRZEUGE, { fahrzeuge: [...wahlFahrzeuge], modus: wahlModus })));
   }
 
   // ---------- Szene ----------
