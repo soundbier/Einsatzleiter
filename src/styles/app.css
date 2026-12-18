@@ -1,0 +1,67 @@
+:root {
+  --rot: #b71c1c;
+  --rot-dunkel: #7f0000;
+  --grund: #f4f4f2;
+  --flaeche: #ffffff;
+  --text: #1c1c1c;
+  --leise: #5f6368;
+  --rand: #d6d6d2;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--grund);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 1280px; }
+a { color: inherit; }
+
+.kopf {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 56px;
+  padding: 0 32px;
+  background: var(--rot);
+  color: #fff;
+}
+.kopf h1 { margin: 0; font-size: 20px; font-weight: 600; }
+.kopf .zurueck { text-decoration: none; font-size: 15px; opacity: 0.9; }
+.kopf .zurueck:hover { opacity: 1; text-decoration: underline; }
+
+.kacheln {
+  display: grid;
+  grid-template-columns: repeat(2, 400px);
+  justify-content: center;
+  gap: 48px;
+  padding: 96px 32px;
+}
+.kachel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px 32px;
+  background: var(--flaeche);
+  border: 1px solid var(--rand);
+  border-radius: 8px;
+  text-decoration: none;
+  text-align: center;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.kachel:hover, .kachel:focus-visible {
+  border-color: var(--rot);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.08);
+  outline: none;
+}
+.kachel h2 { margin: 0; font-size: 22px; letter-spacing: 0.04em; text-transform: uppercase; }
+.kachel p { margin: 0 0 16px; color: var(--leise); line-height: 1.5; }
+.knopf {
+  padding: 10px 28px;
+  border-radius: 4px;
+  background: var(--rot);
+  color: #fff;
+  font-weight: 600;
+}
+.kachel:hover .knopf { background: var(--rot-dunkel); }
+
+.platzhalter { padding: 64px 32px; text-align: center; color: var(--leise); }
