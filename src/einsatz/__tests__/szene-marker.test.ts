@@ -4,7 +4,7 @@ import { szeneMarker } from '../ui/szene-marker.ts';
 import { laufe } from './hilfen.ts';
 import { FZ, testSzenario } from './test-szenario.ts';
 
-const neu = () => starte(testSzenario(), FZ, { fahrzeug: 'LF 20', modus: 'B' });
+const neu = () => starte(testSzenario(), FZ, { fahrzeuge: ['LF 20'], modus: 'B' });
 
 describe('szeneMarker', () => {
   it('liefert Wege, sichtbare Personen und Overlays des aktuellen Punkts', () => {

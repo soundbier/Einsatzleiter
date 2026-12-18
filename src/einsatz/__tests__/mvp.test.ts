@@ -8,7 +8,7 @@ import { FZ } from './test-szenario.ts';
 
 describe('MVP-Szenario: Durchspiel von Alarm bis Feedback', () => {
   it('lässt sich in Modus B von Alarm bis Ende durchspielen', () => {
-    let z = starte(mvp as Szenario, FZ, { fahrzeug: 'LF 20', modus: 'B' });
+    let z = starte(mvp as Szenario, FZ, { fahrzeuge: ['LF 20'], modus: 'B' });
     z = befehl(z, { art: 'nachalarmRettungsdienst' });
     z = befehl(z, { art: 'nachalarmRettungsdienst' });
     for (const a of ['rauchschutz', 'wasser_hydrant', 'brand_whg']) z = befehl(z, { art: 'aktion', aktionId: a });
@@ -30,7 +30,7 @@ describe('MVP-Szenario: Durchspiel von Alarm bis Feedback', () => {
   it('lässt sich in Modus A (Befehlsschema) mit Erkundung und Denkpause durchspielen', () => {
     const trupp = (t: string): EinheitWahl => ({ art: 'trupp', fahrzeug: 'f1', trupp: t });
     const person = (...ids: string[]): EinheitWahl => ({ art: 'personen', ids });
-    let z = starte(mvp as Szenario, FZ, { fahrzeug: 'HLF 20', modus: 'A' });
+    let z = starte(mvp as Szenario, FZ, { fahrzeuge: ['HLF 20'], modus: 'A' });
 
     // Erkunden: Anruferin ansprechen, Rückseite ansehen
     z = befehl(z, { art: 'ansprechen', personId: 'anruferin' });
