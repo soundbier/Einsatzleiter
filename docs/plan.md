@@ -54,6 +54,7 @@ Fokus liegt auf dem Einsatzmodus. Der Fragenkatalog wird vorerst **nicht** aus d
 - Umsetzung: Poly Haven war aus der Arbeitsumgebung nicht erreichbar → Platzhalter (`tools/platzhalter/erzeuge_platzhalter.py`).
 
 ## Später – Fragenkatalog befüllen
+- [x] Fragenkatalog GF I/GF II (199 Fragen) in `data/fragen.csv` eingebunden, `MUSTER-001` entfernt, Typ `sc` ergänzt.
 - NLBK-PDFs nach `/quellen/nlbk/` (Upload über GitHub-Weboberfläche) und wörtlich in `data/fragen.csv` übertragen; Musterfrage `MUSTER-001` entfernen.
 
 ## Offene Punkte (vor/bei den Phasen zu klären)

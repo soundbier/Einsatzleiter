@@ -13,7 +13,7 @@ export interface Frage {
   id: string;
   lehrgang: string;
   kategorie: string;
-  typ: 'mc' | 'frei';
+  typ: 'sc' | 'mc' | 'frei';
   frage: string;
   /** nur nicht-leere Antworten, in Reihenfolge a–d */
   antworten: { buchstabe: Buchstabe; text: string }[];
@@ -70,20 +70,22 @@ export function pruefeFragen(text: string): Ergebnis {
     const antworten = BUCHSTABEN.map((b) => ({ buchstabe: b, text: f[`antwort_${b}`] })).filter((a) => a.text);
     const richtigRoh = f.richtig ? f.richtig.split(',').map((s) => s.trim().toLowerCase()) : [];
 
-    if (f.typ === 'mc') {
-      if (!f.antwort_a || !f.antwort_b) melde('mc: antwort_a und antwort_b sind Pflicht');
-      if (richtigRoh.length === 0) melde('mc: „richtig“ ist leer');
+    if (f.typ === 'mc' || f.typ === 'sc') {
+      const t = f.typ;
+      if (!f.antwort_a || !f.antwort_b) melde(`${t}: antwort_a und antwort_b sind Pflicht`);
+      if (richtigRoh.length === 0) melde(`${t}: „richtig“ ist leer`);
       for (const r of richtigRoh) {
-        if (!BUCHSTABEN.includes(r as Buchstabe)) melde(`mc: „${r}“ in „richtig“ ist kein Buchstabe a–d`);
-        else if (!f[`antwort_${r as Buchstabe}`]) melde(`mc: „richtig“ zeigt auf leere antwort_${r}`);
+        if (!BUCHSTABEN.includes(r as Buchstabe)) melde(`${t}: „${r}“ in „richtig“ ist kein Buchstabe a–d`);
+        else if (!f[`antwort_${r as Buchstabe}`]) melde(`${t}: „richtig“ zeigt auf leere antwort_${r}`);
       }
-      if (new Set(richtigRoh).size !== richtigRoh.length) melde('mc: Buchstabe in „richtig“ doppelt');
+      if (new Set(richtigRoh).size !== richtigRoh.length) melde(`${t}: Buchstabe in „richtig“ doppelt`);
+      if (t === 'sc' && richtigRoh.length > 1) melde('sc: genau ein Buchstabe in „richtig“ erlaubt');
     } else if (f.typ === 'frei') {
       if (antworten.length > 0) melde('frei: antwort_a … antwort_d müssen leer sein');
       if (f.richtig) melde('frei: „richtig“ muss leer sein');
       if (!f.musterloesung) melde('frei: „musterloesung“ ist Pflicht');
     } else if (f.typ) {
-      melde(`typ „${f.typ}“ ungültig (erlaubt: mc, frei)`);
+      melde(`typ „${f.typ}“ ungültig (erlaubt: sc, mc, frei)`);
     }
 
     if (fehler.length === vorher) {

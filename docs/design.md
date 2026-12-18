@@ -75,17 +75,17 @@ id;lehrgang;kategorie;typ;frage;antwort_a;antwort_b;antwort_c;antwort_d;richtig;
 | id | ja | eindeutig, z. B. `GF-BRA-012` (Lehrgang-Kategorie-Nr. laut PDF) |
 | lehrgang | ja | z. B. `Truppführer`, `Gruppenführer` (wörtlich aus PDF) |
 | kategorie | ja | Sachgebiet laut PDF |
-| typ | ja | `mc` oder `frei` |
+| typ | ja | `sc` (genau eine richtige Antwort), `mc` oder `frei` |
 | frage | ja | wörtlich |
-| antwort_a … antwort_d | bei `mc`: a und b Pflicht, c/d optional; bei `frei`: leer | wörtlich |
-| richtig | bei `mc` Pflicht, bei `frei` leer | Buchstaben `a`–`d`, mehrere mit `,` (z. B. `a,c`); jeder Buchstabe muss auf eine nicht-leere Antwort zeigen |
-| musterloesung | bei `frei` Pflicht, bei `mc` optional | wörtlich |
+| antwort_a … antwort_d | bei `sc`/`mc`: a und b Pflicht, c/d optional; bei `frei`: leer | wörtlich |
+| richtig | bei `sc`/`mc` Pflicht, bei `frei` leer | Buchstaben `a`–`d`; bei `sc` genau einer, bei `mc` mehrere mit `,` (z. B. `a,c`); jeder Buchstabe muss auf eine nicht-leere Antwort zeigen |
+| musterloesung | bei `frei` Pflicht, bei `sc`/`mc` optional | wörtlich |
 | quelle | ja | PDF-Dateiname + Seite, z. B. `GF_Fragenkatalog.pdf S. 4` |
 | stand | ja | Stand des Katalogs laut PDF |
 
 Prüfskript `scripts/pruefe-fragen.ts`: Spaltenzahl je Zeile, Pflichtfelder, doppelte IDs, `typ` gültig, `richtig` passt zu `typ` (siehe Tabelle). Ausgabe: Liste der Fehler mit Zeilennummer, Exit-Code 1 bei Fehlern. Dieselbe Validierungsfunktion nutzt die App beim Laden (ungültige Zeilen werden dann übersprungen und in der Konsole gemeldet).
 
-PDF-Umwandlung: einmalig durch mich (Claude) mit `pdftotext -layout` im Container plus Durchsicht; es wird nichts umformuliert. Das Werkzeug ist keine Repo-Abhängigkeit. Vorerst zurückgestellt (Fokus Einsatzmodus): `data/fragen.csv` enthält nur eine Musterfrage (`id` = `MUSTER-001`, `quelle` = `MUSTER`), bis die PDFs übertragen werden.
+PDF-Umwandlung: einmalig durch mich (Claude) mit `pdftotext -layout` im Container plus Durchsicht; es wird nichts umformuliert. Das Werkzeug ist keine Repo-Abhängigkeit. `data/fragen.csv` enthält den Katalog aus den NABK-Lernunterlagen GF I und GF II (199 Fragen).
 
 ### 4.2 Lernstand und Auswahl
 
@@ -96,7 +96,7 @@ PDF-Umwandlung: einmalig durch mich (Claude) mit `pdftotext -layout` im Containe
 
 ### 4.3 Bedienung
 
-- `mc` mit genau einer richtigen Antwort: Klick auf eine Antwort löst sofort auf (grün/rot, richtige Antwort markiert, ggf. Musterlösung).
+- `sc` bzw. `mc` mit genau einer richtigen Antwort: Klick auf eine Antwort löst sofort auf (grün/rot, richtige Antwort markiert, ggf. Musterlösung).
 - `mc` mit mehreren richtigen Antworten: Hinweis „Mehrere Antworten richtig“, Kästchen ankreuzen, „Prüfen“. Richtig nur bei exakt passender Menge.
 - `frei`: Karteikarte – Frage → „Antwort aufdecken“ → Musterlösung → „gewusst“ / „nicht gewusst“.
 - Danach „Nächste Frage“. Anzeige: Quelle und Stand klein unter der Frage.
