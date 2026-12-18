@@ -68,12 +68,13 @@ export interface Marker extends Blick {
 export interface Punkt {
   id: string;
   name: string;
-  /** Lagebeschreibung in Textform (Text-UI, später Alternativtext zum Panorama) */
+  /** Lagebeschreibung in Textform (Alternativtext zum Panorama) */
   beschreibung: string;
-  bild?: string;
+  /** Panorama, equirectangular 2:1, relativ zum Szenario-Ordner */
+  bild: string;
   start?: boolean;
   blick?: Blick;
-  verbindungen: ({ ziel: string; label: string } & Partial<Blick>)[];
+  verbindungen: ({ ziel: string; label: string } & Blick)[];
 }
 
 export interface Bereich {
@@ -87,11 +88,13 @@ export interface Bereich {
 export interface Overlay extends Blick {
   punkt: string;
   art: 'rauch' | 'feuer' | 'gefahr';
-  /** Text für die Text-UI, z. B. „Dichter Rauch aus Fenster 2. OG“ */
+  /** Beschreibung, z. B. „Dichter Rauch aus Fenster 2. OG“ (Tooltip/Alternativtext) */
   text: string;
-  bild?: string;
-  breite?: number;
-  hoehe?: number;
+  /** transparentes PNG, relativ zum Szenario-Ordner */
+  bild: string;
+  /** Anzeigegröße in Pixeln */
+  breite: number;
+  hoehe: number;
   sichtbarWenn: Bedingung | null;
 }
 

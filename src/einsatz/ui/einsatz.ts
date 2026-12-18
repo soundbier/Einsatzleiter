@@ -7,8 +7,10 @@ import {
 } from '../sim/index.ts';
 import { lage } from '../sim/zustand.ts';
 import { mmss } from '../feedback/auswerten.ts';
-import { FAHRZEUGE, ladeSzenarien } from './daten.ts';
+import { bildUrl, FAHRZEUGE, ladeSzenarien } from './daten.ts';
 import { feedbackHtml } from './feedback.ts';
+import type { Panorama } from './panorama.ts';
+import { szeneMarker, type SzeneMarker } from './szene-marker.ts';
 
 const TAKT_MS = 250;
 
@@ -30,7 +32,13 @@ const option = (wert: string, text: string, gewaehlt: string, aus = false) =>
 export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
   const szenarien = ladeSzenarien();
   let timer: ReturnType<typeof setInterval> | undefined;
-  const stoppe = () => timer !== undefined && clearInterval(timer);
+  let panorama: Panorama | undefined;
+  const stoppe = () => {
+    if (timer !== undefined) clearInterval(timer);
+    timer = undefined;
+    panorama?.zerstoere();
+    panorama = undefined;
+  };
 
   let wahlFahrzeug = 'LF 20';
   let wahlModus: Modus = 'A';
@@ -82,6 +90,10 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
     let form = leeresFormular();
     let signatur = '';
     let zuletzt = performance.now();
+    /** Person, deren Popup offen ist */
+    let popup: string | null = null;
+    /** Panorama nicht verfügbar (z. B. kein WebGL) → Erkundung als Text */
+    let nurText = false;
 
     ziel.innerHTML = `<main class="szene">
       <div class="szene-kopf">
@@ -90,7 +102,12 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
         <span class="standort" data-standort></span>
         <button type="button" class="knopf leise klein" data-aktion="beenden">Übung beenden</button>
       </div>
-      <section class="erkundung" data-erkundung></section>
+      <section class="pano-bereich">
+        <div class="pano" data-pano></div>
+        <p class="pano-hilfe">Ziehen = umsehen · ➜ = Punkt wechseln · Person anklicken = ansprechen</p>
+        <div class="popup" data-popup hidden></div>
+        <details class="lagetext"><summary>Lagebeschreibung</summary><div data-lagetext></div></details>
+      </section>
       <section class="meldungen" data-meldungen></section>
       <aside class="seitenleiste">
         <section data-mannschaft></section>
@@ -106,29 +123,69 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
       zeichne(true);
     };
 
-    function zeichneErkundung(): void {
+    function personKnoepfe(id: string): string {
+      const p = z.szenario.personen.find((x) => x.id === id)!;
+      const st = z.personen.find((x) => x.id === id)!;
+      return [
+        !st.angesprochen && `<button type="button" class="knopf klein" data-ansprechen="${p.id}">Ansprechen</button>`,
+        p.betreubar && !st.betreut && `<button type="button" class="knopf klein leise" data-betreuung="${p.id}">Betreuung zuweisen</button>`,
+        st.status === 'gerettet' && `<button type="button" class="knopf klein leise" data-uebergabe="${p.id}">An Rettungsdienst übergeben</button>`,
+      ].filter(Boolean).join(' ');
+    }
+
+    function aussagenHtml(id: string): string {
+      const p = z.szenario.personen.find((x) => x.id === id)!;
+      const st = z.personen.find((x) => x.id === id)!;
+      return st.angesprochen ? `<ul class="aussagen">${p.aussagen.map((a) => `<li>„${esc(a.text)}“</li>`).join('')}</ul>` : '';
+    }
+
+    /** Lagebeschreibung, sichtbare Gefahren und Personen als Text (Alternativtext bzw. Ersatz ohne Panorama) */
+    function lageText(mitBedienung: boolean): string {
       const s = z.szenario;
       const punkt = s.punkte.find((p) => p.id === z.standort)!;
       const l = lage(z);
       const sicht = s.overlays.filter((o) => o.punkt === punkt.id && (!o.sichtbarWenn || pruefe(o.sichtbarWenn, l)));
       const personen = personenAmStandort(z).map((p) => {
         const st = z.personen.find((x) => x.id === p.id)!;
-        const knoepfe = [
-          !st.angesprochen && `<button type="button" class="knopf klein" data-ansprechen="${p.id}">Ansprechen</button>`,
-          p.betreubar && !st.betreut && `<button type="button" class="knopf klein leise" data-betreuung="${p.id}">Betreuung zuweisen</button>`,
-          st.status === 'gerettet' && `<button type="button" class="knopf klein leise" data-uebergabe="${p.id}">An Rettungsdienst übergeben</button>`,
-        ].filter(Boolean).join(' ');
-        const aussagen = st.angesprochen ? `<ul class="aussagen">${p.aussagen.map((a) => `<li>„${esc(a.text)}“</li>`).join('')}</ul>` : '';
-        return `<li class="person"><strong>${esc(p.name)}</strong>${st.betreut ? ' <span class="marke-text">betreut</span>' : ''} ${knoepfe}${aussagen}</li>`;
+        return `<li class="person"><strong>${esc(p.name)}</strong>${st.betreut ? ' <span class="marke-text">betreut</span>' : ''} ${mitBedienung ? personKnoepfe(p.id) : ''}${aussagenHtml(p.id)}</li>`;
       });
-      teil('standort').textContent = `Standort: ${punkt.name}`;
-      teil('erkundung').innerHTML = `
-        <h2>${esc(punkt.name)}</h2>
-        <p class="lage">${esc(punkt.beschreibung)}</p>
+      return `<p class="lage">${esc(punkt.beschreibung)}</p>
         ${sicht.length ? `<ul class="sicht">${sicht.map((o) => `<li class="${o.art}">${esc(o.text)}</li>`).join('')}</ul>` : ''}
         ${personen.length ? `<h3>Personen</h3><ul class="personen">${personen.join('')}</ul>` : ''}
-        <h3>Weitergehen</h3>
-        <div class="wege">${punkt.verbindungen.map((v) => `<button type="button" class="knopf leise" data-gehe="${v.ziel}">➜ ${esc(v.label)}</button>`).join('')}</div>`;
+        ${mitBedienung ? `<h3>Weitergehen</h3><div class="wege">${punkt.verbindungen.map((v) => `<button type="button" class="knopf leise" data-gehe="${v.ziel}">➜ ${esc(v.label)}</button>`).join('')}</div>` : ''}`;
+    }
+
+    function zeichneErkundung(): void {
+      const punkt = z.szenario.punkte.find((p) => p.id === z.standort)!;
+      teil('standort').textContent = `Standort: ${punkt.name}`;
+      if (nurText) {
+        teil('pano').innerHTML = `<div class="erkundung"><h2>${esc(punkt.name)}</h2>${lageText(true)}</div>`;
+        return;
+      }
+      teil('lagetext').innerHTML = lageText(false);
+      panorama?.zeige(punkt.bild, punkt.blick, szeneMarker(z), (pfad) => bildUrl(z.szenario.id, pfad));
+      zeichnePopup();
+    }
+
+    function zeichnePopup(): void {
+      const el = teil('popup');
+      if (popup && !personenAmStandort(z).some((p) => p.id === popup)) popup = null;
+      el.hidden = !popup;
+      if (!popup) return;
+      const p = z.szenario.personen.find((x) => x.id === popup)!;
+      el.innerHTML = `<button type="button" class="mini schliessen" data-popup-zu title="Schließen">✕</button>
+        <strong>${esc(p.name)}</strong>${aussagenHtml(p.id)}<div class="reihe">${personKnoepfe(p.id)}</div>`;
+    }
+
+    function waehleMarker(m: SzeneMarker): void {
+      if (istBeendet(z)) return;
+      if (m.art === 'weg') {
+        popup = null;
+        tue({ art: 'gehe', punktId: m.ziel });
+      } else if (m.art === 'person') {
+        popup = m.personId;
+        tue({ art: 'ansprechen', personId: m.personId });
+      }
     }
 
     function zeichneMeldungen(): void {
@@ -271,7 +328,10 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
       const el = (ev.target as HTMLElement).closest<HTMLElement>('button');
       if (!el || istBeendet(z)) return;
       const d = el.dataset;
-      if (d.gehe) tue({ art: 'gehe', punktId: d.gehe });
+      if (d.popupZu !== undefined) {
+        popup = null;
+        zeichnePopup();
+      } else if (d.gehe) tue({ art: 'gehe', punktId: d.gehe });
       else if (d.ansprechen) tue({ art: 'ansprechen', personId: d.ansprechen });
       else if (d.betreuung) tue({ art: 'betreuung', personId: d.betreuung });
       else if (d.uebergabe) tue({ art: 'uebergabe', personId: d.uebergabe });
@@ -293,6 +353,20 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
         tue(b);
       }
     });
+
+    import('./panorama.ts')
+      .then((m) => {
+        if (!wurzel.isConnected) return; // Einsatz schon verlassen
+        panorama = m.erstellePanorama(teil('pano'), waehleMarker);
+      })
+      .catch((e) => {
+        console.warn('Panorama nicht verfügbar, Erkundung als Text:', e);
+        nurText = true;
+        wurzel.classList.add('nur-text');
+      })
+      .finally(() => {
+        if (wurzel.isConnected) zeichne(true);
+      });
 
     zeichne(true);
     timer = setInterval(() => {

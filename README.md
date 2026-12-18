@@ -1,6 +1,6 @@
 # Einsatzleiter-Trainer
 
-Übungs-Web-App für Feuerwehr-Gruppenführer: Fragenmodus (NLBK-Fragenkataloge, vorerst nur eine Musterfrage) und Einsatzmodus (Planspiel; bis Phase 4 als Text-UI, danach 360°). Design und Plan: [docs/design.md](docs/design.md), [docs/plan.md](docs/plan.md).
+Übungs-Web-App für Feuerwehr-Gruppenführer: Fragenmodus (NLBK-Fragenkataloge, vorerst nur eine Musterfrage) und Einsatzmodus (360°-Planspiel). Design und Plan: [docs/design.md](docs/design.md), [docs/plan.md](docs/plan.md).
 
 ## Cloudflare Pages
 
@@ -31,3 +31,20 @@ npm run build
 ```bash
 npm test
 ```
+
+## Panoramen und Overlays
+
+Bilder liegen je Szenario unter `data/szenarien/<id>/bilder/` (equirectangular, 2:1, z. B. 4096 × 2048, JPEG) und `overlays/` (transparente PNG) und werden in `szenario.json` relativ eingetragen. `npm run pruefen` meldet fehlende Angaben oder Dateien als Fehler.
+
+Die Bilder des MVP-Szenarios sind Platzhalter, erzeugt mit `python3 tools/platzhalter/erzeuge_platzhalter.py` (Pillow nötig). Am Horizont steht eine yaw-Skala, die beim Setzen von Markern hilft.
+
+Eigene Panoramen aus Blender (≥ 4.0, Cycles):
+
+1. In der Szene für jeden Erkundungspunkt ein Empty `EP_<punkt-id>` auf Augenhöhe (ca. 1,7 m) setzen; Bildmitte (yaw 0) zeigt entlang der +Y-Achse des Empties.
+2. Rendern:
+
+```bash
+blender szene.blend --background --python tools/blender/render_panoramen.py
+```
+
+3. `panoramen/<punkt-id>.jpg` (neben der .blend-Datei) nach `data/szenarien/<id>/bilder/` kopieren, `npm run pruefen` ausführen.

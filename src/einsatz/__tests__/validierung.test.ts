@@ -39,12 +39,26 @@ describe('Validierung', () => {
     ]));
   });
 
-  it('fehlende Bilddatei ist ein Fehler, fehlende Bildangabe nur ein Hinweis', () => {
-    const s = testSzenario();
-    s.punkte[0].bild = 'bilder/a.jpg';
-    expect(pruefeSzenario(s, FZ, new Set()).fehler).toContain('punkte[0].bild: Datei „bilder/a.jpg“ fehlt im Szenario-Ordner');
-    expect(pruefeSzenario(s, FZ, new Set(['bilder/a.jpg'])).fehler).toEqual([]);
-    expect(pruefeSzenario(s, FZ).hinweise).toContain('punkte[1].bild: kein Bild angegeben (nur Text-UI)');
+  it('Bilder sind Pflicht: fehlende Angabe und fehlende Datei sind Fehler', () => {
+    const s = testSzenario() as unknown as Record<string, any>;
+    const dateien = new Set(['bilder/a.jpg', 'bilder/b.jpg', 'overlays/rauch.png']);
+    expect(pruefeSzenario(s, FZ, dateien).fehler).toEqual([]);
+    expect(pruefeSzenario(s, FZ, new Set(['bilder/b.jpg', 'overlays/rauch.png'])).fehler).toEqual(['punkte[0].bild: Datei „bilder/a.jpg“ fehlt im Szenario-Ordner']);
+    delete s.punkte[1].bild;
+    delete s.overlays[0].bild;
+    expect(pruefeSzenario(s, FZ).fehler).toEqual(expect.arrayContaining(['punkte[1].bild: Text erwartet', 'overlays[0].bild: Text erwartet']));
+  });
+
+  it('Panorama braucht Positionen: Verbindungen mit yaw/pitch, Overlays mit Größe', () => {
+    const s = testSzenario() as unknown as Record<string, any>;
+    delete s.punkte[0].verbindungen[0].yaw;
+    delete s.overlays[0].breite;
+    s.overlays[0].hoehe = 0;
+    expect(pruefeSzenario(s, FZ).fehler).toEqual(expect.arrayContaining([
+      'punkte[0].verbindungen[0].yaw: Zahl erwartet',
+      'overlays[0].breite: Zahl erwartet',
+      'overlays[0].hoehe: Zahl > 0 erwartet',
+    ]));
   });
 
   it('fahrzeuge.json: Rollenzahl muss zur Besatzung passen, Trupps nur aus eigenen Rollen', () => {

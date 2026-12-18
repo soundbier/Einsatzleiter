@@ -12,30 +12,30 @@
 
   "punkte": [
     {
-      "id": "vorne", "name": "Gebäudevorderseite", "start": true, "blick": { "yaw": 0, "pitch": 0 },
-      "beschreibung": "Dreigeschossiges Mehrfamilienhaus, sechs Wohnungen. Aus einem Fenster im 2. OG links quillt dunkler Rauch. Vor dem Haus winkt eine aufgeregte Frau. Unterflurhydrant auf dem Gehweg, etwa 20 m entfernt. Die Straße ist eng, beidseitig zugeparkt.",
+      "id": "vorne", "name": "Gebäudevorderseite", "bild": "bilder/vorne.jpg", "start": true, "blick": { "yaw": 0, "pitch": 0 },
+      "beschreibung": "Mehrfamilienhaus mit Erdgeschoss und drei Obergeschossen, acht Wohnungen. Aus einem Fenster im 2. OG links quillt dunkler Rauch. Vor dem Haus winkt eine aufgeregte Frau. Unterflurhydrant auf dem Gehweg, etwa 20 m entfernt. Die Straße ist eng, beidseitig zugeparkt.",
       "verbindungen": [
         { "ziel": "eingang", "label": "Zum Hauseingang", "yaw": 0.4, "pitch": -0.1 },
         { "ziel": "rueckseite", "label": "Ums Haus zur Rückseite", "yaw": -1.4, "pitch": -0.1 }
       ]
     },
     {
-      "id": "eingang", "name": "Hauseingang",
-      "beschreibung": "Haustür steht offen, Klingeltableau mit sechs Parteien. Im Hausflur riecht es deutlich nach Brandrauch. Ein älterer Nachbar steht im Eingang.",
+      "id": "eingang", "name": "Hauseingang", "bild": "bilder/eingang.jpg",
+      "beschreibung": "Haustür steht offen, Klingeltableau mit acht Parteien. Im Hausflur riecht es deutlich nach Brandrauch. Ein älterer Nachbar steht im Eingang.",
       "verbindungen": [
         { "ziel": "vorne", "label": "Zurück zur Vorderseite", "yaw": 3.1, "pitch": -0.1 },
         { "ziel": "treppenraum", "label": "In den Treppenraum", "yaw": 0, "pitch": 0 }
       ]
     },
     {
-      "id": "treppenraum", "name": "Treppenraum EG",
+      "id": "treppenraum", "name": "Treppenraum EG", "bild": "bilder/treppenraum.jpg",
       "beschreibung": "Treppenraum im Erdgeschoss, kein Aufzug. Die Treppe führt bis ins 3. OG. Fenster im Treppenraum sind geschlossen.",
       "verbindungen": [
         { "ziel": "eingang", "label": "Zurück zum Hauseingang", "yaw": 3.1, "pitch": 0 }
       ]
     },
     {
-      "id": "rueckseite", "name": "Gebäuderückseite",
+      "id": "rueckseite", "name": "Gebäuderückseite", "bild": "bilder/rueckseite.jpg",
       "beschreibung": "Garten mit Rasenfläche, über eine Hofeinfahrt erreichbar. Die Fläche wirkt für eine Drehleiter anfahrbar.",
       "verbindungen": [
         { "ziel": "vorne", "label": "Zurück zur Vorderseite", "yaw": 1.4, "pitch": -0.1 }
@@ -49,11 +49,11 @@
   ],
 
   "overlays": [
-    { "punkt": "vorne", "art": "rauch", "text": "Dunkler Rauch aus dem Fenster 2. OG links", "yaw": 0.2, "pitch": 0.3, "sichtbarWenn": { "bereich": "whg", "rauchMindestens": 1 } },
-    { "punkt": "vorne", "art": "feuer", "text": "Flammenschein hinter dem Fenster 2. OG links", "yaw": 0.2, "pitch": 0.25, "sichtbarWenn": { "bereich": "whg", "feuerMindestens": 2 } },
-    { "punkt": "treppenraum", "art": "rauch", "text": "Rauchschicht unter der Decke, nach oben dichter werdend", "yaw": 0, "pitch": 0.6, "sichtbarWenn": { "bereich": "treppenraum", "rauchMindestens": 1 } },
-    { "punkt": "treppenraum", "art": "gefahr", "text": "Dichter Rauch im Treppenraum – Sicht stark eingeschränkt", "yaw": 0, "pitch": 0.2, "sichtbarWenn": { "bereich": "treppenraum", "rauchMindestens": 2 } },
-    { "punkt": "rueckseite", "art": "rauch", "text": "Rauch aus dem Küchenfenster 2. OG links", "yaw": -0.3, "pitch": 0.3, "sichtbarWenn": { "bereich": "whg", "rauchMindestens": 2 } }
+    { "punkt": "vorne", "art": "rauch", "text": "Dunkler Rauch aus dem Fenster 2. OG links", "bild": "overlays/rauch.png", "breite": 360, "hoehe": 270, "yaw": 0.2, "pitch": 0.55, "sichtbarWenn": { "bereich": "whg", "rauchMindestens": 1 } },
+    { "punkt": "vorne", "art": "feuer", "text": "Flammenschein hinter dem Fenster 2. OG links", "bild": "overlays/feuer.png", "breite": 110, "hoehe": 110, "yaw": 0.2, "pitch": 0.44, "sichtbarWenn": { "bereich": "whg", "feuerMindestens": 2 } },
+    { "punkt": "treppenraum", "art": "rauch", "text": "Rauchschicht unter der Decke, nach oben dichter werdend", "bild": "overlays/rauch.png", "breite": 1400, "hoehe": 600, "yaw": 0, "pitch": 0.75, "sichtbarWenn": { "bereich": "treppenraum", "rauchMindestens": 1 } },
+    { "punkt": "treppenraum", "art": "gefahr", "text": "Dichter Rauch im Treppenraum – Sicht stark eingeschränkt", "bild": "overlays/gefahr.png", "breite": 160, "hoehe": 160, "yaw": 0, "pitch": 0.2, "sichtbarWenn": { "bereich": "treppenraum", "rauchMindestens": 2 } },
+    { "punkt": "rueckseite", "art": "rauch", "text": "Rauch aus dem Küchenfenster 2. OG links", "bild": "overlays/rauch.png", "breite": 300, "hoehe": 225, "yaw": -0.3, "pitch": 0.5, "sichtbarWenn": { "bereich": "whg", "rauchMindestens": 2 } }
   ],
 
   "personen": [
@@ -91,7 +91,7 @@
     {
       "id": "fenster", "name": "Älterer Herr am Fenster 3. OG", "art": "betroffener",
       "status": "sichtbar", "zustand": "leicht", "betreubar": true,
-      "marker": { "punkt": "rueckseite", "yaw": 0.4, "pitch": 0.5 },
+      "marker": { "punkt": "rueckseite", "yaw": 0.4, "pitch": 0.56 },
       "markerNachRettung": { "punkt": "rueckseite", "yaw": 0.8, "pitch": -0.1 },
       "aussagen": [ { "text": "Hilfe! Im Flur ist alles voller Rauch, ich komme nicht raus!", "wichtig": true } ]
     }
