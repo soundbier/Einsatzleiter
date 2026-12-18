@@ -20,6 +20,7 @@
   --rot-flaeche: rgb(198 40 40 / 0.07);
   --gruen: #15803d;
   --gruen-flaeche: rgb(21 128 61 / 0.09);
+  --auf-gruen: #ffffff;
   --amber: #f5a524;
   --amber-text: #9a5b00;
   --amber-flaeche: rgb(245 165 36 / 0.22);
@@ -59,6 +60,7 @@
   --rot-flaeche: rgb(229 72 77 / 0.12);
   --gruen: #3dd68c;
   --gruen-flaeche: rgb(61 214 140 / 0.11);
+  --auf-gruen: #0c0c0e;
   --amber: #ffb224;
   --amber-text: #ffb224;
   --amber-flaeche: rgb(255 178 36 / 0.18);
@@ -204,7 +206,7 @@ kbd { padding: 1px 6px; border-radius: 4px; background: rgb(255 255 255 / 0.1); 
   border-radius: 6px; background: var(--erhoeht); font: 600 13px var(--mono); color: var(--text-2);
 }
 .antwort.richtig { background: var(--gruen-flaeche); border-color: color-mix(in srgb, var(--gruen) 50%, transparent); }
-.antwort.richtig .buchstabe { background: var(--gruen); color: #fff; }
+.antwort.richtig .buchstabe { background: var(--gruen); color: var(--auf-gruen); }
 .antwort.falsch { color: var(--leise); }
 .antwort.falsch.gewaehlt { color: inherit; background: var(--rot-flaeche); border-color: color-mix(in srgb, var(--rot) 50%, transparent); }
 .antwort.falsch.gewaehlt .buchstabe { background: var(--rot); color: #fff; }
