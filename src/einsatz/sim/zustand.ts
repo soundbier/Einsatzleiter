@@ -3,13 +3,15 @@ import type { FahrzeugDaten, PersonStatus, Szenario, Wirkung } from '../modell/t
 
 export type Modus = 'A' | 'B';
 
-export type Aufgabe = { art: 'frei' } | { art: 'betreuung'; personId: string } | { art: 'einsatz'; auftragId: string };
+export type Aufgabe = { art: 'frei' } | { art: 'betreuung'; personIds: string[] } | { art: 'einsatz'; auftragId: string };
 
 export interface Mitglied {
   id: string;
   fahrzeug: string;
   rolle: string;
   aufgabe: Aufgabe;
+  /** Teil des Sicherungstrupps am Hauseingang (zusätzlich zur Aufgabe) */
+  sicherung: boolean;
 }
 
 export interface FahrzeugInstanz {
@@ -99,6 +101,8 @@ export interface Zustand {
   personen: PersonZustand[];
   bereiche: { id: string; name: string; feuer: number; rauch: number; gelueftet: boolean }[];
   auftraege: Auftrag[];
+  /** Gestellter Sicherungstrupp mit gebundenen Mitteln */
+  sicherungstrupp: { ids: string[]; name: string; mittel: Record<string, number> } | null;
   regeln: { id: string; akkumuliert: number; ausgeloest: boolean }[];
   externe: Externer[];
   protokoll: Ereignis[];
@@ -161,7 +165,7 @@ export function protokolliere(z: Zustand, e: Ereignis extends infer E ? (E exten
 export function eintreffen(z: Zustand, inst: FahrzeugInstanz): void {
   const typ = fahrzeugTyp(z, inst.typ);
   inst.vorOrt = true;
-  for (const rolle of typ.rollen) z.mannschaft.push({ id: `${inst.instanzId}-${rolle}`, fahrzeug: inst.instanzId, rolle, aufgabe: { art: 'frei' } });
+  for (const rolle of typ.rollen) z.mannschaft.push({ id: `${inst.instanzId}-${rolle}`, fahrzeug: inst.instanzId, rolle, aufgabe: { art: 'frei' }, sicherung: false });
   for (const m of typ.mittel) {
     const e = (z.mittel[m.id] ??= { gesamt: 0, gebunden: 0 });
     e.gesamt += m.anzahl;
@@ -189,6 +193,7 @@ export function starte(szenario: Szenario, fz: FahrzeugDaten, wahl: Wahl): Zusta
     })),
     bereiche: szenario.bereiche.map((b) => ({ ...b })),
     auftraege: [],
+    sicherungstrupp: null,
     regeln: szenario.regeln.map((r) => ({ id: r.id, akkumuliert: 0, ausgeloest: false })),
     externe: szenario.kraefte.rettungsdienst.map((r) => ({ ...r, vorOrt: false, belegt: 0 })),
     protokoll: [],

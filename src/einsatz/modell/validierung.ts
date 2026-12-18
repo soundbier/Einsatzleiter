@@ -340,6 +340,16 @@ export function pruefeSzenario(d: unknown, fz: FahrzeugDaten, dateien?: Set<stri
     if (a.rueckmeldungWennNicht !== null) p.str(a, 'rueckmeldungWennNicht', pf);
     p.liste(a, 'wirkungen', pf).forEach((w, j) => pruefeWirkung(p, w, `${pf}.wirkungen[${j}]`, r));
     p.wahl(a, 'nachEnde', pf, ['frei', 'gebunden'] as const);
+    p.bool(a, 'innenangriff', pf, true);
+    p.bool(a, 'amEingang', pf, true);
+    if (a.vorab !== undefined && p.obj(a.vorab, `${pf}.vorab`)) {
+      const v = a.vorab as O;
+      p.ref(v.mittel, mittel, `${pf}.vorab.mittel`, 'Mittel');
+      if (!((a.mittel as O | undefined)?.optionen as unknown[] | undefined)?.includes(v.mittel)) p.melde(`${pf}.vorab.mittel`, `„${String(v.mittel)}“ fehlt in mittel.optionen`);
+      p.ref(v.aktion, r.aktionen, `${pf}.vorab.aktion`, 'Aktion');
+      if (v.aktion === a.id) p.melde(`${pf}.vorab.aktion`, 'darf nicht auf sich selbst zeigen');
+      p.zahl(v, 'dauer', `${pf}.vorab`, { positiv: true });
+    }
   });
 
   // Regeln

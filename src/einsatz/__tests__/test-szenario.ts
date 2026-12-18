@@ -33,7 +33,8 @@ export function testSzenario(): Szenario {
     aktionen: [
       {
         id: 'rettung', auftrag: 'Menschenrettung', ziel: 'Raum', einheit: 'trupp', standardEinheit: 'angriffstrupp',
-        mittel: { erforderlich: ['pa'], optionen: ['pa', 'c-rohr'] },
+        mittel: { erforderlich: ['pa'], optionen: ['pa', 'c-rohr', 'rauchschutzvorhang'] },
+        vorab: { mittel: 'rauchschutzvorhang', aktion: 'vorhang', dauer: 45 },
         wege: [{ id: 'tuer', label: 'über die Tür', dauer: 60 }, { id: 'fenster', label: 'über das Fenster', dauer: 120 }],
         standardWeg: 'tuer', voraussetzung: null, rueckmeldungWennNicht: null,
         wirkungen: [{ person: 'v1', status: 'gerettet' }], rueckmeldung: 'Person gerettet.', nachEnde: 'frei', knopf: 'Menschenrettung',
@@ -49,8 +50,15 @@ export function testSzenario(): Szenario {
         id: 'lueften', auftrag: 'Lüftung', ziel: 'Raum', einheit: 'person',
         mittel: { erforderlich: ['luefter'], optionen: ['luefter'] },
         wege: [{ id: 'eingang', label: 'am Eingang', dauer: 60 }],
-        standardWeg: 'eingang', voraussetzung: { bereich: 'raum', feuerHoechstens: 0 }, rueckmeldungWennNicht: 'Erst Feuer aus.',
+        standardWeg: 'eingang', amEingang: true, voraussetzung: { bereich: 'raum', feuerHoechstens: 0 }, rueckmeldungWennNicht: 'Erst Feuer aus.',
         wirkungen: [{ bereich: 'raum', gelueftet: true }, { bereich: 'raum', rauch: 0 }], rueckmeldung: 'Gelüftet.', nachEnde: 'frei', knopf: 'Lüftung',
+      },
+      {
+        id: 'vorhang', auftrag: 'Rauchschutz', ziel: 'Raumtür', einheit: 'trupp', standardEinheit: 'angriffstrupp',
+        mittel: { erforderlich: ['pa', 'rauchschutzvorhang'], optionen: ['pa', 'rauchschutzvorhang'] },
+        wege: [{ id: 'flur', label: 'über den Flur', dauer: 30 }],
+        standardWeg: 'flur', voraussetzung: null, rueckmeldungWennNicht: null,
+        wirkungen: [{ meldung: 'Vorhang gesetzt.' }], rueckmeldung: 'Rauchschutz steht.', nachEnde: 'frei', knopf: 'Rauchschutz',
       },
     ],
     regeln: [
