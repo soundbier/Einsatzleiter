@@ -1,5 +1,5 @@
 import { esc } from '../../shared/html.ts';
-import { icon } from '../../shared/icons.ts';
+import { icon, type IconName } from '../../shared/icons.ts';
 import { pruefe } from '../modell/bedingungen.ts';
 import type { Szenario } from '../modell/typen.ts';
 import {
@@ -30,6 +30,10 @@ interface FormA {
   weg: string;
 }
 const leeresFormular = (): FormA => ({ einheit: '', p1: '', p2: '', auftrag: '', mittel: [], ziel: '', weg: '' });
+
+/** Überschrift einer Seitenleisten-Karte: Icon, Titel, rechts optionale Kennzahl. */
+const kartenKopf = (ic: IconName, titel: string, meta = '') =>
+  `<h3 class="karten-kopf">${icon(ic)}<span>${titel}</span>${meta ? `<small>${meta}</small>` : ''}</h3>`;
 
 const option = (wert: string, text: string, gewaehlt: string, aus = false) =>
   `<option value="${esc(wert)}" ${wert === gewaehlt ? 'selected' : ''} ${aus ? 'disabled' : ''}>${esc(text)}</option>`;
@@ -84,14 +88,15 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
       return;
     }
     ziel.innerHTML = `<main class="einsatz-start"><div class="einsatz-karte">
-      <h2>Eigene Ausrückeordnung</h2>
+      <div class="einsatz-karte-kopf"><span class="modus-icon rot">${icon('alarm', 20)}</span><div><h2>Neuer Einsatz</h2><p>Stell deine Ausrückeordnung zusammen und wähle, wie du Befehle gibst. Das Szenario wird zufällig gezogen.</p></div></div>
+      <h3>${icon('fahrzeug')}Eigene Ausrückeordnung</h3>
       <div data-ausrueckeordnung></div>
-      <h2>Befehlsmodus</h2>
-      <div class="wahl spalte">
-        <label><input type="radio" name="modus" value="A" ${wahlModus === 'A' ? 'checked' : ''} /><span class="modus">A</span>Geführtes Befehlsmenü (Einheit, Auftrag, Mittel, Ziel, Weg)</label>
-        <label><input type="radio" name="modus" value="B" ${wahlModus === 'B' ? 'checked' : ''} /><span class="modus">B</span>Fertige Aktionsknöpfe</label>
+      <h3>${icon('befehl')}Befehlsmodus</h3>
+      <div class="wahl">
+        <label><input type="radio" name="modus" value="A" ${wahlModus === 'A' ? 'checked' : ''} /><span><b>Geführtes Befehlsmenü</b><small>Einheit, Auftrag, Mittel, Ziel, Weg selbst zusammenstellen – wird auf Vollständigkeit geprüft</small></span></label>
+        <label><input type="radio" name="modus" value="B" ${wahlModus === 'B' ? 'checked' : ''} /><span><b>Fertige Aktionsknöpfe</b><small>Vorformulierte Befehle per Klick – zum Kennenlernen des Szenarios</small></span></label>
       </div>
-      <button type="button" class="knopf gross" data-aktion="alarm">Alarm auslösen</button>
+      <button type="button" class="knopf gross breit" data-aktion="alarm">${icon('alarm')}Alarm auslösen</button>
     </div></main>`;
     const bereich = ziel.querySelector<HTMLElement>('[data-ausrueckeordnung]')!;
     const alarmKnopf = ziel.querySelector<HTMLButtonElement>('[data-aktion="alarm"]')!;
@@ -123,14 +128,14 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
     const mit = [...restAlarmierung(s.kraefte.alarmiert, wahlFahrzeuge).map((a) => a.typ), ...s.kraefte.rettungsdienst.map((r) => r.typ)];
     ziel.innerHTML = `<main class="alarm">
       <div class="alarm-karte">
-        <p class="alarm-titel">Alarm</p>
+        <p class="alarm-titel">${icon('alarm')}Alarmierung</p>
         <dl>
           <dt>Stichwort</dt><dd class="stichwort">${esc(s.alarm.stichwort)}</dd>
           <dt>Einsatzort</dt><dd class="adresse">${esc(s.alarm.adresse)}</dd>
           <dt>Meldebild</dt><dd>${esc(s.alarm.meldebild)}</dd>
           ${mit.length ? `<dt>Mitalarmiert</dt><dd class="mitalarmiert">${esc(mit.join(' · '))}</dd>` : ''}
         </dl>
-        <button type="button" class="knopf gross" data-aktion="ausruecken">Ausrücken</button>
+        <button type="button" class="knopf gross breit" data-aktion="ausruecken">${icon('fahrzeug')}Ausrücken</button>
       </div>
     </main>`;
     ziel.querySelector('[data-aktion="ausruecken"]')!.addEventListener('click', () => szene(starte(s, FAHRZEUGE, { fahrzeuge: [...wahlFahrzeuge], modus: wahlModus })));
@@ -149,16 +154,17 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
 
     ziel.innerHTML = `<main class="szene">
       <div class="szene-kopf">
-        <span class="uhr" data-uhr>00:00</span>
+        <span class="uhr-feld">${icon('uhr')}<span class="uhr" data-uhr>00:00</span></span>
         <button type="button" class="umschalter" data-aktion="denkpause"></button>
-        <span class="standort" data-standort></span>
-        <button type="button" class="knopf leise klein" data-aktion="beenden">Übung beenden</button>
+        <span class="standort">${icon('ort')}<span data-standort></span></span>
+        <span class="stichwort-kopf">${esc(start.szenario.alarm.stichwort)}</span>
+        <button type="button" class="knopf leise klein" data-aktion="beenden">${icon('flagge')}Übung beenden</button>
       </div>
       <section class="pano-bereich">
         <div class="pano" data-pano></div>
-        <p class="pano-hilfe">Ziehen: umsehen · Wegmarke anklicken: Punkt wechseln · Person anklicken: ansprechen</p>
+        <p class="pano-hilfe"><span><kbd>Ziehen</kbd> umsehen</span><span><kbd>Wegmarke</kbd> Punkt wechseln</span><span><kbd>Person</kbd> ansprechen</span></p>
         <div class="popup" data-popup hidden></div>
-        <details class="lagetext"><summary>Lagebeschreibung</summary><div data-lagetext></div></details>
+        <details class="lagetext"><summary>${icon('auge')}Lagebeschreibung</summary><div data-lagetext></div></details>
       </section>
       <section class="meldungen" data-meldungen></section>
       <aside class="seitenleiste">
@@ -211,13 +217,13 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
       });
       return `<p class="lage">${esc(punkt.beschreibung)}</p>
         ${sicht.length ? `<ul class="sicht">${sicht.map((o) => `<li class="${o.art}">${esc(o.text)}</li>`).join('')}</ul>` : ''}
-        ${personen.length ? `<h3>Personen</h3><ul class="personen">${personen.join('')}</ul>` : ''}
-        ${mitBedienung ? `<h3>Weitergehen</h3><div class="wege">${punkt.verbindungen.map((v) => `<button type="button" class="knopf leise" data-gehe="${v.ziel}">${icon('pfeil')}${esc(v.label)}</button>`).join('')}</div>` : ''}`;
+        ${personen.length ? `<h3>${icon('personen')}Personen</h3><ul class="personen">${personen.join('')}</ul>` : ''}
+        ${mitBedienung ? `<h3>${icon('ort')}Weitergehen</h3><div class="wege">${punkt.verbindungen.map((v) => `<button type="button" class="knopf leise" data-gehe="${v.ziel}">${icon('pfeil')}${esc(v.label)}</button>`).join('')}</div>` : ''}`;
     }
 
     function zeichneErkundung(): void {
       const punkt = z.szenario.punkte.find((p) => p.id === z.standort)!;
-      teil('standort').textContent = `Standort: ${punkt.name}`;
+      teil('standort').textContent = punkt.name;
       if (nurText) {
         teil('pano').innerHTML = `<div class="erkundung"><h2>${esc(punkt.name)}</h2>${lageText(true)}</div>`;
         return;
@@ -255,8 +261,11 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
         if (e.art === 'befehl') return `Befehl: ${e.text}`;
         return '';
       };
+      const symbol: Partial<Record<Ereignis['art'], IconName>> = { rueckmeldung: 'funk', meldung: 'sprechen', eintreffen: 'fahrzeug', befehl: 'befehl' };
       const zeilen = [...z.protokoll].reverse().filter((e) => text(e)).slice(0, 40);
-      teil('meldungen').innerHTML = `<h3>Meldungen</h3><ol>${zeilen.map((e) => `<li class="${e.art}"><span class="t">${mmss(e.t)}</span>${esc(text(e))}</li>`).join('')}</ol>`;
+      teil('meldungen').innerHTML = `${kartenKopf('funk', 'Funk & Meldungen', `${zeilen.length}`)}<ol>${zeilen
+        .map((e) => `<li class="${e.art}"><span class="t">${mmss(e.t)}</span><span class="m-icon">${icon(symbol[e.art] ?? 'funk')}</span><span class="m-text">${esc(text(e))}</span></li>`)
+        .join('')}</ol>`;
     }
 
     function aufgabeText(m: Zustand['mannschaft'][number]): string {
@@ -285,7 +294,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
       const zeile = (kurz: string, m: Zustand['mannschaft'][number], titel: string) => {
         const klasse = istFrei(m) ? 'frei' : m.aufgabe.art === 'frei' ? 'sicherung' : m.aufgabe.art;
         const zurueck = m.aufgabe.art !== 'frei' || m.sicherung;
-        return `<tr class="${klasse}"><td title="${esc(titel)}">${esc(kurz)}</td><td data-aufgabe="${m.id}">${esc(aufgabeText(m))}</td>
+        return `<tr class="${klasse}"><td title="${esc(titel)}"><span class="kuerzel">${esc(kurz)}</span></td><td data-aufgabe="${m.id}">${esc(aufgabeText(m))}</td>
           <td>${zurueck ? `<button type="button" class="mini" data-zurueck="${m.id}" title="Zurückziehen" aria-label="${esc(titel)} zurückziehen">${icon('rueckgaengig')}</button>` : ''}</td></tr>`;
       };
       const bloecke = z.fahrzeuge.filter((f) => f.vorOrt).map((f) => {
@@ -305,11 +314,16 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
         for (const m of ms.filter((x) => !imTrupp.has(x.id))) zeilen.push(zeile(m.rolle, m, FAHRZEUGE.rollen[m.rolle] ?? m.rolle));
         const frei = ms.filter(istFrei).length;
         return `<details class="fz-block" data-fz="${f.instanzId}" ${zu.has(f.instanzId) ? '' : 'open'}>
-          <summary><span class="fz-name">${esc(fahrzeugName(z, f))}${f.eigenes ? ' <small>eigenes</small>' : ''}</span><span class="fz-frei${frei ? '' : ' leer'}">${frei} frei / ${ms.length}</span></summary>
+          <summary><span class="fz-name">${esc(fahrzeugName(z, f))}${f.eigenes ? ' <small>eigenes</small>' : ''}</span><span class="fz-frei${frei ? '' : ' leer'}">${frei}/${ms.length} frei</span></summary>
           <table>${zeilen.join('')}</table></details>`;
       });
-      const mittel = Object.entries(z.mittel).map(([id, m]) => `${esc(FAHRZEUGE.mittel[id] ?? id)} ${m.gesamt - m.gebunden}/${m.gesamt}`);
-      teil('mannschaft').innerHTML = `<h3>Mannschaft</h3>${bloecke.join('')}<p class="mittel"><strong>Mittel frei:</strong> ${mittel.join(' · ') || '–'}</p>`;
+      const mittel = Object.entries(z.mittel).map(([id, m]) => {
+        const frei = m.gesamt - m.gebunden;
+        return `<li class="${frei ? '' : 'aus'}"><span>${esc(FAHRZEUGE.mittel[id] ?? id)}</span><b>${frei}/${m.gesamt}</b><i style="width:${(frei / Math.max(m.gesamt, 1)) * 100}%"></i></li>`;
+      });
+      const freiGesamt = z.mannschaft.filter(istFrei).length;
+      teil('mannschaft').innerHTML = `${kartenKopf('personen', 'Mannschaft', `${freiGesamt}/${z.mannschaft.length} frei`)}${bloecke.join('')}
+        <h4 class="unterkopf">${icon('geraet')}Mittel frei</h4><ul class="mittel">${mittel.join('') || '<li class="leise">–</li>'}</ul>`;
     }
 
     // --- Befehl Modus A ---
@@ -337,7 +351,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
       const vorschau = e.name && form.auftrag
         ? befehlssatz(e.name, form.auftrag, form.mittel.map((m) => FAHRZEUGE.mittel[m] ?? m), form.ziel || undefined, aktion?.wege.find((w) => w.id === form.weg)?.label)
         : '';
-      teil('befehl').innerHTML = `<h3>Befehl</h3>
+      teil('befehl').innerHTML = `${kartenKopf('befehl', 'Befehl', 'Modus A')}
         <label><span class="nr">1</span>Einheit <select data-form="einheit">${option('', '– wählen –', form.einheit)}
           ${standardTrupps(z).map((t) => option(`trupp:${t.fahrzeug}:${t.trupp}`, t.name + (t.frei ? '' : ' (gebunden)'), form.einheit, !t.frei)).join('')}
           ${option('bilden', 'Trupp bilden …', form.einheit)}${option('person', 'Einzelperson …', form.einheit)}</select></label>
@@ -346,12 +360,12 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
         <fieldset><legend><span class="nr">3</span>Mittel</legend>${mittel.length ? mittel.map((m) => `<label class="inline"><input type="checkbox" data-mittel="${m}" ${form.mittel.includes(m) ? 'checked' : ''} />${esc(FAHRZEUGE.mittel[m] ?? m)}</label>`).join('') : '<span class="leise">–</span>'}</fieldset>
         <label><span class="nr">4</span>Ziel <select data-form="ziel">${option('', 'ohne Angabe', form.ziel)}${ziele.map((ziel) => option(ziel, ziel, form.ziel)).join('')}</select></label>
         <label><span class="nr">5</span>Weg <select data-form="weg">${option('', 'ohne Angabe', form.weg)}${(aktion?.wege ?? []).map((w) => option(w.id, w.label, form.weg)).join('')}</select></label>
-        <p class="vorschau">${vorschau ? `„${esc(vorschau)}“` : '<span class="leise">Befehlsvorschau</span>'}</p>
-        <button type="button" class="knopf" data-aktion="befehl-a" ${e.wahl && form.auftrag ? '' : 'disabled'}>Befehl geben</button>`;
+        <p class="vorschau${vorschau ? ' voll' : ''}">${icon('funk')}${vorschau ? `<span>„${esc(vorschau)}“</span>` : '<span class="leise">Befehlsvorschau – Einheit und Auftrag wählen</span>'}</p>
+        <button type="button" class="knopf breit" data-aktion="befehl-a" ${e.wahl && form.auftrag ? '' : 'disabled'}>${icon('befehl')}Befehl geben</button>`;
     }
 
     function zeichneBefehlB(): void {
-      teil('befehl').innerHTML = `<h3>Befehl</h3><div class="knopfliste">
+      teil('befehl').innerHTML = `${kartenKopf('befehl', 'Befehl', 'Modus B')}<div class="knopfliste">
         <button type="button" class="knopf leise" data-aktion="sicherungstrupp" ${z.sicherungstrupp ? 'disabled' : ''}>${z.sicherungstrupp ? `Sicherungstrupp steht (${esc(z.sicherungstrupp.name)})` : 'Sicherungstrupp am Hauseingang stellen'}</button>${z.szenario.aktionen
         .flatMap((a) => a.wege.filter((w) => w.knopf || w.id === a.standardWeg).map((w) =>
           `<button type="button" class="knopf leise" data-aktion-b="${a.id}" data-weg-b="${w.id}">${esc(w.knopf ?? a.knopf)}</button>`)).join('')}</div>`;
@@ -362,11 +376,11 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
         ...z.fahrzeuge.filter((f) => !f.vorOrt).map((f) => ({ was: f.typ, t: f.eintreffen })),
         ...z.externe.filter((e) => !e.vorOrt).map((e) => ({ was: e.typ, t: e.eintreffen })),
       ];
-      teil('nachalarm').innerHTML = `<h3>Nachalarmieren</h3>
+      teil('nachalarm').innerHTML = `${kartenKopf('alarm', 'Nachalarmieren', anfahrt.length ? `${anfahrt.length} auf Anfahrt` : '')}
         <div class="reihe"><select data-nachalarm-typ>${FAHRZEUGE.fahrzeuge.map((f) => option(f.typ, f.typ, '')).join('')}</select>
         <button type="button" class="knopf klein" data-aktion="nachalarm">Alarmieren</button>
         <button type="button" class="knopf klein leise" data-aktion="nachalarm-rd">RTW</button></div>
-        ${anfahrt.length ? `<p class="anfahrt">${anfahrt.map((a) => `Anfahrt ${esc(a.was)}: <span data-eintreffen="${a.t}">${mmss(a.t - z.zeit)}</span>`).join('<br />')}</p>` : ''}`;
+        ${anfahrt.length ? `<ul class="anfahrt">${anfahrt.map((a) => `<li>${icon('fahrzeug')}<span>${esc(a.was)}</span><span class="mono" data-eintreffen="${a.t}">${mmss(a.t - z.zeit)}</span></li>`).join('')}</ul>` : ''}`;
     }
 
     function zeichneUhr(): void {
