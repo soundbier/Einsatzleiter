@@ -40,7 +40,7 @@ describe('Validierung', () => {
   });
 
   it('Bilder sind Pflicht: fehlende Angabe und fehlende Datei sind Fehler', () => {
-    const s = testSzenario();
+    const s = testSzenario() as unknown as Record<string, any>;
     const dateien = new Set(['bilder/a.jpg', 'bilder/b.jpg', 'overlays/rauch.png']);
     expect(pruefeSzenario(s, FZ, dateien).fehler).toEqual([]);
     expect(pruefeSzenario(s, FZ, new Set(['bilder/b.jpg', 'overlays/rauch.png'])).fehler).toEqual(['punkte[0].bild: Datei „bilder/a.jpg“ fehlt im Szenario-Ordner']);

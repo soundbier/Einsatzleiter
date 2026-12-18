@@ -22,3 +22,12 @@ export function ladeSzenarien(): Szenario[] {
     return [s as Szenario];
   });
 }
+
+const bilder = import.meta.glob('/data/szenarien/*/**/*.{jpg,jpeg,png,webp}', { eager: true, import: 'default', query: '?url' }) as Record<string, string>;
+
+/** URL einer Bilddatei; `pfad` ist relativ zum Szenario-Ordner (wie in szenario.json). */
+export function bildUrl(szenarioId: string, pfad: string): string {
+  const url = bilder[`/data/szenarien/${szenarioId}/${pfad}`];
+  if (!url) throw new Error(`Bild ${szenarioId}/${pfad} nicht gefunden`);
+  return url;
+}

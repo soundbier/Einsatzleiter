@@ -1,6 +1,6 @@
 # Einsatzleiter-Trainer – Design
 
-Stand: Phase 3 (Ergänzungen gegenüber Phase 0 in Abschnitt 10). Dieses Dokument beschreibt Architektur, Datenschemata und Bildschirmaufbau. Es enthält keinen Produktcode; Typen sind als Schema-Skizzen notiert.
+Stand: Phase 4 (Ergänzungen gegenüber Phase 0 in Abschnitt 10 und 11). Dieses Dokument beschreibt Architektur, Datenschemata und Bildschirmaufbau. Es enthält keinen Produktcode; Typen sind als Schema-Skizzen notiert.
 
 ## 1. Ziele und Grenzen
 
@@ -531,3 +531,12 @@ Karteikarte (frei): Frage → [Antwort aufdecken] → Musterlösung → [gewusst
 - **Zurückziehen** wirkt über ein Mannschaftsmitglied: beendet dessen Betreuung bzw. den ganzen Auftrag seiner Einheit. Nachalarm Rettungsdienst ist ein eigener Befehl (`nachalarmRettungsdienst`).
 - **Normen:** HLF 20 ist DIN 14530-27 (nicht -26); ELW 1 nach DIN SPEC 14507-2 (Besatzung „mindestens Trupp“), MTW ohne DIN-Norm.
 
+
+## 11. Ergänzungen aus Phase 4
+
+- **Bilder Pflicht:** `punkte[].bild` und `overlays[].bild` müssen angegeben sein und existieren. Verbindungen brauchen `yaw`/`pitch`, Overlays `breite`/`hoehe`.
+- **Overlays** sind Bild-Ebenen auf der Kugel (`imageLayer`): `breite`/`hoehe` in Pixeln des Panoramabilds (bezogen auf 4096 × 2048), zentriert auf `yaw`/`pitch`. Sie drehen und zoomen mit dem Panorama.
+- **Panorama-Modul** `src/einsatz/ui/panorama.ts` wird beim Ausrücken nachgeladen (eigener Chunk mit `three`). `szene-marker.ts` berechnet die Marker als reine Funktion (Wege, Personen am Standort, sichtbare Overlays).
+- **Bedienung:** Wegpfeil anklicken = Punkt wechseln; Person anklicken = ansprechen und Popup mit Aussagen sowie „Betreuung zuweisen“/„Übergabe“ öffnen. Die Lagebeschreibung bleibt als aufklappbarer Text unter dem Panorama (Alternativtext).
+- **Ohne WebGL** fällt die Szene auf die Text-Erkundung aus Phase 3 zurück.
+- **`three`** ist in Photo Sphere Viewer 5.15 eine reguläre Abhängigkeit von `@photo-sphere-viewer/core` und wird nicht separat in `package.json` geführt.

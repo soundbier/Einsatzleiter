@@ -42,15 +42,16 @@ Fokus liegt auf dem Einsatzmodus. Der Fragenkatalog wird vorerst **nicht** aus d
 - Abnahme: `npm test` grün; Einsatz in der Vorschau per Text-UI von Alarm bis Feedback durchspielbar.
 
 ## Phase 4 – 360°-Ansicht und spielbares MVP-Szenario
-1. **Vorab Freigabe einholen** für `@photo-sphere-viewer/core`, `@photo-sphere-viewer/markers-plugin` und die Peer-Abhängigkeit `three`.
-2. Panorama-Komponente: Bild laden, Verbindungspfeile als Marker → Punktwechsel, Personen-Marker → Popup mit Aussagen und Aktionen, Overlays (Rauch/Feuer/Gefahr) abhängig von `sichtbarWenn`.
-3. Szene-Layout nach design.md 7.4: Uhr, Denkpause, Mannschaft, Befehl A (5 Schritte + Vorschau) / B (Knöpfe), Nachalarm, Meldungen.
-4. Feedback-Bildschirm nach design.md 7.5.
-5. Panoramen: CC0 von Poly Haven herunterladen; falls nicht erreichbar, Platzhalter-Panoramen (equirectangular, 4096 × 2048) einmalig erzeugen und committen. Overlays als transparente PNG.
-6. MVP-Szenario `data/szenarien/zimmerbrand-mfh/szenario.json` fertig ausarbeiten (Bilder/Overlays eintragen, Texte und Zeiten feinjustieren). Ab hier fehlendes `bild` als Fehler statt Hinweis werten.
-7. `tools/blender/render_panoramen.py` + kurze Anleitung im README.
-8. Durchspiel-Test: Szenario automatisiert über die Sim-Funktionen von Alarm bis Ende spielen (Vitest).
+1. [x] **Vorab Freigabe einholen** für `@photo-sphere-viewer/core`, `@photo-sphere-viewer/markers-plugin` und die Peer-Abhängigkeit `three`.
+2. [x] Panorama-Komponente: Bild laden, Verbindungspfeile als Marker → Punktwechsel, Personen-Marker → Popup mit Aussagen und Aktionen, Overlays (Rauch/Feuer/Gefahr) abhängig von `sichtbarWenn`.
+3. [x] Szene-Layout nach design.md 7.4: Uhr, Denkpause, Mannschaft, Befehl A (5 Schritte + Vorschau) / B (Knöpfe), Nachalarm, Meldungen.
+4. [x] Feedback-Bildschirm nach design.md 7.5.
+5. [x] Panoramen: CC0 von Poly Haven herunterladen; falls nicht erreichbar, Platzhalter-Panoramen (equirectangular, 4096 × 2048) einmalig erzeugen und committen. Overlays als transparente PNG.
+6. [x] MVP-Szenario `data/szenarien/zimmerbrand-mfh/szenario.json` fertig ausarbeiten (Bilder/Overlays eintragen, Texte und Zeiten feinjustieren). Ab hier fehlendes `bild` als Fehler statt Hinweis werten.
+7. [x] `tools/blender/render_panoramen.py` + kurze Anleitung im README.
+8. [x] Durchspiel-Test: Szenario automatisiert über die Sim-Funktionen von Alarm bis Ende spielen (Vitest).
 - Abnahme: In der Vorschau spielbar von Alarm bis Feedback in Modus A und B.
+- Umsetzung: Poly Haven war aus der Arbeitsumgebung nicht erreichbar → Platzhalter (`tools/platzhalter/erzeuge_platzhalter.py`).
 
 ## Später – Fragenkatalog befüllen
 - NLBK-PDFs nach `/quellen/nlbk/` (Upload über GitHub-Weboberfläche) und wörtlich in `data/fragen.csv` übertragen; Musterfrage `MUSTER-001` entfernen.
