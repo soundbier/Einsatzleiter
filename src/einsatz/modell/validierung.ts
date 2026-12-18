@@ -182,9 +182,8 @@ function pruefeWirkung(p: Pruefer, w: unknown, pfad: string, r: Refs): void {
 }
 
 function pruefeBild(p: Pruefer, o: O, pfad: string, dateien?: Set<string>) {
-  const bild = p.str(o, 'bild', pfad, true);
-  if (bild === undefined) p.hinweise.push(`${pfad}.bild: kein Bild angegeben (nur Text-UI)`);
-  else if (dateien && !dateien.has(bild)) p.melde(`${pfad}.bild`, `Datei „${bild}“ fehlt im Szenario-Ordner`);
+  const bild = p.str(o, 'bild', pfad);
+  if (bild !== undefined && dateien && !dateien.has(bild)) p.melde(`${pfad}.bild`, `Datei „${bild}“ fehlt im Szenario-Ordner`);
 }
 
 function pruefeBlick(p: Pruefer, o: O, pfad: string, optional = false) {
@@ -243,7 +242,7 @@ export function pruefeSzenario(d: unknown, fz: FahrzeugDaten, dateien?: Set<stri
       p.ref(v.ziel, r.punkte, `${pv}.ziel`, 'Punkt');
       if (v.ziel === id) p.melde(`${pv}.ziel`, 'Verbindung auf sich selbst');
       p.str(v, 'label', pv);
-      pruefeBlick(p, v, pv, true);
+      pruefeBlick(p, v, pv);
       if (typeof v.ziel === 'string') ziele.push(v.ziel);
     });
     if (id) kanten.set(id, ziele);
@@ -278,6 +277,8 @@ export function pruefeSzenario(d: unknown, fz: FahrzeugDaten, dateien?: Set<stri
     p.str(o, 'text', pf);
     pruefeBild(p, o, pf, dateien);
     pruefeBlick(p, o, pf);
+    p.zahl(o, 'breite', pf, { positiv: true });
+    p.zahl(o, 'hoehe', pf, { positiv: true });
     if (o.sichtbarWenn !== null) pruefeBedingung(p, o.sichtbarWenn, `${pf}.sichtbarWenn`, r);
   });
 

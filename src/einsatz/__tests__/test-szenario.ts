@@ -13,11 +13,11 @@ export function testSzenario(): Szenario {
     maxSpielzeit: 3600,
     zustaende: ['unverletzt', 'leicht', 'schwer', 'kritisch'],
     punkte: [
-      { id: 'a', name: 'Vorne', beschreibung: 'Vorderseite', start: true, verbindungen: [{ ziel: 'b', label: 'Nach hinten' }] },
-      { id: 'b', name: 'Hinten', beschreibung: 'Rückseite', verbindungen: [{ ziel: 'a', label: 'Nach vorne' }] },
+      { id: 'a', name: 'Vorne', beschreibung: 'Vorderseite', bild: 'bilder/a.jpg', start: true, verbindungen: [{ ziel: 'b', label: 'Nach hinten', yaw: 1.5, pitch: -0.1 }] },
+      { id: 'b', name: 'Hinten', beschreibung: 'Rückseite', bild: 'bilder/b.jpg', verbindungen: [{ ziel: 'a', label: 'Nach vorne', yaw: -1.5, pitch: -0.1 }] },
     ],
     bereiche: [{ id: 'raum', name: 'Raum', feuer: 2, rauch: 2, gelueftet: false }],
-    overlays: [{ punkt: 'a', art: 'rauch', text: 'Rauch', yaw: 0, pitch: 0, sichtbarWenn: { bereich: 'raum', rauchMindestens: 1 } }],
+    overlays: [{ punkt: 'a', art: 'rauch', text: 'Rauch', bild: 'overlays/rauch.png', breite: 200, hoehe: 150, yaw: 0, pitch: 0.3, sichtbarWenn: { bereich: 'raum', rauchMindestens: 1 } }],
     personen: [
       {
         id: 'z1', name: 'Zeugin', art: 'zeuge', status: 'sichtbar', zustand: 'unverletzt', betreubar: true,
