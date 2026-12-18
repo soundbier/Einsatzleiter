@@ -26,7 +26,7 @@ export function feedbackHtml(z: Zustand): string {
   const personen = f.personen
     .map((p) => {
       const schritte = [p.gefundenUm !== null && `gefunden${zeit(p.gefundenUm)}`, p.gerettetUm !== null && `gerettet${zeit(p.gerettetUm)}`, p.uebergebenUm !== null && `übergeben${zeit(p.uebergebenUm)}`].filter(Boolean);
-      return `<tr><td>${esc(p.name)}</td><td>${schritte.length ? schritte.join(', ') : p.art === 'zeuge' ? 'Zeuge' : STATUS[p.status]}</td><td>${esc(p.zustand)}</td></tr>`;
+      return `<tr><td>${esc(p.name)}</td><td class="${schritte.length ? 'gut' : p.art === 'zeuge' ? '' : 'schlecht'}">${schritte.length ? schritte.join(', ') : p.art === 'zeuge' ? 'Zeuge' : STATUS[p.status]}</td><td>${esc(p.zustand)}</td></tr>`;
     })
     .join('');
   const pausen = f.denkpausen.intervalle.map((i) => `<span class="pause" style="left:${pos(i.von)};width:${pos(i.bis - i.von)}"></span>`).join('');
@@ -38,10 +38,10 @@ export function feedbackHtml(z: Zustand): string {
   const e = f.erkundung;
 
   return `<main class="feedback">
-    <div class="fb-kopf"><h2>Einsatzende – ${esc(f.titel)}</h2><span>Dauer ${mmss(f.dauer)} · Grund: ${GRUND[f.grund ?? 'abbruch']}</span></div>
+    <div class="fb-kopf"><h2>Einsatzende – ${esc(f.titel)}</h2><span class="meta">Dauer ${mmss(f.dauer)} · ${GRUND[f.grund ?? 'abbruch']}</span></div>
     <div class="fb-raster">
       <section><h3>Personen</h3><table>${personen}</table></section>
-      <section><h3>Verschlechterungen</h3>${f.verschlechterungen.length ? `<ul>${f.verschlechterungen.map((v) => `<li><span class="t">${mmss(v.t)}</span>${esc(v.grund)}</li>`).join('')}</ul>` : '<p>Keine.</p>'}</section>
+      <section><h3>Verschlechterungen</h3>${f.verschlechterungen.length ? `<ul>${f.verschlechterungen.map((v) => `<li><span class="t">${mmss(v.t)}</span>${esc(v.grund)}</li>`).join('')}</ul>` : '<p>Keine</p>'}</section>
       <section><h3>Erkundung</h3>
         <p>Besucht: ${esc(e.besucht.join(', '))}${e.nichtBesucht.length ? `<br />Nicht besucht: ${esc(e.nichtBesucht.join(', '))}` : ''}</p>
         <p>Angesprochen: ${esc(e.angesprochen.join(', ') || '–')}${e.nichtAngesprochen.length ? `<br />Nicht angesprochen: ${esc(e.nichtAngesprochen.join(', '))}` : ''}</p>
@@ -52,8 +52,9 @@ export function feedbackHtml(z: Zustand): string {
       </section>
     </div>
     <section class="fb-zeit"><h3>Zeitstrahl</h3>
-      <div class="strahl">${pausen}${marken}</div>
-      <p class="legende">B = Befehl, R = Rückmeldung, M = Meldung, E = Eintreffen, V = Verschlechterung, grau = Denkpause</p>
+      <div class="strahl"><div class="spur">${pausen}${marken}</div></div>
+      <div class="achse mono"><span>00:00</span><span>${mmss(f.dauer)}</span></div>
+      <p class="legende">B Befehl · R Rückmeldung · M Meldung · E Eintreffen · V Verschlechterung · gelb hinterlegt: Denkpause</p>
       <ol class="protokoll">${liste}</ol>
     </section>
     <div class="fb-knoepfe"><button type="button" class="knopf" data-aktion="neu">Neuer Einsatz</button> <a class="knopf leise" href="#/">Startseite</a></div>
