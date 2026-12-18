@@ -1,0 +1,193 @@
+{
+  "schemaVersion": 1,
+  "id": "kellerbrand-gewerbe",
+  "titel": "Kellerbrand, Gewerbeeinheit, starke Rauchentwicklung",
+  "alarm": {
+    "stichwort": "F2 – Kellerbrand, unklare Lage",
+    "meldebild": "Dichter Rauch aus Lichtschächten, Hausmeister vor Ort",
+    "adresse": "Industrieweg 8"
+  },
+  "maxSpielzeit": 3600,
+  "zustaende": ["unverletzt", "leicht", "schwer", "kritisch"],
+  "punkte": [
+    {
+      "id": "hof",
+      "name": "Innenhof und Zufahrt",
+      "bild": "bilder/hof.jpg",
+      "start": true,
+      "blick": { "yaw": 0, "pitch": 0 },
+      "beschreibung": "Gewerbegebäude mit EG und zwei Obergeschossen. Aus den Kellerlichtschächten steigt dunkler Rauch. Überflurhydrant links neben der Zufahrt.",
+      "verbindungen": [
+        { "ziel": "kellerabgang", "label": "Zum Kellerabgang", "yaw": 0.6, "pitch": -0.1 }
+      ]
+    },
+    {
+      "id": "kellerabgang",
+      "name": "Kellerabgang",
+      "bild": "bilder/kellerabgang.jpg",
+      "beschreibung": "Stahltür zum Keller steht leicht offen, starker Brandgeruch. Der Hausmeister wartet am Geländer.",
+      "verbindungen": [
+        { "ziel": "hof", "label": "Zurück in den Hof", "yaw": 3.14, "pitch": -0.1 }
+      ]
+    }
+  ],
+  "bereiche": [
+    { "id": "keller", "name": "Kellergeschoss", "feuer": 2, "rauch": 3, "gelueftet": false },
+    { "id": "eg", "name": "Erdgeschoss", "feuer": 0, "rauch": 1, "gelueftet": false }
+  ],
+  "overlays": [
+    {
+      "punkt": "hof",
+      "art": "rauch",
+      "text": "Rauch aus den Kellerlichtschächten",
+      "bild": "overlays/rauch.png",
+      "breite": 320,
+      "hoehe": 180,
+      "yaw": 0.1,
+      "pitch": -0.2,
+      "sichtbarWenn": { "bereich": "keller", "rauchMindestens": 1 }
+    },
+    {
+      "punkt": "kellerabgang",
+      "art": "gefahr",
+      "text": "Dichter Rauch im Kellerabgang",
+      "bild": "overlays/gefahr.png",
+      "breite": 180,
+      "hoehe": 180,
+      "yaw": 0,
+      "pitch": 0.1,
+      "sichtbarWenn": { "bereich": "keller", "rauchMindestens": 2 }
+    }
+  ],
+  "personen": [
+    {
+      "id": "hausmeister",
+      "name": "Hausmeister",
+      "art": "zeuge",
+      "status": "sichtbar",
+      "zustand": "unverletzt",
+      "betreubar": true,
+      "marker": { "punkt": "kellerabgang", "yaw": -0.5, "pitch": -0.05 },
+      "aussagen": [
+        { "text": "Im Lagerraum hinten hat ein Kollege noch kurz vor dem Rauch gearbeitet.", "wichtig": true }
+      ]
+    },
+    {
+      "id": "mitarbeiter",
+      "name": "Lagerarbeiter (vermisst)",
+      "art": "betroffener",
+      "status": "verborgen",
+      "zustand": "leicht",
+      "betreubar": true,
+      "markerNachRettung": { "punkt": "hof", "yaw": -0.8, "pitch": -0.1 },
+      "aussagen": [
+        { "text": "Der Strom ist sofort ausgefallen, ich habe den Ausgang nicht gefunden.", "wichtig": true }
+      ]
+    }
+  ],
+  "aktionen": [
+    {
+      "id": "wasser_hof",
+      "auftrag": "Wasserversorgung",
+      "ziel": "Hydrant im Hof",
+      "einheit": "trupp",
+      "standardEinheit": "schlauchtrupp",
+      "mittel": { "erforderlich": ["standrohr", "b-schlauch"], "optionen": ["standrohr", "b-schlauch"] },
+      "wege": [{ "id": "hofweg", "label": "über den Hof", "dauer": 90 }],
+      "standardWeg": "hofweg",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [{ "meldung": "Wasserversorgung sichergestellt." }],
+      "rueckmeldung": "Schlauchtrupp: Wasserversorgung steht.",
+      "nachEnde": "frei",
+      "knopf": "Wasserversorgung aufbauen"
+    },
+    {
+      "id": "mr_keller",
+      "auftrag": "Menschenrettung",
+      "ziel": "Kellergeschoss",
+      "einheit": "trupp",
+      "standardEinheit": "angriffstrupp",
+      "mittel": { "erforderlich": ["pa"], "optionen": ["pa", "wbk", "c-rohr"] },
+      "innenangriff": true,
+      "wege": [{ "id": "abgang", "label": "über den Kellerabgang", "dauer": 180 }],
+      "standardWeg": "abgang",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [{ "person": "mitarbeiter", "status": "gerettet" }],
+      "rueckmeldung": "Angriffstrupp: Mitarbeiter gerettet.",
+      "nachEnde": "frei",
+      "knopf": "Menschenrettung Keller"
+    },
+    {
+      "id": "brand_keller",
+      "auftrag": "Brandbekämpfung",
+      "ziel": "Kellergeschoss",
+      "einheit": "trupp",
+      "standardEinheit": "wassertrupp",
+      "mittel": { "erforderlich": ["pa", "c-rohr"], "optionen": ["pa", "c-rohr", "wbk"] },
+      "innenangriff": true,
+      "wege": [{ "id": "abgang", "label": "über den Kellerabgang", "dauer": 160 }],
+      "standardWeg": "abgang",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [
+        { "bereich": "keller", "feuer": 0 },
+        { "meldung": "Feuer im Keller gelöscht." }
+      ],
+      "rueckmeldung": "Wassertrupp: Feuer aus.",
+      "nachEnde": "gebunden",
+      "knopf": "Brandbekämpfung Keller"
+    },
+    {
+      "id": "lueftung_eg",
+      "auftrag": "Überdrucklüftung",
+      "ziel": "Erdgeschoss und Keller",
+      "einheit": "person",
+      "mittel": { "erforderlich": ["luefter"], "optionen": ["luefter"] },
+      "wege": [{ "id": "eingang", "label": "am Kellerabgang", "dauer": 90 }],
+      "standardWeg": "eingang",
+      "amEingang": true,
+      "voraussetzung": { "bereich": "keller", "feuerHoechstens": 0 },
+      "rueckmeldungWennNicht": "Erst löschen, dann lüften.",
+      "wirkungen": [
+        { "bereich": "keller", "gelueftet": true },
+        { "bereich": "keller", "rauch": 0 },
+        { "bereich": "eg", "gelueftet": true },
+        { "bereich": "eg", "rauch": 0 }
+      ],
+      "rueckmeldung": "Lüfter in Betrieb, Bereiche rauchfrei.",
+      "nachEnde": "frei",
+      "knopf": "Überdrucklüftung"
+    }
+  ],
+  "regeln": [
+    {
+      "id": "r_mitarbeiter",
+      "wenn": { "nicht": { "person": "mitarbeiter", "status": "gerettet" } },
+      "nachSekunden": 300,
+      "wirkungen": [{ "person": "mitarbeiter", "zustandStufe": 1 }],
+      "grund": "Verlängerte Exposition im verrauchten Keller."
+    },
+    {
+      "id": "r_ausbreitung",
+      "wenn": { "bereich": "keller", "feuerMindestens": 1 },
+      "nachSekunden": 480,
+      "wirkungen": [{ "bereich": "keller", "feuerStufe": 1 }],
+      "grund": "Brandausbreitung im Keller."
+    }
+  ],
+  "kraefte": {
+    "alarmiert": [{ "typ": "HLF 20", "eintreffen": 180 }],
+    "nachalarm": { "standard": 600, "je": { "LF 20": 480, "ELW 1": 420 } },
+    "rettungsdienst": [{ "id": "rtw1", "typ": "RTW", "eintreffen": 240, "kapazitaet": 1 }],
+    "rettungsdienstNachalarm": { "eintreffen": 600, "kapazitaet": 1 }
+  },
+  "ende": {
+    "alle": [
+      { "alleBetroffenen": "uebergeben" },
+      { "bereich": "keller", "feuerHoechstens": 0 },
+      { "bereich": "keller", "gelueftet": true }
+    ]
+  }
+}
