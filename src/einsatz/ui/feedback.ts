@@ -80,7 +80,7 @@ export function feedbackHtml(z: Zustand): string {
       <div class="strahl"><div class="spur">${pausen}${marken}</div></div>
       <div class="achse mono"><span>00:00</span><span>${mmss(f.dauer)}</span></div>
       <p class="legende"><span><i class="befehl"></i>Befehl</span><span><i class="rueckmeldung"></i>Rückmeldung</span><span><i class="meldung"></i>Meldung</span><span><i class="eintreffen"></i>Eintreffen</span><span><i class="verschlechterung"></i>Verschlechterung</span><span><i class="pause"></i>Denkpause</span></p>
-      <ol class="protokoll">${liste}</ol>
+      <ol class="protokoll" tabindex="0" aria-label="Protokoll">${liste}</ol>
     </section>
     <div class="fb-knoepfe"><a class="knopf leise" href="#/">Startseite</a><button type="button" class="knopf leise" data-aktion="nochmal">Gleiche Lage nochmal</button><button type="button" class="knopf" data-aktion="neu">Neuer Einsatz ${icon('pfeil')}</button></div>
   </main>`;
