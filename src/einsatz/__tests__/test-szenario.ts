@@ -44,7 +44,7 @@ export function testSzenario(): Szenario {
         mittel: { erforderlich: ['pa', 'c-rohr'], optionen: ['pa', 'c-rohr', 'wbk'] },
         wege: [{ id: 'innen', label: 'über den Flur', dauer: 30 }],
         standardWeg: 'innen', voraussetzung: null, rueckmeldungWennNicht: null,
-        wirkungen: [{ bereich: 'raum', feuer: 0 }], rueckmeldung: 'Feuer aus.', nachEnde: 'gebunden', knopf: 'Brandbekämpfung',
+        wirkungen: [{ bereich: 'raum', feuer: 0 }], rueckmeldung: 'Feuer aus.', nachEnde: 'gebunden', knopf: 'Brandbekämpfung', wasser: 'verbrauch',
       },
       {
         id: 'lueften', auftrag: 'Lüftung', ziel: 'Raum', einheit: 'person',
@@ -59,6 +59,13 @@ export function testSzenario(): Szenario {
         wege: [{ id: 'flur', label: 'über den Flur', dauer: 30 }],
         standardWeg: 'flur', voraussetzung: null, rueckmeldungWennNicht: null,
         wirkungen: [{ meldung: 'Vorhang gesetzt.' }], rueckmeldung: 'Rauchschutz steht.', nachEnde: 'frei', knopf: 'Rauchschutz',
+      },
+      {
+        id: 'versorgung', auftrag: 'Wasserversorgung', ziel: 'Hydrant', einheit: 'trupp', standardEinheit: 'schlauchtrupp',
+        mittel: { erforderlich: ['standrohr', 'b-schlauch'], optionen: ['standrohr', 'b-schlauch'] },
+        wege: [{ id: 'strasse', label: 'über die Straße', dauer: 60 }],
+        standardWeg: 'strasse', voraussetzung: null, rueckmeldungWennNicht: null,
+        wirkungen: [{ meldung: 'Wasser marsch.' }], rueckmeldung: 'Wasserversorgung steht.', nachEnde: 'frei', knopf: 'Wasserversorgung', wasser: 'versorgung',
       },
     ],
     regeln: [

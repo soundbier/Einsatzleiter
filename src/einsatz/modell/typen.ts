@@ -15,6 +15,8 @@ export interface FahrzeugTyp {
   trupps: Record<string, string[]>;
   mittel: ({ id: string; anzahl: number } & Unsicher)[];
   wassertank?: { liter: number } & Unsicher;
+  /** Feuerlöschkreiselpumpe oder Tragkraftspritze an Bord: kann Wasser abgeben und versorgt werden */
+  pumpe: boolean;
 }
 
 export interface FahrzeugDaten {
@@ -22,6 +24,8 @@ export interface FahrzeugDaten {
   rollen: Record<string, string>;
   mittel: Record<string, string>;
   mittelJePerson: string[];
+  /** Wasserverbrauch je Strahlrohr in l/min (Modus „Wasser realistisch“) */
+  durchfluss: Record<string, { angriff: number; nachloeschen: number } & Unsicher>;
   fahrzeuge: FahrzeugTyp[];
 }
 
@@ -160,6 +164,8 @@ export interface Aktion {
   knopf: string;
   /** Wird `mittel` mitgegeben, erledigt die Einheit zuerst `aktion` (eigener Auftrag, `dauer` s); der Hauptauftrag verlängert sich um `dauer`. */
   vorab?: { mittel: string; aktion: string; dauer: number };
+  /** Modus „Wasser realistisch“: Auftrag verbraucht Löschwasser bzw. stellt eine Wasserversorgung her */
+  wasser?: 'verbrauch' | 'versorgung';
   /** Vorgehen unter PA ins Gebäude: nur mit gestelltem Sicherungstrupp */
   innenangriff?: boolean;
   /** Aufgabe am Hauseingang: darf vom Sicherungstrupp übernommen werden */

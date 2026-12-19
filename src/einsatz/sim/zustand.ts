@@ -20,6 +20,10 @@ export interface FahrzeugInstanz {
   eintreffen: number;
   vorOrt: boolean;
   eigenes: boolean;
+  /** Löschwasser im Tank (l), gesetzt beim Eintreffen */
+  wasser?: number;
+  /** Wasserversorgung (z. B. Hydrant) an diesem Fahrzeug angeschlossen */
+  versorgt?: boolean;
 }
 
 export interface PersonZustand {
@@ -57,6 +61,8 @@ export interface Auftrag {
   start: number;
   ende: number;
   status: AuftragStatus;
+  /** Fahrzeug, aus dem der Auftrag Löschwasser bezieht (Modus „Wasser realistisch“) */
+  quelle?: string;
 }
 
 export interface Externer {
@@ -119,6 +125,8 @@ export interface Zustand {
   zaehler: number;
   /** Würfelergebnis des Szenarios (siehe modell/aufloesen.ts) */
   wurf: Wurf;
+  /** Modus „Wasser realistisch“ */
+  wasserModus: boolean;
 }
 
 export interface Wurf {
@@ -131,6 +139,8 @@ export interface Wahl {
   /** Eigene Ausrückeordnung in Wahlreihenfolge; das erste ist das Fahrzeug des Spielers. */
   fahrzeuge: string[];
   modus: Modus;
+  /** Modus „Wasser realistisch“ (Standard aus) */
+  wasser?: boolean;
 }
 
 /** Abstand (s), mit dem weitere eigene Fahrzeuge nacheinander eintreffen. */
@@ -182,6 +192,8 @@ export function protokolliere(z: Zustand, e: Ereignis extends infer E ? (E exten
 export function eintreffen(z: Zustand, inst: FahrzeugInstanz): void {
   const typ = fahrzeugTyp(z, inst.typ);
   inst.vorOrt = true;
+  inst.wasser = typ.wassertank?.liter ?? 0;
+  inst.versorgt = false;
   for (const rolle of typ.rollen) z.mannschaft.push({ id: `${inst.instanzId}-${rolle}`, fahrzeug: inst.instanzId, rolle, aufgabe: { art: 'frei' }, sicherung: false });
   for (const m of typ.mittel) {
     const e = (z.mittel[m.id] ??= { gesamt: 0, gebunden: 0 });
@@ -217,6 +229,7 @@ export function starte(szenario: Szenario, fz: FahrzeugDaten, wahl: Wahl, wurf: 
     beendet: null,
     zaehler: 0,
     wurf: structuredClone(wurf),
+    wasserModus: wahl.wasser ?? false,
   };
   if (!wahl.fahrzeuge.length) throw new Error('Mindestens ein eigenes Fahrzeug wählen');
   for (const typ of wahl.fahrzeuge) fahrzeugTyp(z, typ);

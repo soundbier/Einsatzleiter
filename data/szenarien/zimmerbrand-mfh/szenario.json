@@ -586,7 +586,8 @@
         "$je": "hydrant",
         "ok": "Wasserversorgung vom Hydranten",
         "zugeparkt": "Wasserversorgung vom Hydranten in der Nebenstraße"
-      }
+      },
+      "wasser": "versorgung"
     },
     {
       "id": "mr_whg",
@@ -776,7 +777,8 @@
       ],
       "rueckmeldung": "Wassertrupp: Feuer aus.",
       "nachEnde": "gebunden",
-      "knopf": "Brandbekämpfung Wohnung 2. OG links"
+      "knopf": "Brandbekämpfung Wohnung 2. OG links",
+      "wasser": "verbrauch"
     },
     {
       "id": "lueftung",
@@ -943,7 +945,8 @@
       ],
       "rueckmeldung": "Trupp: Feuer in der Wohnung 2. OG rechts aus.",
       "nachEnde": "gebunden",
-      "knopf": "Brandbekämpfung Wohnung 2. OG rechts"
+      "knopf": "Brandbekämpfung Wohnung 2. OG rechts",
+      "wasser": "verbrauch"
     },
     {
       "id": "brand_darueber",
@@ -987,7 +990,8 @@
       ],
       "rueckmeldung": "Trupp: Feuer in der Wohnung 3. OG links aus.",
       "nachEnde": "gebunden",
-      "knopf": "Brandbekämpfung Wohnung 3. OG links"
+      "knopf": "Brandbekämpfung Wohnung 3. OG links",
+      "wasser": "verbrauch"
     },
     {
       "id": "mr_darueber",

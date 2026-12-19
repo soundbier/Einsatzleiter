@@ -80,6 +80,15 @@ export function pruefeFahrzeuge(d: unknown): Pruefergebnis {
   const rollen = p.obj(d.rollen, 'rollen') ? new Set(Object.keys(d.rollen as O)) : new Set<string>();
   const mittel = p.obj(d.mittel, 'mittel') ? new Set(Object.keys(d.mittel as O)) : new Set<string>();
   p.liste(d, 'mittelJePerson', '').forEach((m, i) => p.ref(m, mittel, `mittelJePerson[${i}]`, 'Mittel'));
+  if (p.obj(d.durchfluss, 'durchfluss')) {
+    for (const [m, w] of Object.entries(d.durchfluss as O)) {
+      p.ref(m, mittel, `durchfluss.${m}`, 'Mittel');
+      if (!p.obj(w, `durchfluss.${m}`)) continue;
+      p.zahl(w, 'angriff', `durchfluss.${m}`, { positiv: true });
+      p.zahl(w, 'nachloeschen', `durchfluss.${m}`, { positiv: true });
+      p.bool(w, 'unsicher', `durchfluss.${m}`, true);
+    }
+  }
 
   const liste = p.liste(d, 'fahrzeuge', '');
   const typen: (string | undefined)[] = [];
@@ -117,7 +126,9 @@ export function pruefeFahrzeuge(d: unknown): Pruefergebnis {
     });
     if (f.wassertank !== undefined && p.obj(f.wassertank, `${pf}.wassertank`)) {
       p.zahl(f.wassertank as O, 'liter', `${pf}.wassertank`, { positiv: true });
+      p.bool(f.wassertank as O, 'unsicher', `${pf}.wassertank`, true);
     }
+    p.bool(f, 'pumpe', pf);
   });
   p.eindeutig(typen, 'fahrzeuge');
   return p;
@@ -373,6 +384,7 @@ export function pruefeSzenario(d: unknown, fz: FahrzeugDaten, dateien?: Set<stri
     p.wahl(a, 'nachEnde', pf, ['frei', 'gebunden'] as const);
     p.bool(a, 'innenangriff', pf, true);
     p.bool(a, 'amEingang', pf, true);
+    if (a.wasser !== undefined) p.wahl(a, 'wasser', pf, ['verbrauch', 'versorgung'] as const);
     if (a.vorab !== undefined && p.obj(a.vorab, `${pf}.vorab`)) {
       const v = a.vorab as O;
       p.ref(v.mittel, mittel, `${pf}.vorab.mittel`, 'Mittel');

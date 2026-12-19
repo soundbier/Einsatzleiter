@@ -519,3 +519,6 @@ kbd { padding: 1px 6px; border-radius: 4px; background: rgb(255 255 255 / 0.1); 
 .meldungen-hinweis { margin: 8px 12px 0; font-size: 13px; color: var(--leise); }
 [data-nachalarm] > .knopf.breit { margin-top: 8px; }
 .fb-ausgangslage { margin-bottom: 16px; }
+.wahl.eins { grid-template-columns: 1fr; }
+.fz-wasser { margin-left: auto; margin-right: 10px; font: 500 12px var(--mono); color: var(--text-2); }
+.fz-wasser.leer { color: var(--rot); }

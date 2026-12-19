@@ -321,7 +321,8 @@
       ],
       "rueckmeldung": "Schlauchtrupp: Wasserversorgung steht.",
       "nachEnde": "frei",
-      "knopf": "Wasserversorgung aufbauen"
+      "knopf": "Wasserversorgung aufbauen",
+      "wasser": "versorgung"
     },
     {
       "id": "mr_keller",
@@ -407,7 +408,8 @@
       ],
       "rueckmeldung": "Wassertrupp: Feuer aus.",
       "nachEnde": "gebunden",
-      "knopf": "Brandbekämpfung Keller"
+      "knopf": "Brandbekämpfung Keller",
+      "wasser": "verbrauch"
     },
     {
       "nurWenn": {
@@ -447,7 +449,8 @@
       ],
       "rueckmeldung": "Angriffstrupp: Gasflaschen gefunden, wir kühlen.",
       "nachEnde": "gebunden",
-      "knopf": "Gasflaschen kühlen"
+      "knopf": "Gasflaschen kühlen",
+      "wasser": "verbrauch"
     },
     {
       "id": "brand_eg",
@@ -491,7 +494,8 @@
       ],
       "rueckmeldung": "Schlauchtrupp: Feuer im Erdgeschoss aus.",
       "nachEnde": "gebunden",
-      "knopf": "Brandbekämpfung Erdgeschoss"
+      "knopf": "Brandbekämpfung Erdgeschoss",
+      "wasser": "verbrauch"
     },
     {
       "id": "lueftung_eg",

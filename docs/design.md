@@ -565,3 +565,13 @@ Spezifikation: `docs/superpowers/specs/2026-12-19-zufall-und-ausbreitung-design.
 - **Prüfung:** `pruefeSzenarioRoh` prüft Würfelangaben und jede Kombination (höchstens 5000) mit `pruefeSzenario`; Fehler einer Kombination beginnen mit `[würfel=wert, …]`.
 - **Personen mit `aktiv: false`** gehören erst zur Lage, wenn eine Regel `{ "person": "x", "aktiv": true }` wirkt (z. B. Bewohner der Wohnung darüber bei Ausbreitung). Vorher keine Marker, keine Befehle, nicht in `alleBetroffenen` und nicht im Feedback.
 - **Feedback:** Karte „Ausgangslage diesmal“ mit den Beschreibungen der gewürfelten Werte; Knopf „Gleiche Lage nochmal“ startet mit demselben Würfelergebnis.
+
+## 13. Löschwasser realistisch
+
+Spezifikation: `docs/superpowers/specs/2026-12-19-loeschwasser-design.md`.
+
+- **Schalter im Startmenü** „Wasser realistisch“ (Standard an; in der Simulation `Wahl.wasser`, Standard aus).
+- **`fahrzeuge.json`:** `pumpe` je Fahrzeug; `wassertank.liter` (TSF-W 750, LF 20 2000, HLF 20 1600, TLF 3000 3000); `durchfluss` je Strahlrohr in l/min (C-Rohr 130 Angriff / 60 Nachlöschen, B-Rohr 400/200).
+- **Aktion `wasser`:** `"verbrauch"` (Brandbekämpfung, Kühlen) bezieht Wasser aus einer Quelle: Fahrzeug der Einheit, sonst ein versorgtes, sonst das mit dem meisten Wasser; ohne Quelle Absage. `"versorgung"` schließt nach Fertigstellung eine unbegrenzte Versorgung an (Fahrzeug der Einheit, sonst eigenes, sonst erstes mit Pumpe).
+- **Leerer Tank:** Verbrauchsaufträge an diesem Fahrzeug brechen ab („Wasser weg!“), dazu eine Verschlechterung „Löschangriff ohne gesicherte Wasserversorgung abgebrochen“.
+- **Anzeige:** Wasserstand je Fahrzeug in der Mannschaftskarte (`sim/wasser.ts`, `wasserAnzeige`).
