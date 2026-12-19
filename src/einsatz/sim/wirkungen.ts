@@ -11,7 +11,9 @@ export function wende(z: Zustand, wirkungen: Wirkung[]): void {
       protokolliere(z, { art: 'meldung', text: w.meldung });
     } else if ('person' in w) {
       const p = z.personen.find((x) => x.id === w.person)!;
-      if ('status' in w) {
+      if ('aktiv' in w) {
+        p.aktiv = true;
+      } else if ('status' in w) {
         if (statusRang(w.status) <= statusRang(p.status)) continue;
         p.status = w.status;
         if (statusRang(w.status) >= statusRang('gefunden')) p.gefundenUm ??= z.zeit;

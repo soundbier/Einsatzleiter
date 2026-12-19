@@ -205,6 +205,7 @@ Wird in `voraussetzung`, Regeln (`wenn`) und `ende` verwendet:
 { "person": "p1", "status": "uebergeben" }   Status ≥ angegebener (Reihenfolge: verborgen < sichtbar < gefunden < gerettet < uebergeben)
 { "person": "p1", "betreut": true }
 { "person": "p1", "zustandMindestens": "kritisch" }
+{ "person": "p1", "aktiv": true }               Person gehört zur Lage (siehe Abschnitt 12)
 { "bereich": "whg", "feuerHoechstens": 0 }
 { "bereich": "whg", "rauchMindestens": 2 }
 { "bereich": "whg", "gelueftet": true }
@@ -222,6 +223,7 @@ Wird in `voraussetzung`, Regeln (`wenn`) und `ende` verwendet:
 { "person": "p1", "status": "gefunden" | "gerettet" | "sichtbar" }
 { "person": "p1", "zustand": "kritisch" }
 { "person": "p1", "zustandStufe": +1 }
+{ "person": "p1", "aktiv": true }               Person kommt zur Lage hinzu (z. B. bei Ausbreitung)
 { "bereich": "whg", "feuer": 0 }   { "bereich": "flur", "rauchStufe": +1 }
 { "bereich": "whg", "gelueftet": true }
 { "meldung": "Text für das Funk-/Meldungsprotokoll" }

@@ -30,6 +30,8 @@ export interface PersonZustand {
   zustand: string;
   betreut: boolean;
   angesprochen: boolean;
+  /** gehört zur Lage (siehe `Person.aktiv`) */
+  aktiv: boolean;
   gefundenUm: number | null;
   gerettetUm: number | null;
   uebergebenUm: number | null;
@@ -195,7 +197,7 @@ export function starte(szenario: Szenario, fz: FahrzeugDaten, wahl: Wahl): Zusta
     mannschaft: [],
     mittel: {},
     personen: szenario.personen.map((p) => ({
-      id: p.id, name: p.name, art: p.art, status: p.status, zustand: p.zustand, betreut: false, angesprochen: false,
+      id: p.id, name: p.name, art: p.art, status: p.status, zustand: p.zustand, betreut: false, angesprochen: false, aktiv: p.aktiv ?? true,
       gefundenUm: null, gerettetUm: null, uebergebenUm: null,
     })),
     bereiche: szenario.bereiche.map((b) => ({ ...b })),

@@ -147,6 +147,7 @@ function pruefeBedingung(p: Pruefer, b: unknown, pfad: string, r: Refs): void {
     p.ref(b.person, r.personen, `${pfad}.person`, 'Person');
     if ('status' in b) p.wahl(b, 'status', pfad, PERSON_STATUS);
     else if ('betreut' in b) p.bool(b, 'betreut', pfad);
+    else if ('aktiv' in b) p.bool(b, 'aktiv', pfad);
     else if ('zustandMindestens' in b) p.wahl(b, 'zustandMindestens', pfad, r.zustaende);
     else p.melde(pfad, 'unbekannte Personen-Bedingung');
   } else if (k.includes('bereich') && k.length === 2) {
@@ -174,6 +175,7 @@ function pruefeWirkung(p: Pruefer, w: unknown, pfad: string, r: Refs): void {
     if ('status' in w) p.wahl(w, 'status', pfad, PERSON_STATUS.slice(1));
     else if ('zustand' in w) p.wahl(w, 'zustand', pfad, r.zustaende);
     else if ('zustandStufe' in w) p.zahl(w, 'zustandStufe', pfad, { ganz: true });
+    else if ('aktiv' in w) { if (w.aktiv !== true) p.melde(`${pfad}.aktiv`, 'true erwartet'); }
     else p.melde(pfad, 'unbekannte Personen-Wirkung');
   } else if (k.includes('bereich') && k.length === 2) {
     p.ref(w.bereich, r.bereiche, `${pfad}.bereich`, 'Bereich');
@@ -296,6 +298,7 @@ export function pruefeSzenario(d: unknown, fz: FahrzeugDaten, dateien?: Set<stri
     const status = p.wahl(ps, 'status', pf, PERSON_STATUS);
     p.wahl(ps, 'zustand', pf, zustaende);
     p.bool(ps, 'betreubar', pf);
+    p.bool(ps, 'aktiv', pf, true);
     for (const k of ['marker', 'markerNachRettung']) {
       if (ps[k] === undefined) continue;
       if (p.obj(ps[k], `${pf}.${k}`)) {
