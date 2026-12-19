@@ -2,6 +2,8 @@ import type { EndeGrund, Ereignis, Zustand } from '../sim/zustand.ts';
 
 export interface Feedback {
   titel: string;
+  /** gewürfelte Ausgangslage (keine Bewertung) */
+  ausgangslage: string[];
   dauer: number;
   grund: EndeGrund | null;
   personen: {
@@ -44,6 +46,7 @@ export function auswerten(z: Zustand): Feedback {
 
   return {
     titel: s.titel,
+    ausgangslage: z.wurf.ausgangslage,
     dauer: z.zeit,
     grund: z.beendet?.grund ?? null,
     personen: z.personen.filter((p) => p.aktiv).map((p) => ({

@@ -117,6 +117,14 @@ export interface Zustand {
   protokoll: Ereignis[];
   beendet: null | { grund: EndeGrund; um: number };
   zaehler: number;
+  /** Würfelergebnis des Szenarios (siehe modell/aufloesen.ts) */
+  wurf: Wurf;
+}
+
+export interface Wurf {
+  ergebnis: Record<string, string>;
+  /** Beschreibungen der gewürfelten Werte für das Feedback */
+  ausgangslage: string[];
 }
 
 export interface Wahl {
@@ -181,7 +189,7 @@ export function eintreffen(z: Zustand, inst: FahrzeugInstanz): void {
   }
 }
 
-export function starte(szenario: Szenario, fz: FahrzeugDaten, wahl: Wahl): Zustand {
+export function starte(szenario: Szenario, fz: FahrzeugDaten, wahl: Wahl, wurf: Wurf = { ergebnis: {}, ausgangslage: [] }): Zustand {
   const start = szenario.punkte.find((p) => p.start)!;
   const z: Zustand = {
     szenario,
@@ -208,6 +216,7 @@ export function starte(szenario: Szenario, fz: FahrzeugDaten, wahl: Wahl): Zusta
     protokoll: [],
     beendet: null,
     zaehler: 0,
+    wurf: structuredClone(wurf),
   };
   if (!wahl.fahrzeuge.length) throw new Error('Mindestens ein eigenes Fahrzeug wählen');
   for (const typ of wahl.fahrzeuge) fahrzeugTyp(z, typ);

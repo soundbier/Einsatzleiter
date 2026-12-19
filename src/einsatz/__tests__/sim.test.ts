@@ -295,3 +295,14 @@ describe('Personen, die erst später zur Lage gehören (aktiv)', () => {
     expect(pruefeSzenario(s, FZ).fehler).toEqual(['regeln[0].wirkungen[0].aktiv: true erwartet']);
   });
 });
+
+describe('Würfelergebnis im Zustand', () => {
+  it('übernimmt die Ausgangslage ins Feedback', () => {
+    const z = starte(testSzenario(), FZ, { fahrzeuge: ['LF 20'], modus: 'B' }, { ergebnis: { a: 'x' }, ausgangslage: ['Brand 1. OG'] });
+    expect(z.wurf.ergebnis).toEqual({ a: 'x' });
+    expect(auswerten(z).ausgangslage).toEqual(['Brand 1. OG']);
+  });
+  it('ohne Wurf ist die Ausgangslage leer', () => {
+    expect(auswerten(neu()).ausgangslage).toEqual([]);
+  });
+});

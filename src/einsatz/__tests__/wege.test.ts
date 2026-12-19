@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import mvp from '../../../data/szenarien/zimmerbrand-mfh/szenario.json';
-import type { Szenario } from '../modell/typen.ts';
 import { pruefeSzenario } from '../modell/validierung.ts';
 import { befehl, personenAmStandort, starte, type EinheitWahl, type Zustand } from '../sim/index.ts';
-import { laufe, letzte } from './hilfen.ts';
+import { fest, laufe, letzte } from './hilfen.ts';
 import { FZ } from './test-szenario.ts';
 
-const S = mvp as Szenario;
+const S = fest(mvp);
 const ZIEL_3OG = 'Person 3. OG (Fenster Rückseite)';
 const at: EinheitWahl = { art: 'trupp', fahrzeug: 'f1', trupp: 'angriffstrupp' };
 const neu = (modus: 'A' | 'B' = 'A') => starte(S, FZ, { fahrzeuge: ['HLF 20'], modus });

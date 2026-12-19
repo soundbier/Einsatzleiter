@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import mvp from '../../../data/szenarien/zimmerbrand-mfh/szenario.json';
 import { auswerten } from '../feedback/auswerten.ts';
-import type { Szenario } from '../modell/typen.ts';
 import { befehl, setzeDenkpause, starte, type EinheitWahl } from '../sim/index.ts';
-import { laufe } from './hilfen.ts';
+import { fest, laufe } from './hilfen.ts';
 import { FZ } from './test-szenario.ts';
 
 describe('MVP-Szenario: Durchspiel von Alarm bis Feedback', () => {
   it('lässt sich in Modus B von Alarm bis Ende durchspielen', () => {
-    let z = starte(mvp as Szenario, FZ, { fahrzeuge: ['LF 20'], modus: 'B' });
+    let z = starte(fest(mvp), FZ, { fahrzeuge: ['LF 20'], modus: 'B' });
     z = befehl(z, { art: 'nachalarmRettungsdienst' });
     z = befehl(z, { art: 'nachalarmRettungsdienst' });
     z = befehl(z, { art: 'aktion', aktionId: 'brand_whg' });
@@ -34,7 +33,7 @@ describe('MVP-Szenario: Durchspiel von Alarm bis Feedback', () => {
   it('lässt sich in Modus A (Befehlsschema) mit Erkundung und Denkpause durchspielen', () => {
     const trupp = (t: string): EinheitWahl => ({ art: 'trupp', fahrzeug: 'f1', trupp: t });
     const person = (...ids: string[]): EinheitWahl => ({ art: 'personen', ids });
-    let z = starte(mvp as Szenario, FZ, { fahrzeuge: ['HLF 20'], modus: 'A' });
+    let z = starte(fest(mvp), FZ, { fahrzeuge: ['HLF 20'], modus: 'A' });
 
     // Erkunden: Anruferin ansprechen, Rückseite ansehen
     z = befehl(z, { art: 'ansprechen', personId: 'anruferin' });

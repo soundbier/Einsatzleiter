@@ -7,7 +7,7 @@ describe('Validierung', () => {
   it('fahrzeuge.json, Test- und MVP-Szenario sind gültig', () => {
     expect(pruefeFahrzeuge(FZ).fehler).toEqual([]);
     expect(pruefeSzenario(testSzenario(), FZ).fehler).toEqual([]);
-    expect(pruefeSzenario(mvp, FZ).fehler).toEqual([]);
+    expect(pruefeSzenarioRoh(mvp, FZ).fehler).toEqual([]);
   });
 
   it('kaputtes Szenario liefert die erwarteten Fehler mit Pfad', () => {

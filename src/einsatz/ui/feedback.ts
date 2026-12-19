@@ -50,6 +50,7 @@ export function feedbackHtml(z: Zustand): string {
       <div><p class="fb-kicker">Einsatzende</p><h2>${esc(f.titel)}</h2></div>
       <span class="ergebnis-marke ${ton}">${GRUND[f.grund ?? 'abbruch']}</span>
     </div>
+    ${f.ausgangslage.length ? `<section class="fb-karte fb-ausgangslage"><h3>${icon('alarm')}Ausgangslage diesmal</h3><ul class="fb-liste">${f.ausgangslage.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></section>` : ''}
     <div class="kennzahlen">
       ${kennzahl('uhr', mmss(f.dauer), 'Einsatzdauer')}
       ${kennzahl('personen', `${gerettet}/${opfer.length}`, 'Personen gerettet', gerettet === opfer.length ? 'gut' : 'schlecht')}
@@ -81,6 +82,6 @@ export function feedbackHtml(z: Zustand): string {
       <p class="legende"><span><i class="befehl"></i>Befehl</span><span><i class="rueckmeldung"></i>Rückmeldung</span><span><i class="meldung"></i>Meldung</span><span><i class="eintreffen"></i>Eintreffen</span><span><i class="verschlechterung"></i>Verschlechterung</span><span><i class="pause"></i>Denkpause</span></p>
       <ol class="protokoll">${liste}</ol>
     </section>
-    <div class="fb-knoepfe"><a class="knopf leise" href="#/">Startseite</a><button type="button" class="knopf" data-aktion="neu">Neuer Einsatz ${icon('pfeil')}</button></div>
+    <div class="fb-knoepfe"><a class="knopf leise" href="#/">Startseite</a><button type="button" class="knopf leise" data-aktion="nochmal">Gleiche Lage nochmal</button><button type="button" class="knopf" data-aktion="neu">Neuer Einsatz ${icon('pfeil')}</button></div>
   </main>`;
 }
