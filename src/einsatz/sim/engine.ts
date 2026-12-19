@@ -1,6 +1,7 @@
 import { pruefe } from '../modell/bedingungen.ts';
 import type { Aktion, Weg } from '../modell/typen.ts';
 import { betreuerOptionen, binde, einheitName, fehlendeMittel, freie, istFrei, istFreiAmEingang, mittelBedarf, mitgliedName, standardTrupps, ZEUGEN_JE_BETREUER } from './mannschaft.ts';
+import { schliesseVersorgungAn, verbraucheWasser, wasserQuelle } from './wasser.ts';
 import { wende } from './wirkungen.ts';
 import { eintreffen, kopie, lage, neueId, personMarker, protokolliere, type EndeGrund, type Zustand } from './zustand.ts';
 
@@ -111,6 +112,8 @@ function fuehreAus(z: Zustand, modus: 'A' | 'B', aktion: Aktion, ids: string[], 
   if (istInnenangriff(aktion, weg) && !z.sicherungstrupp) return nein(SOFTBLOCK);
   const zusatz = zusatzkraefte(z, weg, ids);
   if ('fehlt' in zusatz) return nein(zusatz.fehlt);
+  const quelle = z.wasserModus && aktion.wasser === 'verbrauch' ? wasserQuelle(z, ids) : undefined;
+  if (z.wasserModus && aktion.wasser === 'verbrauch' && !quelle) return nein('Kein Löschwasser – erst Wasserversorgung aufbauen!');
 
   binde(z, gesamt, 1);
   if (vorab) {
@@ -122,7 +125,7 @@ function fuehreAus(z: Zustand, modus: 'A' | 'B', aktion: Aktion, ids: string[], 
   const id = neueId(z, 'a');
   for (const m of mitglieder) m!.aufgabe = { art: 'einsatz', auftragId: id };
   zusatz.ids.forEach((zid, i) => (z.mannschaft.find((m) => m.id === zid)!.aufgabe = { art: 'einsatz', auftragId: id, als: zusatz.als[i] }));
-  z.auftraege.push({ id, aktionId: aktion.id, einheitName: name, einheit: ids, mittel: bedarf, weg: weg.id, start: z.zeit, ende: z.zeit + weg.dauer + (vorab?.dauer ?? 0), status: 'laeuft' });
+  z.auftraege.push({ id, aktionId: aktion.id, einheitName: name, einheit: ids, mittel: bedarf, weg: weg.id, start: z.zeit, ende: z.zeit + weg.dauer + (vorab?.dauer ?? 0), status: 'laeuft', quelle: quelle?.instanzId });
   protokolliere(z, {
     art: 'befehl', modus, text: befehlssatz(name, aktion.auftrag, mittelNamen(z, mittel), aktion.ziel, weg.label),
     einheit: name, auftrag: aktion.auftrag, mittel, ziel: aktion.ziel, weg: weg.label, fehlend, ausgefuehrt: true,
@@ -378,6 +381,7 @@ export function schritt(alt: Zustand, dt: number): Zustand {
       protokolliere(z, { art: 'eintreffen', was: e.typ });
     }
   }
+  if (z.wasserModus) verbraucheWasser(z, dt, (id, status) => gibFrei(z, id, status));
   for (const a of z.auftraege) {
     if (a.status !== 'laeuft' || a.ende > z.zeit) continue;
     const aktion = z.szenario.aktionen.find((x) => x.id === a.aktionId)!;
@@ -385,6 +389,7 @@ export function schritt(alt: Zustand, dt: number): Zustand {
     else a.status = 'haelt';
     const weg = aktion.wege.find((w) => w.id === a.weg);
     wende(z, aktion.wirkungen);
+    if (z.wasserModus && aktion.wasser === 'versorgung') schliesseVersorgungAn(z, a);
     if (weg?.markerNachRettung) {
       for (const w of aktion.wirkungen) {
         if ('person' in w && 'status' in w && w.status === 'gerettet') z.personen.find((p) => p.id === w.person)!.markerNachRettung = weg.markerNachRettung;

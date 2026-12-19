@@ -31,6 +31,18 @@
   "mittelJePerson": [
     "pa"
   ],
+  "durchfluss": {
+    "c-rohr": {
+      "angriff": 130,
+      "nachloeschen": 60,
+      "unsicher": true
+    },
+    "b-rohr": {
+      "angriff": 400,
+      "nachloeschen": 200,
+      "unsicher": true
+    }
+  },
   "fahrzeuge": [
     {
       "typ": "MTW",
@@ -67,7 +79,8 @@
           "STM"
         ]
       },
-      "mittel": []
+      "mittel": [],
+      "pumpe": false
     },
     {
       "typ": "ELW 1",
@@ -85,7 +98,8 @@
         "FüAss"
       ],
       "trupps": {},
-      "mittel": []
+      "mittel": [],
+      "pumpe": false
     },
     {
       "typ": "TSF",
@@ -141,7 +155,8 @@
           "anzahl": 1,
           "unsicher": true
         }
-      ]
+      ],
+      "pumpe": true
     },
     {
       "typ": "TSF-W",
@@ -199,9 +214,10 @@
         }
       ],
       "wassertank": {
-        "liter": 500,
+        "liter": 750,
         "unsicher": true
-      }
+      },
+      "pumpe": true
     },
     {
       "typ": "LF 20",
@@ -291,9 +307,9 @@
         }
       ],
       "wassertank": {
-        "liter": 2000,
-        "unsicher": true
-      }
+        "liter": 2000
+      },
+      "pumpe": true
     },
     {
       "typ": "HLF 20",
@@ -383,9 +399,10 @@
         }
       ],
       "wassertank": {
-        "liter": 2000,
+        "liter": 1600,
         "unsicher": true
-      }
+      },
+      "pumpe": true
     },
     {
       "typ": "TLF 3000",
@@ -421,9 +438,9 @@
         }
       ],
       "wassertank": {
-        "liter": 3000,
-        "unsicher": false
-      }
+        "liter": 3000
+      },
+      "pumpe": true
     },
     {
       "typ": "DLK 23/12",
@@ -447,7 +464,8 @@
           "anzahl": 2,
           "unsicher": true
         }
-      ]
+      ],
+      "pumpe": false
     }
   ]
 }

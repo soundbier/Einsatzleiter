@@ -8,6 +8,7 @@ import {
   type Befehl, type EinheitWahl, type Ereignis, type Modus, type Zustand,
 } from '../sim/index.ts';
 import { lage } from '../sim/zustand.ts';
+import { wasserAnzeige } from '../sim/wasser.ts';
 import { mmss } from '../feedback/auswerten.ts';
 import { bildUrl, FAHRZEUGE, ladeSzenarien } from './daten.ts';
 import { feedbackHtml } from './feedback.ts';
@@ -81,6 +82,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
 
   let wahlFahrzeuge: string[] = ['LF 20'];
   let wahlModus: Modus = 'A';
+  let wahlWasser = true;
 
   // ---------- Startmenü ----------
   function startmenue(): void {
@@ -97,6 +99,10 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
       <div class="wahl">
         <label><input type="radio" name="modus" value="A" ${wahlModus === 'A' ? 'checked' : ''} /><span><b>Geführtes Befehlsmenü</b><small>Einheit, Auftrag, Mittel, Ziel, Weg selbst zusammenstellen – wird auf Vollständigkeit geprüft</small></span></label>
         <label><input type="radio" name="modus" value="B" ${wahlModus === 'B' ? 'checked' : ''} /><span><b>Fertige Aktionsknöpfe</b><small>Vorformulierte Befehle per Klick – zum Kennenlernen des Szenarios</small></span></label>
+      </div>
+      <h3>${icon('tropfen')}Löschwasser</h3>
+      <div class="wahl eins">
+        <label><input type="checkbox" name="wasser" ${wahlWasser ? 'checked' : ''} /><span><b>Wasser realistisch</b><small>Tankinhalt nach Norm, ein C-Rohr verbraucht 130 l/min – ohne Wasserversorgung geht das Wasser aus, ein TSF hat keinen Tank</small></span></label>
       </div>
       <button type="button" class="knopf gross breit" data-aktion="alarm">${icon('alarm')}Alarm auslösen</button>
     </div></main>`;
@@ -121,6 +127,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
     alarmKnopf.addEventListener('click', () => {
       if (!wahlFahrzeuge.length) return;
       wahlModus = ziel.querySelector<HTMLInputElement>('input[name="modus"]:checked')!.value as Modus;
+      wahlWasser = ziel.querySelector<HTMLInputElement>('input[name="wasser"]')!.checked;
       alarm(szenarien[Math.floor(Math.random() * szenarien.length)]);
     });
   }
@@ -143,7 +150,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
         <button type="button" class="knopf gross breit" data-aktion="ausruecken">${icon('fahrzeug')}Ausrücken</button>
       </div>
     </main>`;
-    ziel.querySelector('[data-aktion="ausruecken"]')!.addEventListener('click', () => szene(starte(s, FAHRZEUGE, { fahrzeuge: [...wahlFahrzeuge], modus: wahlModus }, { ergebnis, ausgangslage })));
+    ziel.querySelector('[data-aktion="ausruecken"]')!.addEventListener('click', () => szene(starte(s, FAHRZEUGE, { fahrzeuge: [...wahlFahrzeuge], modus: wahlModus, wasser: wahlWasser }, { ergebnis, ausgangslage })));
   }
 
   // ---------- Szene ----------
@@ -322,7 +329,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
         for (const m of ms.filter((x) => !imTrupp.has(x.id))) zeilen.push(zeile(m.rolle, m, FAHRZEUGE.rollen[m.rolle] ?? m.rolle));
         const frei = ms.filter(istFrei).length;
         return `<details class="fz-block" data-fz="${f.instanzId}" ${zu.has(f.instanzId) ? '' : 'open'}>
-          <summary><span class="fz-name">${esc(fahrzeugName(z, f))}${f.eigenes ? ' <small>eigenes</small>' : ''}</span><span class="fz-frei${frei ? '' : ' leer'}">${frei}/${ms.length} frei</span></summary>
+          <summary><span class="fz-name">${esc(fahrzeugName(z, f))}${f.eigenes ? ' <small>eigenes</small>' : ''}</span>${z.wasserModus && wasserAnzeige(z, f) ? `<span class="fz-wasser" data-wasser="${f.instanzId}">${wasserAnzeige(z, f)}</span>` : ''}<span class="fz-frei${frei ? '' : ' leer'}">${frei}/${ms.length} frei</span></summary>
           <table>${zeilen.join('')}</table></details>`;
       });
       const mittel = Object.entries(z.mittel).map(([id, m]) => {
@@ -406,6 +413,13 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
         k.classList.toggle('an', z.denkpause.aktiv);
       }
       for (const el of wurzel.querySelectorAll<HTMLElement>('[data-eintreffen]')) el.textContent = mmss(Math.max(0, Number(el.dataset.eintreffen) - z.zeit));
+      for (const el of wurzel.querySelectorAll<HTMLElement>('[data-wasser]')) {
+        const f = z.fahrzeuge.find((x) => x.instanzId === el.dataset.wasser);
+        if (f) {
+          el.textContent = wasserAnzeige(z, f);
+          el.classList.toggle('leer', el.textContent === 'Tank leer' || el.textContent === 'kein Tank');
+        }
+      }
       for (const el of wurzel.querySelectorAll<HTMLElement>('[data-aufgabe]')) {
         const m = z.mannschaft.find((x) => x.id === el.dataset.aufgabe);
         if (m) el.textContent = aufgabeText(m);
