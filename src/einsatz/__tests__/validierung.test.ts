@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import mvp from '../../../data/szenarien/zimmerbrand-mfh/szenario.json';
-import { pruefeFahrzeuge, pruefeSzenario } from '../modell/validierung.ts';
+import { pruefeFahrzeuge, pruefeSzenario, pruefeSzenarioRoh } from '../modell/validierung.ts';
 import { FZ, testSzenario } from './test-szenario.ts';
 
 describe('Validierung', () => {
@@ -68,5 +68,73 @@ describe('Validierung', () => {
     const f = pruefeFahrzeuge(d).fehler;
     expect(f).toContain('fahrzeuge[4].rollen: 7 Rollen, Besatzung nennt 8');
     expect(f).toContain('fahrzeuge[2].trupps.angriffstrupp[1]: Rolle „STM“ ist nicht auf dem Fahrzeug');
+  });
+});
+
+describe('Validierung der Würfel (pruefeSzenarioRoh)', () => {
+  const mitWuerfel = (extra: (s: Record<string, any>) => void = () => {}) => {
+    const s = testSzenario() as unknown as Record<string, any>;
+    s.wuerfel = [
+      { id: 'w1', werte: [{ id: 'x', texte: { G: '2. OG' } }, { id: 'y', texte: { G: '1. OG' } }] },
+      { id: 'w2', werte: [{ id: 'p' }, { id: 'q' }] },
+    ];
+    extra(s);
+    return s;
+  };
+  const roh = (s: unknown) => pruefeSzenarioRoh(s, FZ).fehler;
+
+  it('gültige Würfel ergeben keine Fehler', () => {
+    expect(roh(mitWuerfel((s) => { s.alarm.meldebild = 'Rauch {G}'; s.personen[0].aussagen.push({ text: 'nur bei q', wichtig: false, nurWenn: { w2: 'q' } }); }))).toEqual([]);
+  });
+
+  it('ohne wuerfel gleiche Fehler wie pruefeSzenario', () => {
+    const s = testSzenario() as unknown as Record<string, any>;
+    s.kraefte.alarmiert[0].typ = 'UFO';
+    expect(roh(s)).toEqual(pruefeSzenario(s, FZ).fehler);
+  });
+
+  it('meldet unbekannte Würfel und Werte in nurWenn', () => {
+    const f = roh(mitWuerfel((s) => { s.personen[0].nurWenn = { zz: 'x' }; s.personen[1].nurWenn = { w1: 'nix' }; }));
+    expect(f).toEqual(expect.arrayContaining([
+      'personen[0].nurWenn: unbekannter Würfel „zz“',
+      'personen[1].nurWenn: Würfel „w1“ hat keinen Wert „nix“',
+    ]));
+  });
+
+  it('meldet $je ohne Eintrag für einen Wert', () => {
+    expect(roh(mitWuerfel((s) => { s.maxSpielzeit = { $je: 'w1', x: 100 }; }))).toContain('maxSpielzeit: $je „w1“ ohne Eintrag für „y“');
+  });
+
+  it('meldet fehlerhafte Würfel-Blöcke', () => {
+    const f = roh(mitWuerfel((s) => {
+      s.wuerfel.push({ id: 'w2', werte: [{ id: 'a' }, { id: 'b', gewicht: 0 }] });
+      s.wuerfel.push({ id: 'einzeln', werte: [{ id: 'a' }] });
+      s.wuerfel[0].werte[1].texte = { H: 'x' };
+    }));
+    expect(f).toEqual(expect.arrayContaining([
+      'wuerfel[2].id: ID „w2“ doppelt',
+      'wuerfel[2].werte[1].gewicht: Zahl > 0 erwartet',
+      'wuerfel[3].werte: mindestens 2 Werte erwartet',
+      'wuerfel[0].werte[1].texte: gleiche Platzhalter wie der erste Wert erwartet (G)',
+    ]));
+  });
+
+  it('meldet Fehler einer Kombination mit Präfix', () => {
+    const f = roh(mitWuerfel((s) => { s.personen.push({ ...s.personen[1], nurWenn: { w1: 'y' } }); }));
+    expect(f).toEqual(['[w1=y, w2=p] personen[2].id: ID „v1“ doppelt']);
+  });
+
+  it('meldet unbekannte Platzhalter nach dem Auflösen', () => {
+    expect(roh(mitWuerfel((s) => { s.titel = 'Test {XY}'; }))).toEqual(['titel: unbekannter Platzhalter {XY}']);
+  });
+
+  it('meldet leere Bedingungsliste nach dem Filtern', () => {
+    const f = roh(mitWuerfel((s) => { s.regeln[0].wenn = { eine: [{ nurWenn: { w2: 'q' }, bereich: 'raum', feuerMindestens: 1 }] }; }));
+    expect(f).toEqual(['[w1=x, w2=p] regeln[0].wenn.eine: nicht-leere Liste erwartet']);
+  });
+
+  it('meldet zu viele Kombinationen', () => {
+    const f = roh(mitWuerfel((s) => { s.wuerfel = Array.from({ length: 13 }, (_, i) => ({ id: `w${i}`, werte: [{ id: 'a' }, { id: 'b' }] })); }));
+    expect(f).toEqual(['wuerfel: zu viele Kombinationen (8192, höchstens 5000)']);
   });
 });
