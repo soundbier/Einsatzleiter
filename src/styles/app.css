@@ -21,7 +21,7 @@
   --leise: #5f5f68;         /* 6,3 / 5,7 / 5,2 */
   /* Linien */
   --linie: #e4e4e7;         /* dekorativ */
-  --rand-ui: #8b8b94;       /* Rand von Bedienelementen: 3,4 / 3,1 */
+  --rand-ui: #80808a;       /* Rand von Bedienelementen: 3,9 / 3,6 / 3,2 */
   /* Hauptaktion, Auswahl, Fokus – neutral, nicht rot */
   --akzent: #18181b;
   --akzent-hover: #3f3f46;
@@ -164,7 +164,7 @@
   --text-2: #b8b8c0;        /* 9,0 / 9,8 / 7,2 */
   --leise: #9d9da6;         /* 6,6 / 7,2 / 5,3 */
   --linie: #2c2c31;
-  --rand-ui: #73737d;       /* 3,8 / 4,1 */
+  --rand-ui: #7a7a84;       /* 4,2 / 4,6 / 3,4 */
   --akzent: #ededef;
   --akzent-hover: #d4d4d8;
   --auf-akzent: #18181b;    /* 15,2 / Hover 12,0 */
