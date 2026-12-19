@@ -330,44 +330,56 @@ kbd {
 }
 
 /* ---------- Startseite ---------- */
-.start { width: 1000px; margin: 0 auto; padding: 64px 0 96px; }
-.start-intro { max-width: 640px; margin-bottom: 40px; }
-.start-kicker { margin: 0 0 8px; color: var(--rot-text); font-size: 13px; font-weight: 600; }
-.start-intro h2 { margin: 0 0 12px; font-size: 36px; line-height: 1.15; letter-spacing: -0.02em; }
-.start-text { margin: 0; color: var(--text-2); font-size: 16px; }
-.modi { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.start { max-width: var(--breite-start); margin: 0 auto; padding: var(--abstand-10) var(--abstand-6) var(--abstand-12); }
+.start-intro { max-width: var(--breite-lesen); margin-bottom: var(--abstand-8); }
+.start-kicker { margin: 0 0 var(--abstand-2); color: var(--text-2); font-size: var(--schrift-s); font-weight: var(--gewicht-fett); }
+.start-intro h2 { margin: 0 0 var(--abstand-3); font-size: var(--schrift-3xl); line-height: var(--zeile-eng); letter-spacing: -0.02em; }
+.start-text { margin: 0; color: var(--text-2); }
+.modi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--abstand-4); }
 .modus-karte {
-  display: flex; flex-direction: column; align-items: flex-start; padding: 28px;
-  background: var(--flaeche); border: 1px solid var(--rand); border-radius: 16px; box-shadow: var(--schatten);
-  text-decoration: none; transition: border-color 150ms var(--ease), box-shadow 200ms var(--ease), transform 200ms var(--ease);
+  display: flex; flex-direction: column; align-items: flex-start; padding: var(--abstand-6);
+  border: var(--linie-breite) solid var(--linie); border-radius: var(--radius-l); background: var(--flaeche); box-shadow: var(--schatten-1);
+  text-decoration: none; transition: border-color var(--dauer) var(--kurve), box-shadow var(--dauer) var(--kurve);
 }
-.modus-karte:hover { border-color: var(--rand-stark); box-shadow: var(--schatten-hoch); transform: translateY(-2px); }
-.modus-karte h3 { margin: 20px 0 6px; font-size: 22px; }
+.modus-karte:hover { border-color: var(--rand-ui); box-shadow: var(--schatten-2); }
+.modus-karte h3 { margin: var(--abstand-4) 0 var(--abstand-1); font-size: var(--schrift-xl); }
 .modus-karte p { margin: 0; color: var(--text-2); }
-.modus-zahlen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; width: 100%; margin: 24px 0; border-radius: 10px; overflow: hidden; background: var(--rand); border: 1px solid var(--rand); }
-.modus-zahlen div { padding: 10px 14px; background: var(--flaeche); }
-.modus-zahlen dt { font-size: 12px; color: var(--leise); }
-.modus-zahlen dd { margin: 2px 0 0; font: 600 16px var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.modus-zahlen dd.text { font-family: inherit; }
+.modus-zahlen {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--linie-breite); width: 100%; margin: var(--abstand-5) 0;
+  overflow: hidden; border: var(--linie-breite) solid var(--linie); border-radius: var(--radius-m); background: var(--linie);
+}
+.modus-zahlen div { min-width: 0; padding: var(--abstand-2) var(--abstand-3); background: var(--flaeche); }
+.modus-zahlen dt { color: var(--leise); font-size: var(--schrift-xs); }
+.modus-zahlen dd { margin: 0; overflow: hidden; font: var(--gewicht-fett) var(--schrift-basis) / var(--zeile) var(--mono); white-space: nowrap; text-overflow: ellipsis; }
+.modus-zahlen dd.text { font-family: var(--schrift); }
 .modus-karte .knopf { margin-top: auto; }
-.modus-karte:hover .knopf { background: var(--rot-hover); }
-.modus-karte .knopf .icon { transition: transform 200ms var(--ease); }
-.modus-karte:hover .knopf .icon { transform: translateX(3px); }
+.modus-karte:hover .knopf { border-color: var(--akzent-hover); background: var(--akzent-hover); }
 
-.lernstand { margin-top: 24px; padding: 24px 28px; background: var(--flaeche); border: 1px solid var(--rand); border-radius: 16px; box-shadow: var(--schatten); }
-.lernstand-kopf { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
-.lernstand-kopf h3 { margin: 0; font-size: 15px; }
-.lernstand-kopf span { color: var(--text-2); font-size: 14px; }
-.faecher-balken { display: flex; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden; background: var(--erhoeht); }
-.faecher-legende { display: flex; gap: 24px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--text-2); }
-.faecher-legende li { display: flex; align-items: center; gap: 6px; }
-.faecher-legende i { width: 8px; height: 8px; border-radius: 2px; }
-.faecher-legende b { font: 600 13px var(--mono); color: var(--text); }
-.fach-1 { background: var(--rand-stark); }
-.fach-2 { background: color-mix(in srgb, var(--gruen) 25%, transparent); }
-.fach-3 { background: color-mix(in srgb, var(--gruen) 45%, transparent); }
-.fach-4 { background: color-mix(in srgb, var(--gruen) 70%, transparent); }
+.lernstand {
+  margin-top: var(--abstand-4); padding: var(--abstand-5) var(--abstand-6);
+  border: var(--linie-breite) solid var(--linie); border-radius: var(--radius-l); background: var(--flaeche); box-shadow: var(--schatten-1);
+}
+.lernstand-kopf { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--abstand-1) var(--abstand-4); margin-bottom: var(--abstand-3); }
+.lernstand-kopf h3 { margin: 0; font-size: var(--schrift-basis); }
+.lernstand-kopf span { color: var(--text-2); font-size: var(--schrift-m); }
+.faecher-balken { display: flex; gap: calc(2 * var(--linie-breite)); height: var(--abstand-3); overflow: hidden; border-radius: var(--radius-s); background: var(--flaeche-2); }
+.faecher-legende { display: flex; flex-wrap: wrap; gap: var(--abstand-2) var(--abstand-6); margin: var(--abstand-3) 0 0; padding: 0; color: var(--text-2); font-size: var(--schrift-s); list-style: none; }
+.faecher-legende li { display: flex; align-items: center; gap: var(--abstand-2); }
+.faecher-legende i { width: var(--punkt); height: var(--punkt); border-radius: calc(var(--radius-s) / 2); }
+.faecher-legende b { color: var(--text); font: var(--gewicht-fett) var(--schrift-s) var(--mono); }
+.fach-1 { background: var(--rand-ui); }
+.fach-2 { background: color-mix(in srgb, var(--gruen) 30%, var(--flaeche)); }
+.fach-3 { background: color-mix(in srgb, var(--gruen) 55%, var(--flaeche)); }
+.fach-4 { background: color-mix(in srgb, var(--gruen) 78%, var(--flaeche)); }
 .fach-5 { background: var(--gruen); }
+
+@media (max-width: 40em) {
+  .start { padding: var(--abstand-6) var(--abstand-4) var(--abstand-10); }
+  .start-intro { margin-bottom: var(--abstand-6); }
+  .start-intro h2 { font-size: var(--schrift-2xl); }
+  .modi { grid-template-columns: minmax(0, 1fr); }
+  .modus-karte, .lernstand { padding: var(--abstand-5) var(--abstand-4); }
+}
 
 .platzhalter { padding: 64px 32px; text-align: center; color: var(--leise); }
 
