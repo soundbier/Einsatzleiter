@@ -1,142 +1,333 @@
-/* ---------- Farben: hell (Standard) ---------- */
+/* ==========================================================================
+   Design-System
+   Alle Farben, Abstände, Schriftgrößen, Radien, Schatten und Maße stehen in
+   diesem Block. Außerhalb davon gibt es keine festen Farb- oder px-Werte.
+   Kontraste (WCAG 2.x, berechnet): Text ≥ 4,5:1, Bedienelemente ≥ 3:1.
+   Umbrüche (Media Queries erlauben keine Variablen):
+     40em = 640 px  – Handy
+     64em = 1024 px – Szene und Fragenmodus gestapelt
+   ========================================================================== */
 :root {
   color-scheme: light;
-  --grund: #f3f3f4;
+
+  /* Flächen */
+  --grund: #f4f4f5;
   --flaeche: #ffffff;
-  --erhoeht: #f4f4f5;
-  --hover: #f8f8f9;
-  --text: #18181b;
-  --text-2: #52525b;
-  --leise: #71717a;
-  --rand: rgb(24 24 27 / 0.08);
-  --rand-stark: rgb(24 24 27 / 0.16);
+  --flaeche-2: #f4f4f5;
+  --hover: #e9e9ec;
+  /* Text (Kontrast auf flaeche / grund / hover) */
+  --text: #18181b;          /* 17,7 / 16,1 / 14,6 */
+  --text-2: #4b4b53;        /* 8,6 / 7,9 / 7,1 */
+  --leise: #5f5f68;         /* 6,3 / 5,7 / 5,2 */
+  /* Linien */
+  --linie: #e4e4e7;         /* dekorativ */
+  --rand-ui: #8b8b94;       /* Rand von Bedienelementen: 3,4 / 3,1 */
+  /* Hauptaktion, Auswahl, Fokus – neutral, nicht rot */
+  --akzent: #18181b;
+  --akzent-hover: #3f3f46;
+  --auf-akzent: #ffffff;    /* 17,7 / Hover 10,4 */
+  --akzent-flaeche: #f1f1f3;
+  --fokus: #1d4ed8;         /* 6,7 / 6,1 */
+  /* Kopfzeile (in beiden Themen dunkel) */
   --kopf: #18181b;
-  --kopf-text: #e4e4e7;
-  --kopf-leise: #8b8b93;
-  /* Akzent: Feuerwehrrot, nur für Hauptaktion, Alarm, Gefahr */
-  --rot: #c62828;
-  --rot-hover: #a91f1f;
-  --rot-text: #b71c1c;
-  --rot-flaeche: rgb(198 40 40 / 0.07);
-  --gruen: #15803d;
-  --gruen-flaeche: rgb(21 128 61 / 0.09);
-  --auf-gruen: #ffffff;
+  --kopf-text: #ededef;     /* 15,2 */
+  --kopf-leise: #a1a1aa;    /* 6,9 */
+  --kopf-linie: #27272a;
+  --kopf-hover: #27272a;
+  --kopf-rand: #3f3f46;
+  --kopf-fokus: #93c5fd;    /* 9,8 */
+  /* Rot: nur Alarm und Gefahr */
+  --rot: #c62828;           /* Rand 5,6 */
+  --rot-hover: #a51f1f;
+  --auf-rot: #ffffff;       /* 5,6 / Hover 7,5 */
+  --rot-text: #b3261e;      /* 6,5 / auf rot-flaeche 5,8 */
+  --rot-flaeche: #fdeeee;
+  /* Grün: frei, richtig, erledigt */
+  --gruen: #15803d;         /* Rand 5,0 */
+  --gruen-text: #166534;    /* 7,1 / auf gruen-flaeche 6,4 */
+  --gruen-flaeche: #e9f6ee;
+  --auf-gruen: #ffffff;     /* 5,0 */
+  /* Amber: Denkpause, belegt, Anfahrt, Rückfrage */
   --amber: #f5a524;
-  --amber-text: #9a5b00;
-  --amber-flaeche: rgb(245 165 36 / 0.22);
-  --blau: #2563eb;
-  --blau-flaeche: rgb(37 99 235 / 0.08);
-  --schatten: 0 1px 2px rgb(24 24 27 / 0.05);
-  --schatten-hoch: 0 12px 32px -8px rgb(24 24 27 / 0.14), 0 2px 6px rgb(24 24 27 / 0.05);
+  --amber-ui: #b45309;      /* Rand 5,0 */
+  --amber-text: #8a4b00;    /* 6,8 / auf amber-flaeche 6,1 */
+  --amber-flaeche: #fdf2db;
+  --auf-amber: #1c1400;     /* 9,0 */
+  /* Blau: Befehl, Meldung, Vorschau */
+  --blau: #2563eb;          /* Rand 5,2 */
+  --blau-text: #1d4ed8;     /* 6,7 / auf blau-flaeche 5,9 */
+  --blau-flaeche: #ebf1fe;
+  --auf-blau: #ffffff;      /* 5,2 */
+  /* Orange: Feuer in der Text-Erkundung */
+  --feuer: #c2410c;
+  /* Panorama: Marker über dem Foto, themenunabhängig (Text ≥ 10,9 auf jedem Bildhintergrund) */
+  --pano-grund: #111113;
+  --pano-weg: rgb(255 255 255 / 0.94);
+  --pano-weg-text: #18181b;
+  --pano-weg-hover: #18181b;
+  --pano-weg-hover-text: #ffffff;
+  --pano-person: rgb(12 12 14 / 0.8);
+  --pano-person-hover: rgb(12 12 14 / 0.94);
+  --pano-person-text: #ffffff;
+  --pano-neu: #f5a524;
+  --pano-neu-ring: rgb(245 165 36 / 0.4);
+  --pano-angesprochen: #a1a1aa;
+  --pano-betreut: #4ade80;
+  --pano-fokus-innen: #ffffff;
+  --pano-fokus-aussen: #000000;
+  --pano-leiste: rgb(24 24 27 / 0.72);
+  --pano-leiste-text: #e4e4e7;
+  --pano-schatten: 0 4px 14px rgb(0 0 0 / 0.35);
+  --marke-schatten: inset 0 -6px 0 rgb(0 0 0 / 0.18);
+
+  /* Schatten */
+  --schatten-1: 0 1px 2px rgb(24 24 27 / 0.06);
+  --schatten-2: 0 12px 32px -8px rgb(24 24 27 / 0.2), 0 2px 6px rgb(24 24 27 / 0.06);
+
+  /* Abstände – 4er-Raster */
+  --abstand-1: 4px;
+  --abstand-2: 8px;
+  --abstand-3: 12px;
+  --abstand-4: 16px;
+  --abstand-5: 20px;
+  --abstand-6: 24px;
+  --abstand-7: 28px;
+  --abstand-8: 32px;
+  --abstand-10: 40px;
+  --abstand-12: 48px;
+  --abstand-16: 64px;
+
+  /* Schrift */
+  --schrift: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Consolas, monospace;
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --r: 12px;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  font-size: 15px;
-  line-height: 1.5;
-  color: var(--text);
-  background: var(--grund);
-  accent-color: var(--rot);
+  --schrift-xs: 12px;
+  --schrift-s: 13px;
+  --schrift-m: 14px;
+  --schrift-basis: 15px;
+  --schrift-l: 17px;
+  --schrift-xl: 20px;
+  --schrift-2xl: 24px;
+  --schrift-3xl: 30px;
+  --schrift-uhr: 28px;
+  --zeile-eng: 1.25;
+  --zeile: 1.5;
+  --gewicht-mittel: 500;
+  --gewicht-fett: 600;
+
+  /* Radien */
+  --radius-s: 4px;
+  --radius-m: 8px;
+  --radius-l: 12px;
+  --radius-rund: 999px;
+
+  /* Maße */
+  --ziel: 44px;             /* Mindestgröße jedes Bedienelements */
+  --kopf-hoehe: 52px;
+  --linie-breite: 1px;
+  --fokus-breite: 2px;
+  --fokus-abstand: 2px;
+  --markierung: 3px;
+  --punkt: 8px;
+  --kaestchen: 20px;
+  --breite-inhalt: 1200px;
+  --breite-start: 1040px;
+  --breite-dialog: 960px;
+  --breite-karte: 880px;
+  --breite-lesen: 720px;
+  --breite-alarm: 640px;
+  --breite-popup: 420px;
+  --breite-seitenleiste: 368px;
+  --breite-filter: 280px;
+  --breite-label: 120px;
+  --breite-kennzahl: 160px;
+  --hoehe-meldungen: 176px;
+  --hoehe-protokoll: 320px;
+  --hoehe-pano-min: 280px;
+
+  /* Bewegung */
+  --dauer: 120ms;
+  --kurve: cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* ---------- Farben: dunkel ---------- */
+/* Dunkel (Kontrast auf flaeche / grund / hover) */
 :root[data-thema='dunkel'] {
   color-scheme: dark;
-  --grund: #0c0c0e;
-  --flaeche: #151517;
-  --erhoeht: #1f1f23;
-  --hover: #1b1b1e;
-  --text: #ececee;
-  --text-2: #a8a8b0;
-  --leise: #8b8b93;
-  --rand: rgb(255 255 255 / 0.07);
-  --rand-stark: rgb(255 255 255 / 0.14);
-  --kopf: #0c0c0e;
-  --kopf-text: #ececee;
-  --kopf-leise: #75757e;
-  --rot: #d93a3f;
-  --rot-hover: #e5484d;
-  --rot-text: #ff6b6f;
-  --rot-flaeche: rgb(229 72 77 / 0.12);
-  --gruen: #3dd68c;
-  --gruen-flaeche: rgb(61 214 140 / 0.11);
-  --auf-gruen: #0c0c0e;
-  --amber: #ffb224;
-  --amber-text: #ffb224;
-  --amber-flaeche: rgb(255 178 36 / 0.18);
-  --blau: #70b8ff;
-  --blau-flaeche: rgb(112 184 255 / 0.11);
-  --schatten: 0 1px 2px rgb(0 0 0 / 0.4);
-  --schatten-hoch: 0 16px 40px -12px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.04);
+  --grund: #0e0e10;
+  --flaeche: #18181b;
+  --flaeche-2: #222226;
+  --hover: #2a2a2f;
+  --text: #ededef;          /* 15,2 / 16,5 / 12,2 */
+  --text-2: #b8b8c0;        /* 9,0 / 9,8 / 7,2 */
+  --leise: #9d9da6;         /* 6,6 / 7,2 / 5,3 */
+  --linie: #2c2c31;
+  --rand-ui: #73737d;       /* 3,8 / 4,1 */
+  --akzent: #ededef;
+  --akzent-hover: #d4d4d8;
+  --auf-akzent: #18181b;    /* 15,2 / Hover 12,0 */
+  --akzent-flaeche: #26262b;
+  --fokus: #60a5fa;         /* 7,0 / 7,6 */
+  --kopf: #0e0e10;
+  --kopf-linie: #222226;
+  --kopf-hover: #222226;
+  --kopf-leise: #a1a1aa;    /* 7,5 */
+  --rot: #d32f2f;           /* Rand 3,6 */
+  --rot-hover: #c62828;
+  --rot-text: #ff8a80;      /* 7,8 / auf rot-flaeche 7,0 */
+  --rot-flaeche: #3a1719;   /* auf-rot 5,0 / Hover 5,6 */
+  --gruen: #22c55e;         /* Rand 7,8 */
+  --gruen-text: #4ade80;    /* 10,2 / 9,0 */
+  --gruen-flaeche: #10281a;
+  --auf-gruen: #0e0e10;     /* 8,5 */
+  --amber-ui: #f5a524;      /* Rand 8,7 */
+  --amber-text: #fbbf24;    /* 10,6 / 8,8 */
+  --amber-flaeche: #33260a;
+  --blau: #3b82f6;          /* Rand 4,8 */
+  --blau-text: #7cb4ff;     /* 8,3 / 7,5 */
+  --blau-flaeche: #16213a;
+  --auf-blau: #0e0e10;      /* 5,2 */
+  --feuer: #fb923c;
+  --schatten-1: none;
+  --schatten-2: 0 16px 40px -12px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.06);
 }
 
+/* Übergang: alte Namen, bis alle Bildschirme umgestellt sind */
+:root {
+  --erhoeht: var(--flaeche-2);
+  --rand: var(--linie);
+  --rand-stark: var(--rand-ui);
+  --schatten: var(--schatten-1);
+  --schatten-hoch: var(--schatten-2);
+  --ease: var(--kurve);
+  --r: var(--radius-l);
+}
+
+/* ---------- Grundlagen ---------- */
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 1280px; }
+:root {
+  font-family: var(--schrift);
+  font-size: var(--schrift-basis);
+  line-height: var(--zeile);
+  color: var(--text);
+  background: var(--grund);
+  accent-color: var(--akzent);
+  -webkit-text-size-adjust: 100%;
+}
+body { margin: 0; }
 a { color: inherit; }
-h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.01em; }
-:focus-visible { outline: 2px solid var(--rot); outline-offset: 2px; }
+h1, h2, h3, h4 { font-weight: var(--gewicht-fett); letter-spacing: -0.01em; }
+:focus-visible { outline: var(--fokus-breite) solid var(--fokus); outline-offset: var(--fokus-abstand); }
+[hidden] { display: none !important; }
 .icon { flex: none; }
-.mono, .t, .uhr, .meta { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.mono, .t, .uhr { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .leise:not(.knopf) { color: var(--leise); }
+.t { display: inline-block; min-width: var(--abstand-12); color: var(--leise); font-size: var(--schrift-xs); }
+.nur-sr {
+  position: absolute; width: var(--linie-breite); height: var(--linie-breite); overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
 
 /* ---------- Kopfzeile ---------- */
 .kopf {
+  --fokus: var(--kopf-fokus);
   position: sticky; top: 0; z-index: 300;
-  display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 24px 0 32px;
-  background: var(--kopf); color: var(--kopf-text); border-bottom: 1px solid rgb(255 255 255 / 0.06);
+  display: flex; align-items: center; gap: var(--abstand-3);
+  height: var(--kopf-hoehe); padding: 0 var(--abstand-2) 0 var(--abstand-6);
+  background: var(--kopf); color: var(--kopf-text); border-bottom: var(--linie-breite) solid var(--kopf-linie);
 }
-.kopf h1 { margin: 0; font-size: 15px; font-weight: 500; }
-.marke { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; text-decoration: none; }
-a.marke { color: var(--kopf-leise); transition: color 150ms var(--ease); }
+.kopf h1 { min-width: 0; margin: 0; overflow: hidden; font-size: var(--schrift-basis); font-weight: var(--gewicht-mittel); white-space: nowrap; text-overflow: ellipsis; }
+.marke {
+  display: inline-flex; flex: none; align-items: center; gap: var(--abstand-3); min-height: var(--ziel);
+  font-size: var(--schrift-basis); font-weight: var(--gewicht-fett); text-decoration: none; white-space: nowrap;
+}
+a.marke { color: var(--kopf-leise); transition: color var(--dauer) var(--kurve); }
 a.marke:hover { color: var(--kopf-text); }
-.marke-zeichen {
-  width: 18px; height: 18px; border-radius: 5px; background: var(--rot); box-shadow: inset 0 -6px 0 rgb(0 0 0 / 0.18);
-}
-.kopf .trenner { color: #4a4a50; }
-.kopf-rechts { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.marke-zeichen { flex: none; width: var(--abstand-5); height: var(--abstand-5); border-radius: var(--radius-s); background: var(--rot); box-shadow: var(--marke-schatten); }
+.kopf .trenner { color: var(--kopf-rand); }
+.kopf-rechts { display: flex; align-items: center; gap: var(--abstand-2); margin-left: auto; }
 .thema-knopf {
-  display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0;
-  border: 1px solid rgb(255 255 255 / 0.1); border-radius: 8px; background: transparent; color: var(--kopf-text); cursor: pointer;
-  transition: background-color 150ms var(--ease);
+  display: inline-flex; align-items: center; justify-content: center; width: var(--ziel); height: var(--ziel); padding: 0;
+  border: var(--linie-breite) solid var(--kopf-rand); border-radius: var(--radius-m); background: transparent; color: var(--kopf-text);
+  cursor: pointer; transition: background-color var(--dauer) var(--kurve);
 }
-.thema-knopf:hover { background: rgb(255 255 255 / 0.08); }
+.thema-knopf:hover { background: var(--kopf-hover); }
+@media (max-width: 40em) {
+  .kopf { gap: var(--abstand-2); padding-left: var(--abstand-4); }
+  /* Handy: im Link zur Startseite nur das Zeichen zeigen, der Name bleibt für Screenreader */
+  a.marke .marke-name {
+    position: absolute; width: var(--linie-breite); height: var(--linie-breite); overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+}
 
-/* ---------- Knöpfe und Formulare ---------- */
+/* ---------- Knöpfe ---------- */
 .knopf {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 18px;
-  border: 0; border-radius: 8px; background: var(--rot); color: #fff; font: inherit; font-weight: 500;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--abstand-2);
+  min-height: var(--ziel); padding: 0 var(--abstand-4);
+  border: var(--linie-breite) solid var(--akzent); border-radius: var(--radius-m);
+  background: var(--akzent); color: var(--auf-akzent);
+  font: inherit; font-weight: var(--gewicht-mittel); line-height: var(--zeile-eng);
   white-space: nowrap; text-decoration: none; cursor: pointer;
-  transition: background-color 150ms var(--ease), box-shadow 150ms var(--ease), transform 120ms var(--ease);
+  transition: background-color var(--dauer) var(--kurve), border-color var(--dauer) var(--kurve), color var(--dauer) var(--kurve);
 }
-button.knopf:hover:not(:disabled), a.knopf:hover { background: var(--rot-hover); }
-button.knopf:active:not(:disabled) { transform: scale(0.98); }
-button.knopf:disabled { opacity: 0.4; cursor: default; }
-.knopf.leise { background: var(--flaeche); color: var(--text); box-shadow: inset 0 0 0 1px var(--rand-stark); }
-button.knopf.leise:hover:not(:disabled), a.knopf.leise:hover { background: var(--erhoeht); }
-.knopf.klein { height: 32px; padding: 0 12px; font-size: 14px; }
-.knopf.gross { height: 48px; padding: 0 24px; font-size: 16px; }
+button.knopf:hover:not(:disabled), a.knopf:hover { background: var(--akzent-hover); border-color: var(--akzent-hover); }
+.knopf.leise { border-color: var(--rand-ui); background: var(--flaeche); color: var(--text); }
+button.knopf.leise:hover:not(:disabled), a.knopf.leise:hover { border-color: var(--rand-ui); background: var(--hover); }
+/* Rot nur für den Alarm */
+.knopf[data-aktion='alarm'] { border-color: var(--rot); background: var(--rot); color: var(--auf-rot); }
+.knopf[data-aktion='alarm']:hover:not(:disabled) { border-color: var(--rot-hover); background: var(--rot-hover); }
+button.knopf:disabled { border-color: var(--linie); background: var(--flaeche-2); color: var(--leise); cursor: not-allowed; }
+.knopf.klein { padding: 0 var(--abstand-3); font-size: var(--schrift-m); }
+.knopf.gross { min-height: var(--abstand-12); padding: 0 var(--abstand-6); font-size: var(--schrift-l); }
 .knopf.breit { width: 100%; }
 .mini {
-  display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0;
-  border: 0; border-radius: 6px; background: transparent; color: var(--leise); cursor: pointer;
-  transition: background-color 150ms var(--ease), color 150ms var(--ease);
+  display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--ziel); height: var(--ziel); padding: 0;
+  border: 0; border-radius: var(--radius-m); background: transparent; color: var(--text-2); cursor: pointer;
+  transition: background-color var(--dauer) var(--kurve), color var(--dauer) var(--kurve);
 }
-.mini:hover { background: var(--erhoeht); color: var(--text); }
+.mini:hover { background: var(--hover); color: var(--text); }
+.text-knopf {
+  min-height: var(--ziel); padding: 0 var(--abstand-3); border: 0; border-radius: var(--radius-m); background: transparent;
+  font: inherit; font-size: var(--schrift-s); font-weight: var(--gewicht-mittel); color: var(--text-2); cursor: pointer;
+  transition: background-color var(--dauer) var(--kurve), color var(--dauer) var(--kurve);
+}
+.text-knopf:hover { background: var(--hover); color: var(--text); }
+
+/* ---------- Formulare ---------- */
 select {
-  height: 36px; padding: 0 10px; border: 1px solid var(--rand-stark); border-radius: 8px;
-  background: var(--flaeche); color: var(--text); font: inherit; font-size: 14px;
-  transition: border-color 150ms var(--ease);
+  min-height: var(--ziel); max-width: 100%; padding: 0 var(--abstand-3);
+  border: var(--linie-breite) solid var(--rand-ui); border-radius: var(--radius-m);
+  background-color: var(--flaeche); color: var(--text); font: inherit;
+  transition: border-color var(--dauer) var(--kurve);
 }
-select:hover { border-color: var(--leise); }
-.t { display: inline-block; min-width: 52px; color: var(--leise); font-size: 12px; }
-kbd { padding: 1px 6px; border-radius: 4px; background: rgb(255 255 255 / 0.1); font: 500 11px var(--mono); color: #d4d4d8; }
+select:hover { border-color: var(--text-2); }
+input[type='checkbox'], input[type='radio'] {
+  appearance: none; display: inline-grid; flex: none; place-content: center;
+  width: var(--kaestchen); height: var(--kaestchen); margin: 0;
+  border: var(--fokus-breite) solid var(--rand-ui); border-radius: var(--radius-s); background: var(--flaeche);
+  cursor: pointer; transition: background-color var(--dauer) var(--kurve), border-color var(--dauer) var(--kurve);
+}
+input[type='radio'] { border-radius: var(--radius-rund); }
+input[type='checkbox']::before, input[type='radio']::before {
+  content: ''; width: 0.75em; height: 0.75em; background: var(--auf-akzent); transform: scale(0);
+  transition: transform var(--dauer) var(--kurve);
+}
+input[type='checkbox']::before { clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0, 43% 62%); }
+input[type='radio']::before { width: 0.5em; height: 0.5em; border-radius: var(--radius-rund); }
+input[type='checkbox']:checked, input[type='radio']:checked { border-color: var(--akzent); background: var(--akzent); }
+input[type='checkbox']:checked::before, input[type='radio']:checked::before { transform: scale(1); }
+input[type='checkbox']:disabled, input[type='radio']:disabled { cursor: default; }
+input[type='checkbox']:disabled:not(:checked), input[type='radio']:disabled:not(:checked) { border-color: var(--linie); background: var(--flaeche-2); }
+input[type='checkbox']:disabled:checked, input[type='radio']:disabled:checked { border-color: var(--text-2); background: var(--text-2); }
+kbd {
+  display: inline-block; padding: 0 var(--abstand-1); border: var(--linie-breite) solid var(--linie); border-radius: var(--radius-s);
+  background: var(--flaeche-2); font: var(--gewicht-mittel) var(--schrift-xs) / var(--zeile) var(--mono); color: var(--text-2);
+}
 
 /* Gemeinsames Icon-Kästchen */
 .modus-icon {
-  display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none;
-  border-radius: 10px; background: var(--blau-flaeche); color: var(--blau);
+  display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--ziel); height: var(--ziel);
+  border-radius: var(--radius-m); background: var(--flaeche-2); color: var(--text);
 }
-.modus-icon.rot { background: var(--rot-flaeche); color: var(--rot-text); }
 
 /* ---------- Startseite ---------- */
 .start { width: 1000px; margin: 0 auto; padding: 64px 0 96px; }

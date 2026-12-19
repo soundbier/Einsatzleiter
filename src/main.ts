@@ -12,7 +12,7 @@ import { themaKnopf, verdrahteThema } from './shared/thema.ts';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 
-const MARKE = '<span class="marke-zeichen" aria-hidden="true"></span>Einsatzleiter-Trainer';
+const MARKE = '<span class="marke-zeichen" aria-hidden="true"></span><span class="marke-name">Einsatzleiter-Trainer</span>';
 
 /** Kopfzeile: auf der Startseite nur die Marke, sonst Marke (Link zur Startseite) / Seitentitel; rechts der Themenknopf. */
 function kopf(titel?: string): string {

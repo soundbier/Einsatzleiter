@@ -11,7 +11,9 @@ export function aktuellesThema(): Thema {
 export function setzeThema(t: Thema): void {
   document.documentElement.dataset.thema = t;
   localStorage.setItem(THEMA_SCHLUESSEL, t);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dunkel' ? '#0c0c0e' : '#18181b');
+  // Browserleiste in der Farbe der Kopfzeile (Token --kopf aus app.css)
+  const kopf = getComputedStyle(document.documentElement).getPropertyValue('--kopf').trim();
+  if (kopf) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', kopf);
 }
 
 export function themaKnopf(): string {

@@ -13,6 +13,8 @@
         var t = localStorage.getItem('elt.thema');
         if (t !== 'hell' && t !== 'dunkel') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dunkel' : 'hell';
         document.documentElement.dataset.thema = t;
+        // gleiche Werte wie --kopf in app.css (das Stylesheet ist hier noch nicht geladen)
+        if (t === 'dunkel') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0e0e10');
       })();
     </script>
   </head>
