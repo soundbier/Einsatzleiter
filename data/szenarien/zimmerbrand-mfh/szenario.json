@@ -4,35 +4,6 @@
   "titel": "Zimmerbrand, Mehrfamilienhaus, Personen vermisst",
   "wuerfel": [
     {
-      "id": "brandwohnung",
-      "werte": [
-        {
-          "id": "2og_links",
-          "gewicht": 3,
-          "beschreibung": "Brand in der Wohnung 2. OG links.",
-          "texte": {
-            "BRANDWHG": "Wohnung 2. OG links",
-            "BRANDGESCHOSS": "2. OG",
-            "BRANDSEITE": "links",
-            "NACHBARWHG": "Wohnung 2. OG rechts",
-            "WHG_DARUEBER": "Wohnung 3. OG links"
-          }
-        },
-        {
-          "id": "1og_rechts",
-          "gewicht": 2,
-          "beschreibung": "Brand in der Wohnung 1. OG rechts.",
-          "texte": {
-            "BRANDWHG": "Wohnung 1. OG rechts",
-            "BRANDGESCHOSS": "1. OG",
-            "BRANDSEITE": "rechts",
-            "NACHBARWHG": "Wohnung 1. OG links",
-            "WHG_DARUEBER": "Wohnung 2. OG rechts"
-          }
-        }
-      ]
-    },
-    {
       "id": "anfang",
       "werte": [
         {
@@ -45,7 +16,7 @@
         {
           "id": "nachbar_brennt",
           "gewicht": 1,
-          "beschreibung": "Die {NACHBARWHG} brennt schon bei Eintreffen.",
+          "beschreibung": "Die Wohnung 2. OG rechts brennt schon bei Eintreffen.",
           "texte": {
             "NACHBAR_LAGE": " Auch aus dem Fenster daneben schlagen Flammen."
           }
@@ -85,20 +56,6 @@
           "texte": {
             "FUNDORT": "im Bad"
           }
-        }
-      ]
-    },
-    {
-      "id": "fenster",
-      "werte": [
-        {
-          "id": "da",
-          "gewicht": 3,
-          "beschreibung": "Eine Person steht am Fenster im 3. OG (Rückseite)."
-        },
-        {
-          "id": "nicht_da",
-          "gewicht": 2
         }
       ]
     },
@@ -165,7 +122,7 @@
   ],
   "alarm": {
     "stichwort": "F2 Y – Zimmerbrand, Menschenleben in Gefahr",
-    "meldebild": "Rauch aus Fenster {BRANDGESCHOSS}, Anruferin meldet Bewohner vermisst{DLK_HINWEIS}",
+    "meldebild": "Rauch aus Fenster 2. OG, Anruferin meldet Bewohner vermisst{DLK_HINWEIS}",
     "adresse": "Musterstraße 12"
   },
   "maxSpielzeit": 3600,
@@ -185,13 +142,13 @@
         "yaw": 0,
         "pitch": 0
       },
-      "beschreibung": "Mehrfamilienhaus mit Erdgeschoss und drei Obergeschossen, acht Wohnungen. Aus einem Fenster im {BRANDGESCHOSS} {BRANDSEITE} quillt dunkler Rauch.{NACHBAR_LAGE} Vor dem Haus winkt eine aufgeregte Frau. {HYDRANT_LAGE} Die Straße ist eng, beidseitig zugeparkt.",
+      "beschreibung": "Mehrfamilienhaus mit Erdgeschoss und drei Obergeschossen, acht Wohnungen. Aus einem Fenster im 2. OG links quillt dunkler Rauch.{NACHBAR_LAGE} Vor dem Haus winkt eine aufgeregte Frau. {HYDRANT_LAGE} Die Straße ist eng, beidseitig zugeparkt.",
       "verbindungen": [
         {
           "ziel": "eingang",
           "label": "Zum Hauseingang",
-          "yaw": 0.4,
-          "pitch": -0.1
+          "yaw": 0.0,
+          "pitch": -0.12
         },
         {
           "ziel": "rueckseite",
@@ -244,8 +201,8 @@
         {
           "ziel": "vorne",
           "label": "Zurück zur Vorderseite",
-          "yaw": 1.4,
-          "pitch": -0.1
+          "yaw": 1.9,
+          "pitch": -0.2
         }
       ]
     }
@@ -253,7 +210,7 @@
   "bereiche": [
     {
       "id": "whg",
-      "name": "{BRANDWHG}",
+      "name": "Wohnung 2. OG links",
       "feuer": 2,
       "rauch": 3,
       "gelueftet": false
@@ -267,7 +224,7 @@
     },
     {
       "id": "whg_nachbar",
-      "name": "{NACHBARWHG}",
+      "name": "Wohnung 2. OG rechts",
       "feuer": {
         "$je": "anfang",
         "eine_wohnung": 0,
@@ -282,7 +239,7 @@
     },
     {
       "id": "whg_darueber",
-      "name": "{WHG_DARUEBER}",
+      "name": "Wohnung 3. OG links",
       "feuer": 0,
       "rauch": 0,
       "gelueftet": false
@@ -292,20 +249,12 @@
     {
       "punkt": "vorne",
       "art": "rauch",
-      "text": "Dunkler Rauch aus dem Fenster {BRANDGESCHOSS} {BRANDSEITE}",
+      "text": "Dunkler Rauch aus dem Fenster 2. OG links",
       "bild": "overlays/rauch.png",
       "breite": 360,
       "hoehe": 270,
-      "yaw": {
-        "$je": "brandwohnung",
-        "2og_links": 0.2,
-        "1og_rechts": 0.5
-      },
-      "pitch": {
-        "$je": "brandwohnung",
-        "2og_links": 0.55,
-        "1og_rechts": 0.38
-      },
+      "yaw": -0.8,
+      "pitch": 0.53,
       "sichtbarWenn": {
         "bereich": "whg",
         "rauchMindestens": 1
@@ -314,20 +263,12 @@
     {
       "punkt": "vorne",
       "art": "feuer",
-      "text": "Flammenschein hinter dem Fenster {BRANDGESCHOSS} {BRANDSEITE}",
+      "text": "Flammenschein hinter dem Fenster 2. OG links",
       "bild": "overlays/feuer.png",
       "breite": 110,
       "hoehe": 110,
-      "yaw": {
-        "$je": "brandwohnung",
-        "2og_links": 0.2,
-        "1og_rechts": 0.5
-      },
-      "pitch": {
-        "$je": "brandwohnung",
-        "2og_links": 0.44,
-        "1og_rechts": 0.27
-      },
+      "yaw": -0.8,
+      "pitch": 0.4,
       "sichtbarWenn": {
         "bereich": "whg",
         "feuerMindestens": 2
@@ -364,20 +305,12 @@
     {
       "punkt": "rueckseite",
       "art": "rauch",
-      "text": "Rauch aus dem Küchenfenster {BRANDGESCHOSS} {BRANDSEITE}",
+      "text": "Rauch aus dem Küchenfenster 2. OG links",
       "bild": "overlays/rauch.png",
       "breite": 300,
       "hoehe": 225,
-      "yaw": {
-        "$je": "brandwohnung",
-        "2og_links": -0.3,
-        "1og_rechts": 0.4
-      },
-      "pitch": {
-        "$je": "brandwohnung",
-        "2og_links": 0.5,
-        "1og_rechts": 0.33
-      },
+      "yaw": -1.15,
+      "pitch": 0.55,
       "sichtbarWenn": {
         "bereich": "whg",
         "rauchMindestens": 2
@@ -386,20 +319,12 @@
     {
       "punkt": "vorne",
       "art": "rauch",
-      "text": "Rauch aus der {NACHBARWHG}",
+      "text": "Rauch aus der Wohnung 2. OG rechts",
       "bild": "overlays/rauch.png",
       "breite": 300,
       "hoehe": 225,
-      "yaw": {
-        "$je": "brandwohnung",
-        "2og_links": 0.5,
-        "1og_rechts": 0.2
-      },
-      "pitch": {
-        "$je": "brandwohnung",
-        "2og_links": 0.55,
-        "1og_rechts": 0.38
-      },
+      "yaw": -0.45,
+      "pitch": 0.54,
       "sichtbarWenn": {
         "bereich": "whg_nachbar",
         "rauchMindestens": 1
@@ -408,20 +333,12 @@
     {
       "punkt": "vorne",
       "art": "feuer",
-      "text": "Flammen hinter dem Fenster der {NACHBARWHG}",
+      "text": "Flammen hinter dem Fenster der Wohnung 2. OG rechts",
       "bild": "overlays/feuer.png",
       "breite": 110,
       "hoehe": 110,
-      "yaw": {
-        "$je": "brandwohnung",
-        "2og_links": 0.5,
-        "1og_rechts": 0.2
-      },
-      "pitch": {
-        "$je": "brandwohnung",
-        "2og_links": 0.44,
-        "1og_rechts": 0.27
-      },
+      "yaw": -0.45,
+      "pitch": 0.42,
       "sichtbarWenn": {
         "bereich": "whg_nachbar",
         "feuerMindestens": 1
@@ -430,20 +347,12 @@
     {
       "punkt": "vorne",
       "art": "rauch",
-      "text": "Rauch aus der {WHG_DARUEBER}",
+      "text": "Rauch aus der Wohnung 3. OG links",
       "bild": "overlays/rauch.png",
       "breite": 300,
       "hoehe": 225,
-      "yaw": {
-        "$je": "brandwohnung",
-        "2og_links": 0.2,
-        "1og_rechts": 0.5
-      },
-      "pitch": {
-        "$je": "brandwohnung",
-        "2og_links": 0.72,
-        "1og_rechts": 0.55
-      },
+      "yaw": -0.8,
+      "pitch": 0.76,
       "sichtbarWenn": {
         "bereich": "whg_darueber",
         "rauchMindestens": 1
@@ -452,20 +361,12 @@
     {
       "punkt": "vorne",
       "art": "feuer",
-      "text": "Flammen hinter dem Fenster der {WHG_DARUEBER}",
+      "text": "Flammen hinter dem Fenster der Wohnung 3. OG links",
       "bild": "overlays/feuer.png",
       "breite": 110,
       "hoehe": 110,
-      "yaw": {
-        "$je": "brandwohnung",
-        "2og_links": 0.2,
-        "1og_rechts": 0.5
-      },
-      "pitch": {
-        "$je": "brandwohnung",
-        "2og_links": 0.61,
-        "1og_rechts": 0.44
-      },
+      "yaw": -0.8,
+      "pitch": 0.64,
       "sichtbarWenn": {
         "bereich": "whg_darueber",
         "feuerMindestens": 1
@@ -482,22 +383,22 @@
       "betreubar": true,
       "marker": {
         "punkt": "vorne",
-        "yaw": -0.5,
-        "pitch": -0.05
+        "yaw": 0.62,
+        "pitch": -0.2
       },
       "aussagen": [
         {
           "nurWenn": {
             "vermisste": "zwei"
           },
-          "text": "Im {BRANDGESCHOSS} {BRANDSEITE} wohnt Frau K. mit ihrem kleinen Sohn. Ich habe die beiden heute nicht rausgehen sehen!",
+          "text": "Im 2. OG links wohnt Frau K. mit ihrem kleinen Sohn. Ich habe die beiden heute nicht rausgehen sehen!",
           "wichtig": true
         },
         {
           "nurWenn": {
             "vermisste": "eins"
           },
-          "text": "Im {BRANDGESCHOSS} {BRANDSEITE} wohnt Frau K. mit ihrem kleinen Sohn. Sie ist einkaufen – der Junge ist allein zu Hause!",
+          "text": "Im 2. OG links wohnt Frau K. mit ihrem kleinen Sohn. Sie ist einkaufen – der Junge ist allein zu Hause!",
           "wichtig": true
         },
         {
@@ -505,24 +406,14 @@
           "wichtig": true
         },
         {
-          "nurWenn": {
-            "fenster": "da"
-          },
           "text": "Oben im 3. OG rechts wohnt noch ein älterer Herr, der ist nicht gut zu Fuß.",
-          "wichtig": true
-        },
-        {
-          "nurWenn": {
-            "fenster": "nicht_da"
-          },
-          "text": "Der ältere Herr aus dem 3. OG rechts ist heute bei seiner Tochter, die Wohnung ist leer.",
           "wichtig": true
         },
         {
           "nurWenn": {
             "anfang": "nachbar_brennt"
           },
-          "text": "In der {NACHBARWHG} ist niemand, die Nachbarin ist arbeiten.",
+          "text": "In der Wohnung 2. OG rechts ist niemand, die Nachbarin ist arbeiten.",
           "wichtig": true
         },
         {
@@ -604,8 +495,8 @@
       "betreubar": true,
       "marker": {
         "punkt": "rueckseite",
-        "yaw": 0.4,
-        "pitch": 0.56
+        "yaw": -0.3,
+        "pitch": 0.6
       },
       "markerNachRettung": {
         "punkt": "rueckseite",
@@ -617,14 +508,11 @@
           "text": "Hilfe! Im Flur ist alles voller Rauch, ich komme nicht raus!",
           "wichtig": true
         }
-      ],
-      "nurWenn": {
-        "fenster": "da"
-      }
+      ]
     },
     {
       "id": "oben",
-      "name": "Bewohnerin {WHG_DARUEBER}",
+      "name": "Bewohnerin Wohnung 3. OG links",
       "art": "betroffener",
       "status": "sichtbar",
       "zustand": "leicht",
@@ -632,16 +520,8 @@
       "aktiv": false,
       "marker": {
         "punkt": "vorne",
-        "yaw": {
-          "$je": "brandwohnung",
-          "2og_links": 0.2,
-          "1og_rechts": 0.5
-        },
-        "pitch": {
-          "$je": "brandwohnung",
-          "2og_links": 0.61,
-          "1og_rechts": 0.44
-        }
+        "yaw": -0.8,
+        "pitch": 0.64
       },
       "markerNachRettung": {
         "punkt": "vorne",
@@ -711,7 +591,7 @@
     {
       "id": "mr_whg",
       "auftrag": "Menschenrettung",
-      "ziel": "{BRANDWHG}",
+      "ziel": "Wohnung 2. OG links",
       "einheit": "trupp",
       "standardEinheit": "angriffstrupp",
       "mittel": {
@@ -778,7 +658,7 @@
             "zwei": "Angriffstrupp: Frau und Kind über die Drehleiter gerettet und am Boden.",
             "eins": "Angriffstrupp: Kind über die Drehleiter gerettet und am Boden."
           },
-          "knopf": "Menschenrettung Wohnung {BRANDGESCHOSS} über Drehleiter"
+          "knopf": "Menschenrettung Wohnung 2. OG über Drehleiter"
         }
       ],
       "standardWeg": "treppenraum",
@@ -803,12 +683,12 @@
         "eins": "Angriffstrupp: Kind {FUNDORT} gefunden und ins Freie gebracht."
       },
       "nachEnde": "frei",
-      "knopf": "Menschenrettung {BRANDWHG}"
+      "knopf": "Menschenrettung Wohnung 2. OG links"
     },
     {
       "id": "rauchschutz",
       "auftrag": "Rauchschutz",
-      "ziel": "Wohnungstür {BRANDGESCHOSS} {BRANDSEITE}",
+      "ziel": "Wohnungstür 2. OG links",
       "einheit": "trupp",
       "standardEinheit": "angriffstrupp",
       "mittel": {
@@ -833,17 +713,17 @@
       "rueckmeldungWennNicht": null,
       "wirkungen": [
         {
-          "meldung": "Rauchschutzvorhang an der Wohnungstür {BRANDGESCHOSS} {BRANDSEITE} gesetzt."
+          "meldung": "Rauchschutzvorhang an der Wohnungstür 2. OG links gesetzt."
         }
       ],
       "rueckmeldung": "Rauchschutzvorhang gesetzt.",
       "nachEnde": "frei",
-      "knopf": "Rauchschutzvorhang Wohnungstür {BRANDGESCHOSS}"
+      "knopf": "Rauchschutzvorhang Wohnungstür 2. OG"
     },
     {
       "id": "brand_whg",
       "auftrag": "Brandbekämpfung",
-      "ziel": "{BRANDWHG}",
+      "ziel": "Wohnung 2. OG links",
       "einheit": "trupp",
       "standardEinheit": "wassertrupp",
       "mittel": {
@@ -891,17 +771,17 @@
           "feuer": 0
         },
         {
-          "meldung": "Feuer in der {BRANDWHG} aus, Nachlöscharbeiten laufen."
+          "meldung": "Feuer in der Wohnung 2. OG links aus, Nachlöscharbeiten laufen."
         }
       ],
       "rueckmeldung": "Wassertrupp: Feuer aus.",
       "nachEnde": "gebunden",
-      "knopf": "Brandbekämpfung {BRANDWHG}"
+      "knopf": "Brandbekämpfung Wohnung 2. OG links"
     },
     {
       "id": "lueftung",
       "auftrag": "Überdrucklüftung",
-      "ziel": "Treppenraum und Wohnung {BRANDGESCHOSS}",
+      "ziel": "Treppenraum und Wohnung 2. OG",
       "einheit": "person",
       "mittel": {
         "erforderlich": [
@@ -1019,15 +899,12 @@
       ],
       "rueckmeldung": "Drehleiter: Person vom Fenster 3. OG gerettet und am Boden.",
       "nachEnde": "frei",
-      "knopf": "Menschenrettung 3. OG über Drehleiter",
-      "nurWenn": {
-        "fenster": "da"
-      }
+      "knopf": "Menschenrettung 3. OG über Drehleiter"
     },
     {
       "id": "brand_nachbar",
       "auftrag": "Brandbekämpfung",
-      "ziel": "{NACHBARWHG}",
+      "ziel": "Wohnung 2. OG rechts",
       "einheit": "trupp",
       "standardEinheit": "schlauchtrupp",
       "mittel": {
@@ -1054,24 +931,24 @@
         "bereich": "whg_nachbar",
         "feuerMindestens": 1
       },
-      "rueckmeldungWennNicht": "In der {NACHBARWHG} brennt es nicht.",
+      "rueckmeldungWennNicht": "In der Wohnung 2. OG rechts brennt es nicht.",
       "wirkungen": [
         {
           "bereich": "whg_nachbar",
           "feuer": 0
         },
         {
-          "meldung": "Feuer in der {NACHBARWHG} aus."
+          "meldung": "Feuer in der Wohnung 2. OG rechts aus."
         }
       ],
-      "rueckmeldung": "Trupp: Feuer in der {NACHBARWHG} aus.",
+      "rueckmeldung": "Trupp: Feuer in der Wohnung 2. OG rechts aus.",
       "nachEnde": "gebunden",
-      "knopf": "Brandbekämpfung {NACHBARWHG}"
+      "knopf": "Brandbekämpfung Wohnung 2. OG rechts"
     },
     {
       "id": "brand_darueber",
       "auftrag": "Brandbekämpfung",
-      "ziel": "{WHG_DARUEBER}",
+      "ziel": "Wohnung 3. OG links",
       "einheit": "trupp",
       "standardEinheit": "schlauchtrupp",
       "mittel": {
@@ -1098,24 +975,24 @@
         "bereich": "whg_darueber",
         "feuerMindestens": 1
       },
-      "rueckmeldungWennNicht": "In der {WHG_DARUEBER} brennt es nicht.",
+      "rueckmeldungWennNicht": "In der Wohnung 3. OG links brennt es nicht.",
       "wirkungen": [
         {
           "bereich": "whg_darueber",
           "feuer": 0
         },
         {
-          "meldung": "Feuer in der {WHG_DARUEBER} aus."
+          "meldung": "Feuer in der Wohnung 3. OG links aus."
         }
       ],
-      "rueckmeldung": "Trupp: Feuer in der {WHG_DARUEBER} aus.",
+      "rueckmeldung": "Trupp: Feuer in der Wohnung 3. OG links aus.",
       "nachEnde": "gebunden",
-      "knopf": "Brandbekämpfung {WHG_DARUEBER}"
+      "knopf": "Brandbekämpfung Wohnung 3. OG links"
     },
     {
       "id": "mr_darueber",
       "auftrag": "Menschenrettung",
-      "ziel": "{WHG_DARUEBER}",
+      "ziel": "Wohnung 3. OG links",
       "einheit": "trupp",
       "standardEinheit": "angriffstrupp",
       "mittel": {
@@ -1152,7 +1029,7 @@
               "aufgabe": "Drehleiter bedienen"
             }
           ],
-          "knopf": "Menschenrettung {WHG_DARUEBER} über Drehleiter"
+          "knopf": "Menschenrettung Wohnung 3. OG links über Drehleiter"
         }
       ],
       "standardWeg": "treppenraum",
@@ -1160,16 +1037,16 @@
         "person": "oben",
         "aktiv": true
       },
-      "rueckmeldungWennNicht": "Aus der {WHG_DARUEBER} wird niemand vermisst.",
+      "rueckmeldungWennNicht": "Aus der Wohnung 3. OG links wird niemand vermisst.",
       "wirkungen": [
         {
           "person": "oben",
           "status": "gerettet"
         }
       ],
-      "rueckmeldung": "Trupp: Bewohnerin aus der {WHG_DARUEBER} gerettet und im Freien.",
+      "rueckmeldung": "Trupp: Bewohnerin aus der Wohnung 3. OG links gerettet und im Freien.",
       "nachEnde": "frei",
-      "knopf": "Menschenrettung {WHG_DARUEBER}"
+      "knopf": "Menschenrettung Wohnung 3. OG links"
     }
   ],
   "regeln": [
@@ -1268,10 +1145,7 @@
           "zustandStufe": 1
         }
       ],
-      "grund": "Verrauchter Treppenraum – Rauch zieht in die Wohnung im 3. OG.",
-      "nurWenn": {
-        "fenster": "da"
-      }
+      "grund": "Verrauchter Treppenraum – Rauch zieht in die Wohnung im 3. OG."
     },
     {
       "id": "r_fenster_zeit",
@@ -1288,10 +1162,7 @@
           "zustand": "schwer"
         }
       ],
-      "grund": "Person am Fenster 3. OG nach 15 min noch nicht gerettet.",
-      "nurWenn": {
-        "fenster": "da"
-      }
+      "grund": "Person am Fenster 3. OG nach 15 min noch nicht gerettet."
     },
     {
       "id": "r_feuer",
@@ -1342,10 +1213,10 @@
           "aktiv": true
         },
         {
-          "meldung": "Feuer greift auf die {WHG_DARUEBER} über – die Wohnung ist bewohnt."
+          "meldung": "Feuer greift auf die Wohnung 3. OG links über – die Wohnung ist bewohnt."
         }
       ],
-      "grund": "Ohne Brandbekämpfung greift das Feuer über die Fassade auf die {WHG_DARUEBER} über."
+      "grund": "Ohne Brandbekämpfung greift das Feuer über die Fassade auf die Wohnung 3. OG links über."
     },
     {
       "id": "r_rauch_darueber",
@@ -1374,10 +1245,10 @@
           "aktiv": true
         },
         {
-          "meldung": "Rauch dringt in die {WHG_DARUEBER} – die Wohnung ist bewohnt."
+          "meldung": "Rauch dringt in die Wohnung 3. OG links – die Wohnung ist bewohnt."
         }
       ],
-      "grund": "Stark verrauchter Treppenraum – Rauch zieht in die {WHG_DARUEBER}."
+      "grund": "Stark verrauchter Treppenraum – Rauch zieht in die Wohnung 3. OG links."
     },
     {
       "id": "r_oben",
@@ -1402,7 +1273,7 @@
           "zustandStufe": 1
         }
       ],
-      "grund": "Bewohnerin der {WHG_DARUEBER} nach 5 min noch nicht gerettet."
+      "grund": "Bewohnerin der Wohnung 3. OG links nach 5 min noch nicht gerettet."
     },
     {
       "id": "r_nachbar_ausbreitung",
@@ -1430,7 +1301,7 @@
           "rauchStufe": 1
         }
       ],
-      "grund": "Ohne Brandbekämpfung breitet sich das Feuer in der {NACHBARWHG} aus."
+      "grund": "Ohne Brandbekämpfung breitet sich das Feuer in der Wohnung 2. OG rechts aus."
     }
   ],
   "kraefte": {

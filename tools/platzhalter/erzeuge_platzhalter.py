@@ -14,7 +14,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 W, H = 4096, 2048
-ZIEL = Path(__file__).resolve().parents[2] / 'data/szenarien/zimmerbrand-mfh'
+# Schreibt nicht mehr ins Szenario: dort liegen inzwischen echte Panoramen.
+ZIEL = Path(__file__).resolve().parent / 'ausgabe'
 
 
 def xy(yaw, pitch):

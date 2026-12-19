@@ -77,11 +77,10 @@ describe('MVP-Szenario: Durchspiel von Alarm bis Feedback', () => {
     expect(pruefeSzenarioRoh(mvp, FZ).fehler).toEqual([]);
   });
 
-  it('große Lage: Brand 1. OG rechts, Nachbarwohnung brennt, keine DLK – bis zum Ende spielbar', () => {
-    const s = fest(mvp, { brandwohnung: '1og_rechts', anfang: 'nachbar_brennt', dlk: 'keine', vermisste: 'eins', fenster: 'nicht_da' });
-    expect(s.alarm.meldebild).toContain('1. OG');
+  it('große Lage: Nachbarwohnung brennt, keine DLK – bis zum Ende spielbar', () => {
+    const s = fest(mvp, { anfang: 'nachbar_brennt', dlk: 'keine', vermisste: 'eins' });
+    expect(s.alarm.meldebild).toContain('Drehleiter');
     expect(s.personen.map((p) => p.id)).not.toContain('mutter');
-    expect(s.personen.map((p) => p.id)).not.toContain('fenster');
     let z = starte(s, FZ, { fahrzeuge: ['HLF 20', 'LF 20'], modus: 'B' });
     z = befehl(z, { art: 'sicherungstrupp' });
     for (const a of ['wasser_hydrant', 'mr_whg']) z = befehl(z, { art: 'aktion', aktionId: a });
@@ -93,12 +92,15 @@ describe('MVP-Szenario: Durchspiel von Alarm bis Feedback', () => {
     expect(z.bereiche.find((b) => b.id === 'whg_nachbar')!.feuer).toBe(0);
     z = befehl(z, { art: 'aktion', aktionId: 'lueftung' });
     z = laufe(z, 95);
-    z = befehl(z, { art: 'uebergabe', personId: 'kind' });
+    z = befehl(z, { art: 'aktion', aktionId: 'mr_3og', wegId: 'treppenraum' });
+    expect(z.protokoll.at(-1)).toMatchObject({ art: 'befehl', ausgefuehrt: true });
+    z = befehl(z, { art: 'nachalarmRettungsdienst' });
+    z = laufe(z, 600);
+    for (const p of ['kind', 'fenster']) z = befehl(z, { art: 'uebergabe', personId: p });
     z = laufe(z, 1);
     expect(z.beendet?.grund).toBe('endbedingung');
-    const lage = aufloesen(mvp, { fest: { ...grundlage(wuerfelVon(mvp)), brandwohnung: '1og_rechts', anfang: 'nachbar_brennt' } }).ausgangslage.join(' ');
-    expect(lage).toMatch(/1\. OG rechts/);
-    expect(lage).toContain('Die Wohnung 1. OG links brennt schon');
+    const lage = aufloesen(mvp, { fest: { ...grundlage(wuerfelVon(mvp)), anfang: 'nachbar_brennt' } }).ausgangslage.join(' ');
+    expect(lage).toContain('Die Wohnung 2. OG rechts brennt schon');
   });
 
   it('ohne Brandbekämpfung greift das Feuer auf die Wohnung darüber über', () => {
@@ -140,8 +142,8 @@ describe('MVP-Szenario: Durchspiel von Alarm bis Feedback', () => {
   });
 
   it('der ältere Herr wohnt im 3. OG rechts – kein Widerspruch zur Wohnung darüber', () => {
-    for (const fenster of ['da', 'nicht_da']) {
-      const texte = fest(mvp, { fenster }).personen.find((p) => p.id === 'anruferin')!.aussagen.map((a) => a.text).join(' ');
+    {
+      const texte = fest(mvp).personen.find((p) => p.id === 'anruferin')!.aussagen.map((a) => a.text).join(' ');
       expect(texte).toContain('3. OG rechts');
     }
   });
