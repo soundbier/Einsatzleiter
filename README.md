@@ -32,6 +32,10 @@ npm run build
 npm test
 ```
 
+## Würfel in Szenarien
+
+Ein Szenario kann im Block `wuerfel` festlegen, was bei jedem Alarm ausgewürfelt wird (Brandort, Vermisste, Eintreffzeiten …). Elemente gelten mit `nurWenn` nur für bestimmte Werte, `$je` wählt einen Wert je Würfel, `{PLATZHALTER}` ersetzt Text. `npm run pruefen` prüft jede Würfelkombination. Details: [docs/design.md](docs/design.md), Abschnitt 12.
+
 ## Panoramen und Overlays
 
 Bilder liegen je Szenario unter `data/szenarien/<id>/bilder/` (equirectangular, 2:1, z. B. 4096 × 2048, JPEG) und `overlays/` (transparente PNG) und werden in `szenario.json` relativ eingetragen. `npm run pruefen` meldet fehlende Angaben oder Dateien als Fehler.
