@@ -68,7 +68,7 @@ describe('MVP-Szenario: Durchspiel von Alarm bis Feedback', () => {
     expect(f.unvollstaendig).toEqual([expect.objectContaining({ fehlend: ['Weg'], ausgefuehrt: true })]);
     expect(f.denkpausen).toMatchObject({ anzahl: 1, gesamt: 20 });
     expect(f.erkundung.besucht).toEqual(['Gebäudevorderseite', 'Gebäuderückseite']);
-    expect(f.erkundung.wichtigeAussagen.gehoert).toBe(2);
+    expect(f.erkundung.wichtigeAussagen.gehoert).toBe(3); // Anruferin: Vermisste, Fundort, 3. OG
     // Rauchschutz stand vor dem Vorgehen → Treppenraum bleibt rauchfrei, keine Rauch-Verschlechterung
     expect(f.verschlechterungen.map((v) => v.grund)).not.toContain('Wohnungstür ohne Rauchschutz offen – Rauch dringt in den Treppenraum.');
   });
@@ -127,6 +127,30 @@ describe('MVP-Szenario: Durchspiel von Alarm bis Feedback', () => {
     expect(s.personen.map((p) => p.id)).not.toContain('mutter');
     const texte = JSON.stringify(s.personen.flatMap((p) => p.aussagen)) + JSON.stringify(s.aktionen.map((a) => [a.rueckmeldung, a.wege.map((w) => w.rueckmeldung)]));
     expect(texte).not.toMatch(/die beiden|Frau und Kind/);
+  });
+
+  it('kein Hilferuf einer schon geretteten Bewohnerin beim späteren Überschlag', () => {
+    let z = starte(fest(mvp), FZ, { fahrzeuge: ['HLF 20'], modus: 'B' });
+    const oben = z.personen.find((p) => p.id === 'oben')!;
+    oben.aktiv = true;
+    oben.status = 'uebergeben';
+    z = laufe(z, 730);
+    expect(z.bereiche.find((b) => b.id === 'whg_darueber')!.feuer).toBeGreaterThanOrEqual(1);
+    expect(z.protokoll.some((e) => e.art === 'meldung' && e.text.includes('ruft'))).toBe(false);
+  });
+
+  it('der ältere Herr wohnt im 3. OG rechts – kein Widerspruch zur Wohnung darüber', () => {
+    for (const fenster of ['da', 'nicht_da']) {
+      const texte = fest(mvp, { fenster }).personen.find((p) => p.id === 'anruferin')!.aussagen.map((a) => a.text).join(' ');
+      expect(texte).toContain('3. OG rechts');
+    }
+  });
+
+  it('Anruferin gibt einen Hinweis auf den Fundort, Leitstelle meldet fehlende DLK', () => {
+    const s = fest(mvp, { fundort: 'bad', dlk: 'keine' });
+    expect(s.personen.find((p) => p.id === 'anruferin')!.aussagen.map((a) => a.text).join(' ')).toContain('im Bad');
+    expect(s.alarm.meldebild).toMatch(/Drehleiter/);
+    expect(fest(mvp).alarm.meldebild).not.toMatch(/Drehleiter/);
   });
 });
 

@@ -106,15 +106,24 @@
       "id": "dlk",
       "werte": [
         {
-          "id": "normal"
+          "id": "normal",
+          "texte": {
+            "DLK_HINWEIS": ""
+          }
         },
         {
           "id": "frueh",
-          "beschreibung": "Die Drehleiter ist früh vor Ort (5 min)."
+          "beschreibung": "Die Drehleiter ist früh vor Ort (5 min).",
+          "texte": {
+            "DLK_HINWEIS": ""
+          }
         },
         {
           "id": "keine",
-          "beschreibung": "Keine Drehleiter mitalarmiert – nur über Nachalarm (20 min)."
+          "beschreibung": "Keine Drehleiter mitalarmiert – nur über Nachalarm (20 min).",
+          "texte": {
+            "DLK_HINWEIS": " – Leitstelle: Drehleiter in der Werkstatt, nur über Nachalarm verfügbar"
+          }
         }
       ]
     },
@@ -156,7 +165,7 @@
   ],
   "alarm": {
     "stichwort": "F2 Y – Zimmerbrand, Menschenleben in Gefahr",
-    "meldebild": "Rauch aus Fenster {BRANDGESCHOSS}, Anruferin meldet Bewohner vermisst",
+    "meldebild": "Rauch aus Fenster {BRANDGESCHOSS}, Anruferin meldet Bewohner vermisst{DLK_HINWEIS}",
     "adresse": "Musterstraße 12"
   },
   "maxSpielzeit": 3600,
@@ -492,17 +501,21 @@
           "wichtig": true
         },
         {
+          "text": "Der Junge versteckt sich immer {FUNDORT}, wenn er Angst hat.",
+          "wichtig": true
+        },
+        {
           "nurWenn": {
             "fenster": "da"
           },
-          "text": "Oben im 3. OG wohnt noch ein älterer Herr, der ist nicht gut zu Fuß.",
+          "text": "Oben im 3. OG rechts wohnt noch ein älterer Herr, der ist nicht gut zu Fuß.",
           "wichtig": true
         },
         {
           "nurWenn": {
             "fenster": "nicht_da"
           },
-          "text": "Der ältere Herr aus dem 3. OG ist heute bei seiner Tochter, die Wohnung ist leer.",
+          "text": "Der ältere Herr aus dem 3. OG rechts ist heute bei seiner Tochter, die Wohnung ist leer.",
           "wichtig": true
         },
         {
@@ -1329,7 +1342,7 @@
           "aktiv": true
         },
         {
-          "meldung": "Feuer greift auf die {WHG_DARUEBER} über – eine Bewohnerin ruft am Fenster um Hilfe."
+          "meldung": "Feuer greift auf die {WHG_DARUEBER} über – die Wohnung ist bewohnt."
         }
       ],
       "grund": "Ohne Brandbekämpfung greift das Feuer über die Fassade auf die {WHG_DARUEBER} über."
@@ -1361,7 +1374,7 @@
           "aktiv": true
         },
         {
-          "meldung": "Rauch dringt in die {WHG_DARUEBER} – eine Bewohnerin ruft am Fenster um Hilfe."
+          "meldung": "Rauch dringt in die {WHG_DARUEBER} – die Wohnung ist bewohnt."
         }
       ],
       "grund": "Stark verrauchter Treppenraum – Rauch zieht in die {WHG_DARUEBER}."

@@ -87,6 +87,18 @@ describe('Validierung der Würfel (pruefeSzenarioRoh)', () => {
     expect(roh(mitWuerfel((s) => { s.alarm.meldebild = 'Rauch {G}'; s.personen[0].aussagen.push({ text: 'nur bei q', wichtig: false, nurWenn: { w2: 'q' } }); }))).toEqual([]);
   });
 
+  it('meldet Würfel-Reste in Szenarien ohne wuerfel', () => {
+    const s = testSzenario() as unknown as Record<string, any>;
+    s.personen[0].nurWenn = { w1: 'x' };
+    s.maxSpielzeit = { $je: 'w1', x: 100 };
+    s.titel = 'Test {G}';
+    expect(roh(s)).toEqual(expect.arrayContaining([
+      'personen[0].nurWenn: unbekannter Würfel „w1“',
+      'maxSpielzeit: unbekannter Würfel „w1“ in $je',
+      'titel: unbekannter Platzhalter {G}',
+    ]));
+  });
+
   it('ohne wuerfel gleiche Fehler wie pruefeSzenario', () => {
     const s = testSzenario() as unknown as Record<string, any>;
     s.kraefte.alarmiert[0].typ = 'UFO';

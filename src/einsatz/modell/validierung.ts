@@ -438,7 +438,7 @@ const MAX_KOMBINATIONEN = 5000;
 
 /** Prüft Würfelblock, `nurWenn`, `$je` und Platzhalter in der Rohform. */
 function pruefeWuerfelangaben(p: Pruefer, d: O): void {
-  const wliste = p.liste(d, 'wuerfel', '');
+  const wliste = d.wuerfel === undefined ? [] : p.liste(d, 'wuerfel', '');
   const werteVon = new Map<string, Set<string>>();
   const namen = new Set<string>();
   p.eindeutig(wliste.map((w, i) => {
@@ -517,10 +517,10 @@ function pruefeWuerfelangaben(p: Pruefer, d: O): void {
  */
 export function pruefeSzenarioRoh(d: unknown, fz: FahrzeugDaten, dateien?: Set<string>): Pruefergebnis {
   const wuerfel = wuerfelVon(d);
-  if (!(d && typeof d === 'object' && 'wuerfel' in d)) return pruefeSzenario(d, fz, dateien);
   const p = new Pruefer();
-  pruefeWuerfelangaben(p, d as O);
+  if (d && typeof d === 'object' && !Array.isArray(d)) pruefeWuerfelangaben(p, d as O);
   if (p.fehler.length) return p;
+  if (!(d && typeof d === 'object' && 'wuerfel' in d)) return pruefeSzenario(d, fz, dateien);
   const anzahl = wuerfel.reduce((n, w) => n * w.werte.length, 1);
   if (anzahl > MAX_KOMBINATIONEN) {
     p.melde('wuerfel', `zu viele Kombinationen (${anzahl}, höchstens ${MAX_KOMBINATIONEN})`);
