@@ -63,7 +63,7 @@ function ausrueckeordnungHtml(wahl: string[]): string {
   }
   const folge = wahl.map((t, i) => `${i + 1}. ${esc(t)}${i === 0 ? ' (du)' : ` +${mmss(i * STAFFEL_S)}`}`).join(' · ');
   return `<div class="fz-liste">${zeilen}</div>
-    <p class="fz-folge">${wahl.length ? `${folge}<span>Stärke ${fuehrer}/${mannschaft} = ${fuehrer + mannschaft}</span>` : 'Mindestens ein Fahrzeug wählen.'}</p>`;
+    <p class="fz-folge${wahl.length ? '' : ' fehlt'}">${wahl.length ? `${folge}<span>Stärke ${fuehrer}/${mannschaft} = ${fuehrer + mannschaft}</span>` : 'Mindestens ein Fahrzeug wählen.'}</p>`;
 }
 
 /** Baut den Einsatzmodus in `ziel` auf; gibt eine Aufräumfunktion zurück (stoppt die Uhr). */
@@ -88,23 +88,29 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
   function startmenue(): void {
     stoppe();
     if (!szenarien.length) {
-      ziel.innerHTML = '<main class="platzhalter"><p>Kein gültiges Szenario gefunden.</p></main>';
+      ziel.innerHTML = `<main class="platzhalter"><span class="modus-icon">${icon('warnung', 20)}</span><p class="platzhalter-titel">Kein gültiges Szenario gefunden.</p><a class="knopf leise" href="#/">Startseite</a></main>`;
       return;
     }
     ziel.innerHTML = `<main class="einsatz-start"><div class="einsatz-karte">
       <div class="einsatz-karte-kopf"><span class="modus-icon rot">${icon('alarm', 20)}</span><div><h2>Neuer Einsatz</h2><p>Stell deine Ausrückeordnung zusammen und wähle, wie du Befehle gibst. Das Szenario wird zufällig gezogen.</p></div></div>
-      <h3>${icon('fahrzeug')}Eigene Ausrückeordnung</h3>
-      <div data-ausrueckeordnung></div>
-      <h3>${icon('befehl')}Befehlsmodus</h3>
-      <div class="wahl">
-        <label><input type="radio" name="modus" value="A" ${wahlModus === 'A' ? 'checked' : ''} /><span><b>Geführtes Befehlsmenü</b><small>Einheit, Auftrag, Mittel, Ziel, Weg selbst zusammenstellen – wird auf Vollständigkeit geprüft</small></span></label>
-        <label><input type="radio" name="modus" value="B" ${wahlModus === 'B' ? 'checked' : ''} /><span><b>Fertige Aktionsknöpfe</b><small>Vorformulierte Befehle per Klick – zum Kennenlernen des Szenarios</small></span></label>
+      <div class="einsatz-spalten">
+        <section class="einsatz-spalte">
+          <h3>${icon('fahrzeug')}Eigene Ausrückeordnung</h3>
+          <div data-ausrueckeordnung></div>
+        </section>
+        <section class="einsatz-spalte">
+          <h3>${icon('befehl')}Befehlsmodus</h3>
+          <div class="wahl">
+            <label><input type="radio" name="modus" value="A" ${wahlModus === 'A' ? 'checked' : ''} /><span><b>Geführtes Befehlsmenü</b><small>Einheit, Auftrag, Mittel, Ziel, Weg selbst zusammenstellen – wird auf Vollständigkeit geprüft</small></span></label>
+            <label><input type="radio" name="modus" value="B" ${wahlModus === 'B' ? 'checked' : ''} /><span><b>Fertige Aktionsknöpfe</b><small>Vorformulierte Befehle per Klick – zum Kennenlernen des Szenarios</small></span></label>
+          </div>
+          <h3>${icon('tropfen')}Löschwasser</h3>
+          <div class="wahl eins">
+            <label><input type="checkbox" name="wasser" ${wahlWasser ? 'checked' : ''} /><span><b>Wasser realistisch</b><small>Tankinhalt nach Norm, ein C-Rohr verbraucht 130 l/min – ohne Wasserversorgung geht das Wasser aus, ein TSF hat keinen Tank</small></span></label>
+          </div>
+        </section>
       </div>
-      <h3>${icon('tropfen')}Löschwasser</h3>
-      <div class="wahl eins">
-        <label><input type="checkbox" name="wasser" ${wahlWasser ? 'checked' : ''} /><span><b>Wasser realistisch</b><small>Tankinhalt nach Norm, ein C-Rohr verbraucht 130 l/min – ohne Wasserversorgung geht das Wasser aus, ein TSF hat keinen Tank</small></span></label>
-      </div>
-      <button type="button" class="knopf gross breit" data-aktion="alarm">${icon('alarm')}Alarm auslösen</button>
+      <div class="einsatz-fuss"><button type="button" class="knopf gross breit" data-aktion="alarm">${icon('alarm')}Alarm auslösen</button></div>
     </div></main>`;
     const bereich = ziel.querySelector<HTMLElement>('[data-ausrueckeordnung]')!;
     const alarmKnopf = ziel.querySelector<HTMLButtonElement>('[data-aktion="alarm"]')!;

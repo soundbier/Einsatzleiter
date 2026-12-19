@@ -383,7 +383,6 @@ kbd {
   .modus-karte, .lernstand { padding: var(--abstand-5) var(--abstand-4); }
 }
 
-.platzhalter { padding: 64px 32px; text-align: center; color: var(--leise); }
 
 /* ---------- Fragenmodus ---------- */
 .fragen { display: grid; grid-template-columns: var(--breite-filter) minmax(0, 1fr); align-items: start; min-height: calc(100vh - var(--kopf-hoehe)); }
@@ -468,58 +467,95 @@ kbd {
 }
 
 /* ---------- Einsatz: Startmenü und Alarm ---------- */
-.einsatz-start, .alarm { display: grid; place-content: center; min-height: calc(100vh - 56px); padding: 48px 32px 96px; }
-.einsatz-karte {
-  width: 760px; padding: 32px; background: var(--flaeche); border: 1px solid var(--rand); border-radius: 16px; box-shadow: var(--schatten-hoch);
+.einsatz-start, .alarm {
+  display: grid; align-content: center; justify-items: center; min-height: calc(100vh - var(--kopf-hoehe));
+  padding: var(--abstand-6) var(--abstand-6) var(--abstand-10);
 }
-.einsatz-karte-kopf { display: flex; gap: 16px; align-items: flex-start; padding-bottom: 24px; margin-bottom: 8px; border-bottom: 1px solid var(--rand); }
-.einsatz-karte-kopf h2 { margin: 0 0 4px; font-size: 22px; }
+/* Raster: Kopf über beiden Spalten, „Alarm auslösen“ unten rechts unter Befehlsmodus und Löschwasser */
+.einsatz-karte {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; column-gap: var(--abstand-8);
+  width: 100%; max-width: var(--breite-dialog); padding: var(--abstand-7) var(--abstand-8);
+  border: var(--linie-breite) solid var(--linie); border-radius: var(--radius-l); background: var(--flaeche); box-shadow: var(--schatten-1);
+}
+.einsatz-karte-kopf { grid-column: 1 / -1; }
+.einsatz-spalten { display: contents; }
+.einsatz-spalte:first-child { grid-column: 1; grid-row: 2 / span 2; }
+.einsatz-spalte:last-child { grid-column: 2; grid-row: 2; }
+.einsatz-karte-kopf { display: flex; align-items: flex-start; gap: var(--abstand-4); margin-bottom: var(--abstand-5); padding-bottom: var(--abstand-5); border-bottom: var(--linie-breite) solid var(--linie); }
+.einsatz-karte-kopf h2 { margin: 0 0 var(--abstand-1); font-size: var(--schrift-xl); line-height: var(--zeile-eng); }
 .einsatz-karte-kopf p { margin: 0; color: var(--text-2); }
-.einsatz-karte h3 { display: flex; align-items: center; gap: 8px; margin: 24px 0 12px; font-size: 13px; color: var(--text-2); }
-.einsatz-karte h3 .icon { color: var(--leise); }
-.wahl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.einsatz-spalte h3 { display: flex; align-items: center; gap: var(--abstand-2); margin: 0 0 var(--abstand-3); color: var(--text-2); font-size: var(--schrift-s); }
+.einsatz-spalte h3:not(:first-child) { margin-top: var(--abstand-5); }
+.einsatz-spalte h3 .icon { color: var(--leise); }
+.wahl { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--abstand-2); }
 .wahl label {
-  display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px;
-  border: 1px solid var(--rand-stark); border-radius: 10px; cursor: pointer;
-  transition: border-color 150ms var(--ease), background-color 150ms var(--ease), box-shadow 150ms var(--ease);
+  display: flex; align-items: flex-start; gap: var(--abstand-3); min-height: var(--ziel); padding: var(--abstand-3) var(--abstand-4);
+  border: var(--linie-breite) solid var(--rand-ui); border-radius: var(--radius-m); cursor: pointer;
+  transition: border-color var(--dauer) var(--kurve), background-color var(--dauer) var(--kurve);
 }
 .wahl label:hover { background: var(--hover); }
-.wahl label:has(input:checked) { border-color: var(--rot); background: var(--rot-flaeche); box-shadow: inset 0 0 0 1px var(--rot); }
-.wahl input { margin: 3px 0 0; }
-.wahl b { display: block; font-weight: 600; }
-.wahl small { display: block; margin-top: 2px; color: var(--text-2); font-size: 13px; line-height: 1.4; }
-.einsatz-karte > .knopf { margin-top: 28px; }
-.fz-liste { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.wahl label:has(input:checked) { border-color: var(--akzent); background: var(--akzent-flaeche); box-shadow: inset 0 0 0 var(--linie-breite) var(--akzent); }
+.wahl input { margin-top: var(--linie-breite); }
+.wahl b { display: block; font-weight: var(--gewicht-fett); }
+.wahl small { display: block; color: var(--text-2); font-size: var(--schrift-s); }
+.einsatz-fuss { grid-column: 2; grid-row: 3; align-self: end; margin-top: var(--abstand-6); }
+.fz-liste { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--abstand-1); }
 .fz-zeile {
-  display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 4px 6px 4px 14px;
-  border: 1px solid var(--rand-stark); border-radius: 10px;
-  transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
+  display: flex; align-items: center; gap: var(--abstand-2); padding: 0 var(--abstand-1) 0 var(--abstand-4);
+  border: var(--linie-breite) solid var(--linie); border-radius: var(--radius-m);
+  transition: border-color var(--dauer) var(--kurve), background-color var(--dauer) var(--kurve);
 }
-.fz-zeile .fz-typ { font-weight: 500; }
-.fz-zeile.aktiv { border-color: var(--rot); background: var(--rot-flaeche); }
-.fz-zeile small { margin-left: auto; font: 12px var(--mono); color: var(--leise); }
-.zaehler { display: flex; align-items: center; gap: 2px; }
-.zaehler output { min-width: 24px; text-align: center; font: 600 14px var(--mono); }
-.zaehler button {
-  width: 32px; height: 32px; border: 0; border-radius: 6px; background: transparent; color: var(--text);
-  font-size: 18px; line-height: 1; cursor: pointer;
+.fz-zeile .fz-typ { font-weight: var(--gewicht-mittel); }
+.fz-zeile.aktiv { border-color: var(--akzent); background: var(--akzent-flaeche); }
+.fz-zeile small { margin-left: auto; color: var(--leise); font: var(--schrift-xs) var(--mono); }
+.fz-zeile .zaehler { display: flex; align-items: center; }
+.fz-zeile .zaehler output { min-width: var(--abstand-6); font: var(--gewicht-fett) var(--schrift-m) var(--mono); text-align: center; }
+.fz-zeile .zaehler button {
+  width: var(--ziel); height: var(--ziel); border: 0; border-radius: var(--radius-m); background: transparent; color: var(--text);
+  font: inherit; font-size: var(--schrift-xl); line-height: var(--zeile-eng); cursor: pointer;
+  transition: background-color var(--dauer) var(--kurve);
 }
-.zaehler button:hover:not(:disabled) { background: var(--erhoeht); }
-.zaehler button:disabled { color: var(--rand-stark); cursor: default; }
-.fz-folge { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0 0; padding: 10px 14px; border-radius: 8px; background: var(--erhoeht); font: 13px var(--mono); color: var(--text-2); }
-.fz-folge span { margin-left: auto; color: var(--text); font-weight: 600; }
+.fz-zeile .zaehler button:hover:not(:disabled) { background: var(--hover); }
+.fz-zeile .zaehler button:disabled { color: var(--rand-ui); cursor: not-allowed; }
+.fz-folge {
+  display: flex; flex-wrap: wrap; gap: var(--abstand-1) var(--abstand-4); margin: var(--abstand-3) 0 0; padding: var(--abstand-2) var(--abstand-3);
+  border-radius: var(--radius-m); background: var(--flaeche-2); color: var(--text-2); font: var(--schrift-s) / var(--zeile) var(--mono);
+}
+.fz-folge span { margin-left: auto; color: var(--text); font-weight: var(--gewicht-fett); }
+.fz-folge.fehlt { background: var(--amber-flaeche); color: var(--amber-text); font-family: var(--schrift); font-weight: var(--gewicht-mittel); }
 
 .alarm-karte {
-  width: 640px; overflow: hidden; background: var(--flaeche); border: 1px solid var(--rand); border-radius: 16px; box-shadow: var(--schatten-hoch);
+  width: 100%; max-width: var(--breite-alarm); overflow: hidden;
+  border: var(--linie-breite) solid var(--linie); border-radius: var(--radius-l); background: var(--flaeche); box-shadow: var(--schatten-2);
 }
-.alarm-titel { display: flex; align-items: center; gap: 10px; margin: 0; padding: 14px 32px; background: var(--rot); color: #fff; font-weight: 600; font-size: 14px; }
-.alarm-karte dl { display: grid; grid-template-columns: 120px 1fr; gap: 16px; margin: 0; padding: 28px 32px; }
-.alarm-karte dt { padding-top: 3px; font-size: 13px; color: var(--leise); }
+.alarm-titel { display: flex; align-items: center; gap: var(--abstand-2); margin: 0; padding: var(--abstand-3) var(--abstand-8); background: var(--rot); color: var(--auf-rot); font-size: var(--schrift-m); font-weight: var(--gewicht-fett); }
+.alarm-karte dl { display: grid; grid-template-columns: var(--breite-label) minmax(0, 1fr); gap: var(--abstand-4); margin: 0; padding: var(--abstand-6) var(--abstand-8); }
+.alarm-karte dt { padding-top: var(--abstand-1); color: var(--leise); font-size: var(--schrift-s); }
 .alarm-karte dd { margin: 0; }
-.alarm-karte .stichwort { font-size: 24px; font-weight: 600; line-height: 1.25; }
-.alarm-karte .adresse { font-size: 18px; font-weight: 500; }
-.alarm-karte .mitalarmiert { font-family: var(--mono); font-size: 14px; color: var(--text-2); }
-.alarm-karte > .knopf { width: calc(100% - 64px); margin: 0 32px 32px; }
+.alarm-karte .stichwort { font-size: var(--schrift-2xl); font-weight: var(--gewicht-fett); line-height: var(--zeile-eng); }
+.alarm-karte .adresse { font-size: var(--schrift-l); font-weight: var(--gewicht-mittel); }
+.alarm-karte .mitalarmiert { color: var(--text-2); font-family: var(--mono); font-size: var(--schrift-m); }
+.alarm-karte > .knopf { width: calc(100% - 2 * var(--abstand-8)); margin: 0 var(--abstand-8) var(--abstand-8); }
+
+.platzhalter { display: grid; justify-items: center; gap: var(--abstand-3); max-width: var(--breite-lesen); margin: 0 auto; padding: var(--abstand-16) var(--abstand-6); color: var(--text-2); text-align: center; }
+.platzhalter-titel { margin: 0; color: var(--text); font-size: var(--schrift-l); font-weight: var(--gewicht-fett); }
+
+@media (max-width: 60em) {
+  .einsatz-karte { display: block; }
+  .einsatz-spalten { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--abstand-5); }
+  .einsatz-spalte:first-child, .einsatz-spalte:last-child { grid-column: auto; grid-row: auto; }
+}
+@media (max-width: 40em) {
+  .einsatz-start { align-content: start; padding: 0 0 var(--abstand-8); }
+  .einsatz-karte { padding: var(--abstand-5) var(--abstand-4); border-width: 0 0 var(--linie-breite); border-radius: 0; box-shadow: none; }
+  .alarm { align-content: start; padding: var(--abstand-4) var(--abstand-3) var(--abstand-8); }
+  .alarm-titel { padding: var(--abstand-3) var(--abstand-4); }
+  .alarm-karte dl { grid-template-columns: minmax(0, 1fr); gap: 0; padding: var(--abstand-4); }
+  .alarm-karte dt { padding-top: 0; }
+  .alarm-karte dd + dt { margin-top: var(--abstand-3); }
+  .alarm-karte .stichwort { font-size: var(--schrift-xl); }
+  .alarm-karte > .knopf { width: calc(100% - 2 * var(--abstand-4)); margin: 0 var(--abstand-4) var(--abstand-4); }
+}
 
 /* ---------- Einsatz: Szene ---------- */
 .szene {
