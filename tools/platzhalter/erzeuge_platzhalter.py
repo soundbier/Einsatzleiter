@@ -94,8 +94,12 @@ def vorne():
     # Nachbarhäuser
     fassade(d, -1.3, -0.65, 0.55, 3, (190, 170, 150), [-1.15, -0.95, -0.8])
     fassade(d, 1.05, 1.6, 0.5, 3, (170, 180, 160), [1.2, 1.45])
-    # Einsatzobjekt: EG + 3 OG, Fenster 2. OG links bei yaw 0.2 / pitch 0.44
-    fassade(d, -0.15, 0.85, 0.75, 4, (205, 185, 140), [-0.02, 0.2, 0.5, 0.7], hervor={(2, 0.2)})
+    # Einsatzobjekt: EG + 3 OG, neutrale Fenster (Brand zeigt das Overlay, je nach gewürfelter Wohnung).
+    # Fenstermitten (yaw / pitch), links = yaw 0.2, rechts = yaw 0.5:
+    #   1. OG links 0.2 / 0.27   1. OG rechts 0.5 / 0.27
+    #   2. OG links 0.2 / 0.44   2. OG rechts 0.5 / 0.44
+    #   3. OG links 0.2 / 0.61   3. OG rechts 0.5 / 0.61
+    fassade(d, -0.15, 0.85, 0.75, 4, (205, 185, 140), [-0.02, 0.2, 0.5, 0.7])
     # Hauseingang bei yaw 0.4
     rect(d, 0.35, -0.08, 0.45, 0.06, fill=(90, 60, 40), outline=(40, 30, 20), width=4)
     # Ums Haus: Durchgang bei yaw -1.4
@@ -153,15 +157,13 @@ def treppenraum():
 
 def rueckseite():
     img, d = grund(boden=(80, 140, 70))
-    # Rückfassade (EG + 3 OG): Küchenfenster 2. OG links bei yaw -0.3 / pitch 0.39,
-    # Fenster 3. OG mit Person bei yaw 0.4 / pitch 0.56
+    # Rückfassade (EG + 3 OG), neutrale Fenster; Brand und Person am Fenster zeigen Overlay bzw. Marker.
+    # Küchenfenster (yaw / pitch), links = yaw -0.3, rechts = yaw 0.4:
+    #   1. OG -0.3 / 0.22 bzw. 0.4 / 0.22   2. OG … / 0.39   3. OG … / 0.56
     rect(d, -0.7, -0.02, 0.8, 0.68, fill=(195, 175, 130), outline=(80, 70, 60), width=4)
     for p in (0.05, 0.22, 0.39, 0.56):
         for fy in (-0.5, -0.3, 0.15, 0.4, 0.62):
             fenster(d, fy, p, farbe=(70, 95, 120))
-    fenster(d, -0.3, 0.39, farbe=(40, 30, 30))
-    fenster(d, 0.4, 0.56, b=0.11, h=0.12, farbe=(90, 110, 130))
-    person(d, 0.4, 0.53, (90, 90, 160))
     # Hofeinfahrt zurück zur Vorderseite (yaw 1.4)
     rect(d, 1.25, -0.02, 1.55, -0.35, fill=(150, 150, 150))
     # Bäume
