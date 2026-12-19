@@ -505,6 +505,10 @@ function pruefeWuerfelangaben(p: Pruefer, d: O): void {
     }
   };
   lauf(d, '', false);
+  wliste.forEach((w, i) => {
+    const werte = (w as O | undefined)?.werte;
+    if (Array.isArray(werte)) werte.forEach((v, j) => lauf((v as O | undefined)?.beschreibung, `wuerfel[${i}].werte[${j}].beschreibung`, false));
+  });
 }
 
 /**

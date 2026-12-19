@@ -87,5 +87,5 @@ export function aufloesen(roh: unknown, opt: { zufall?: () => number; fest?: Par
   }
   if (!wuerfel.length) return { szenario: roh as Szenario, ergebnis, ausgangslage };
   const { wuerfel: _, ...rest } = roh as O;
-  return { szenario: loese(rest, ergebnis, texte) as Szenario, ergebnis, ausgangslage };
+  return { szenario: loese(rest, ergebnis, texte) as Szenario, ergebnis, ausgangslage: loese(ausgangslage, ergebnis, texte) as string[] };
 }

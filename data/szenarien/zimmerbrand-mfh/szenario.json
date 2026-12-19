@@ -2,250 +2,1494 @@
   "schemaVersion": 1,
   "id": "zimmerbrand-mfh",
   "titel": "Zimmerbrand, Mehrfamilienhaus, Personen vermisst",
+  "wuerfel": [
+    {
+      "id": "brandwohnung",
+      "werte": [
+        {
+          "id": "2og_links",
+          "gewicht": 3,
+          "beschreibung": "Brand in der Wohnung 2. OG links.",
+          "texte": {
+            "BRANDWHG": "Wohnung 2. OG links",
+            "BRANDGESCHOSS": "2. OG",
+            "BRANDSEITE": "links",
+            "NACHBARWHG": "Wohnung 2. OG rechts",
+            "WHG_DARUEBER": "Wohnung 3. OG links"
+          }
+        },
+        {
+          "id": "1og_rechts",
+          "gewicht": 2,
+          "beschreibung": "Brand in der Wohnung 1. OG rechts.",
+          "texte": {
+            "BRANDWHG": "Wohnung 1. OG rechts",
+            "BRANDGESCHOSS": "1. OG",
+            "BRANDSEITE": "rechts",
+            "NACHBARWHG": "Wohnung 1. OG links",
+            "WHG_DARUEBER": "Wohnung 2. OG rechts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "anfang",
+      "werte": [
+        {
+          "id": "eine_wohnung",
+          "gewicht": 3,
+          "texte": {
+            "NACHBAR_LAGE": ""
+          }
+        },
+        {
+          "id": "nachbar_brennt",
+          "gewicht": 1,
+          "beschreibung": "Die {NACHBARWHG} brennt schon bei Eintreffen.",
+          "texte": {
+            "NACHBAR_LAGE": " Auch aus dem Fenster daneben schlagen Flammen."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vermisste",
+      "werte": [
+        {
+          "id": "zwei",
+          "beschreibung": "Zwei Personen vermisst (Mutter und Kind)."
+        },
+        {
+          "id": "eins",
+          "beschreibung": "Eine Person vermisst (Kind)."
+        }
+      ]
+    },
+    {
+      "id": "fundort",
+      "werte": [
+        {
+          "id": "kinderzimmer",
+          "texte": {
+            "FUNDORT": "im Kinderzimmer"
+          }
+        },
+        {
+          "id": "flur",
+          "texte": {
+            "FUNDORT": "im Flur"
+          }
+        },
+        {
+          "id": "bad",
+          "texte": {
+            "FUNDORT": "im Bad"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fenster",
+      "werte": [
+        {
+          "id": "da",
+          "gewicht": 3,
+          "beschreibung": "Eine Person steht am Fenster im 3. OG (Rückseite)."
+        },
+        {
+          "id": "nicht_da",
+          "gewicht": 2
+        }
+      ]
+    },
+    {
+      "id": "dlk",
+      "werte": [
+        {
+          "id": "normal"
+        },
+        {
+          "id": "frueh",
+          "beschreibung": "Die Drehleiter ist früh vor Ort (5 min)."
+        },
+        {
+          "id": "keine",
+          "beschreibung": "Keine Drehleiter mitalarmiert – nur über Nachalarm (20 min)."
+        }
+      ]
+    },
+    {
+      "id": "rtw",
+      "werte": [
+        {
+          "id": "normal"
+        },
+        {
+          "id": "frueh"
+        },
+        {
+          "id": "spaet",
+          "beschreibung": "Der Rettungsdienst ist verspätet (8 min)."
+        }
+      ]
+    },
+    {
+      "id": "hydrant",
+      "werte": [
+        {
+          "id": "ok",
+          "gewicht": 7,
+          "texte": {
+            "HYDRANT_LAGE": "Unterflurhydrant auf dem Gehweg, etwa 20 m entfernt."
+          }
+        },
+        {
+          "id": "zugeparkt",
+          "gewicht": 3,
+          "beschreibung": "Der Hydrant vor dem Haus ist zugeparkt.",
+          "texte": {
+            "HYDRANT_LAGE": "Auf dem Unterflurhydranten vor dem Haus parkt ein Transporter; der nächste Hydrant liegt etwa 80 m entfernt in der Nebenstraße."
+          }
+        }
+      ]
+    }
+  ],
   "alarm": {
     "stichwort": "F2 Y – Zimmerbrand, Menschenleben in Gefahr",
-    "meldebild": "Rauch aus Fenster 2. OG, Anruferin meldet Bewohner vermisst",
+    "meldebild": "Rauch aus Fenster {BRANDGESCHOSS}, Anruferin meldet Bewohner vermisst",
     "adresse": "Musterstraße 12"
   },
   "maxSpielzeit": 3600,
-  "zustaende": ["unverletzt", "leicht", "schwer", "kritisch"],
-
+  "zustaende": [
+    "unverletzt",
+    "leicht",
+    "schwer",
+    "kritisch"
+  ],
   "punkte": [
     {
-      "id": "vorne", "name": "Gebäudevorderseite", "bild": "bilder/vorne.jpg", "start": true, "blick": { "yaw": 0, "pitch": 0 },
-      "beschreibung": "Mehrfamilienhaus mit Erdgeschoss und drei Obergeschossen, acht Wohnungen. Aus einem Fenster im 2. OG links quillt dunkler Rauch. Vor dem Haus winkt eine aufgeregte Frau. Unterflurhydrant auf dem Gehweg, etwa 20 m entfernt. Die Straße ist eng, beidseitig zugeparkt.",
+      "id": "vorne",
+      "name": "Gebäudevorderseite",
+      "bild": "bilder/vorne.jpg",
+      "start": true,
+      "blick": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "beschreibung": "Mehrfamilienhaus mit Erdgeschoss und drei Obergeschossen, acht Wohnungen. Aus einem Fenster im {BRANDGESCHOSS} {BRANDSEITE} quillt dunkler Rauch.{NACHBAR_LAGE} Vor dem Haus winkt eine aufgeregte Frau. {HYDRANT_LAGE} Die Straße ist eng, beidseitig zugeparkt.",
       "verbindungen": [
-        { "ziel": "eingang", "label": "Zum Hauseingang", "yaw": 0.4, "pitch": -0.1 },
-        { "ziel": "rueckseite", "label": "Ums Haus zur Rückseite", "yaw": -1.4, "pitch": -0.1 }
+        {
+          "ziel": "eingang",
+          "label": "Zum Hauseingang",
+          "yaw": 0.4,
+          "pitch": -0.1
+        },
+        {
+          "ziel": "rueckseite",
+          "label": "Ums Haus zur Rückseite",
+          "yaw": -1.4,
+          "pitch": -0.1
+        }
       ]
     },
     {
-      "id": "eingang", "name": "Hauseingang", "bild": "bilder/eingang.jpg",
+      "id": "eingang",
+      "name": "Hauseingang",
+      "bild": "bilder/eingang.jpg",
       "beschreibung": "Haustür steht offen, Klingeltableau mit acht Parteien. Im Hausflur riecht es deutlich nach Brandrauch. Ein älterer Nachbar steht im Eingang.",
       "verbindungen": [
-        { "ziel": "vorne", "label": "Zurück zur Vorderseite", "yaw": 3.1, "pitch": -0.1 },
-        { "ziel": "treppenraum", "label": "In den Treppenraum", "yaw": 0, "pitch": 0 }
+        {
+          "ziel": "vorne",
+          "label": "Zurück zur Vorderseite",
+          "yaw": 3.1,
+          "pitch": -0.1
+        },
+        {
+          "ziel": "treppenraum",
+          "label": "In den Treppenraum",
+          "yaw": 0,
+          "pitch": 0
+        }
       ]
     },
     {
-      "id": "treppenraum", "name": "Treppenraum EG", "bild": "bilder/treppenraum.jpg",
+      "id": "treppenraum",
+      "name": "Treppenraum EG",
+      "bild": "bilder/treppenraum.jpg",
       "beschreibung": "Treppenraum im Erdgeschoss, kein Aufzug. Die Treppe führt bis ins 3. OG. Fenster im Treppenraum sind geschlossen.",
       "verbindungen": [
-        { "ziel": "eingang", "label": "Zurück zum Hauseingang", "yaw": 3.1, "pitch": 0 }
+        {
+          "ziel": "eingang",
+          "label": "Zurück zum Hauseingang",
+          "yaw": 3.1,
+          "pitch": 0
+        }
       ]
     },
     {
-      "id": "rueckseite", "name": "Gebäuderückseite", "bild": "bilder/rueckseite.jpg",
+      "id": "rueckseite",
+      "name": "Gebäuderückseite",
+      "bild": "bilder/rueckseite.jpg",
       "beschreibung": "Garten mit Rasenfläche, über eine Hofeinfahrt erreichbar. Die Fläche wirkt für eine Drehleiter anfahrbar.",
       "verbindungen": [
-        { "ziel": "vorne", "label": "Zurück zur Vorderseite", "yaw": 1.4, "pitch": -0.1 }
+        {
+          "ziel": "vorne",
+          "label": "Zurück zur Vorderseite",
+          "yaw": 1.4,
+          "pitch": -0.1
+        }
       ]
     }
   ],
-
   "bereiche": [
-    { "id": "whg", "name": "Wohnung 2. OG links", "feuer": 2, "rauch": 3, "gelueftet": false },
-    { "id": "treppenraum", "name": "Treppenraum", "feuer": 0, "rauch": 1, "gelueftet": false }
+    {
+      "id": "whg",
+      "name": "{BRANDWHG}",
+      "feuer": 2,
+      "rauch": 3,
+      "gelueftet": false
+    },
+    {
+      "id": "treppenraum",
+      "name": "Treppenraum",
+      "feuer": 0,
+      "rauch": 1,
+      "gelueftet": false
+    },
+    {
+      "id": "whg_nachbar",
+      "name": "{NACHBARWHG}",
+      "feuer": {
+        "$je": "anfang",
+        "eine_wohnung": 0,
+        "nachbar_brennt": 1
+      },
+      "rauch": {
+        "$je": "anfang",
+        "eine_wohnung": 0,
+        "nachbar_brennt": 2
+      },
+      "gelueftet": false
+    },
+    {
+      "id": "whg_darueber",
+      "name": "{WHG_DARUEBER}",
+      "feuer": 0,
+      "rauch": 0,
+      "gelueftet": false
+    }
   ],
-
   "overlays": [
-    { "punkt": "vorne", "art": "rauch", "text": "Dunkler Rauch aus dem Fenster 2. OG links", "bild": "overlays/rauch.png", "breite": 360, "hoehe": 270, "yaw": 0.2, "pitch": 0.55, "sichtbarWenn": { "bereich": "whg", "rauchMindestens": 1 } },
-    { "punkt": "vorne", "art": "feuer", "text": "Flammenschein hinter dem Fenster 2. OG links", "bild": "overlays/feuer.png", "breite": 110, "hoehe": 110, "yaw": 0.2, "pitch": 0.44, "sichtbarWenn": { "bereich": "whg", "feuerMindestens": 2 } },
-    { "punkt": "treppenraum", "art": "rauch", "text": "Rauchschicht unter der Decke, nach oben dichter werdend", "bild": "overlays/rauch.png", "breite": 1400, "hoehe": 600, "yaw": 0, "pitch": 0.75, "sichtbarWenn": { "bereich": "treppenraum", "rauchMindestens": 1 } },
-    { "punkt": "treppenraum", "art": "gefahr", "text": "Dichter Rauch im Treppenraum – Sicht stark eingeschränkt", "bild": "overlays/gefahr.png", "breite": 160, "hoehe": 160, "yaw": 0, "pitch": 0.2, "sichtbarWenn": { "bereich": "treppenraum", "rauchMindestens": 2 } },
-    { "punkt": "rueckseite", "art": "rauch", "text": "Rauch aus dem Küchenfenster 2. OG links", "bild": "overlays/rauch.png", "breite": 300, "hoehe": 225, "yaw": -0.3, "pitch": 0.5, "sichtbarWenn": { "bereich": "whg", "rauchMindestens": 2 } }
+    {
+      "punkt": "vorne",
+      "art": "rauch",
+      "text": "Dunkler Rauch aus dem Fenster {BRANDGESCHOSS} {BRANDSEITE}",
+      "bild": "overlays/rauch.png",
+      "breite": 360,
+      "hoehe": 270,
+      "yaw": {
+        "$je": "brandwohnung",
+        "2og_links": 0.2,
+        "1og_rechts": 0.5
+      },
+      "pitch": {
+        "$je": "brandwohnung",
+        "2og_links": 0.55,
+        "1og_rechts": 0.38
+      },
+      "sichtbarWenn": {
+        "bereich": "whg",
+        "rauchMindestens": 1
+      }
+    },
+    {
+      "punkt": "vorne",
+      "art": "feuer",
+      "text": "Flammenschein hinter dem Fenster {BRANDGESCHOSS} {BRANDSEITE}",
+      "bild": "overlays/feuer.png",
+      "breite": 110,
+      "hoehe": 110,
+      "yaw": {
+        "$je": "brandwohnung",
+        "2og_links": 0.2,
+        "1og_rechts": 0.5
+      },
+      "pitch": {
+        "$je": "brandwohnung",
+        "2og_links": 0.44,
+        "1og_rechts": 0.27
+      },
+      "sichtbarWenn": {
+        "bereich": "whg",
+        "feuerMindestens": 2
+      }
+    },
+    {
+      "punkt": "treppenraum",
+      "art": "rauch",
+      "text": "Rauchschicht unter der Decke, nach oben dichter werdend",
+      "bild": "overlays/rauch.png",
+      "breite": 1400,
+      "hoehe": 600,
+      "yaw": 0,
+      "pitch": 0.75,
+      "sichtbarWenn": {
+        "bereich": "treppenraum",
+        "rauchMindestens": 1
+      }
+    },
+    {
+      "punkt": "treppenraum",
+      "art": "gefahr",
+      "text": "Dichter Rauch im Treppenraum – Sicht stark eingeschränkt",
+      "bild": "overlays/gefahr.png",
+      "breite": 160,
+      "hoehe": 160,
+      "yaw": 0,
+      "pitch": 0.2,
+      "sichtbarWenn": {
+        "bereich": "treppenraum",
+        "rauchMindestens": 2
+      }
+    },
+    {
+      "punkt": "rueckseite",
+      "art": "rauch",
+      "text": "Rauch aus dem Küchenfenster {BRANDGESCHOSS} {BRANDSEITE}",
+      "bild": "overlays/rauch.png",
+      "breite": 300,
+      "hoehe": 225,
+      "yaw": {
+        "$je": "brandwohnung",
+        "2og_links": -0.3,
+        "1og_rechts": 0.4
+      },
+      "pitch": {
+        "$je": "brandwohnung",
+        "2og_links": 0.5,
+        "1og_rechts": 0.33
+      },
+      "sichtbarWenn": {
+        "bereich": "whg",
+        "rauchMindestens": 2
+      }
+    },
+    {
+      "punkt": "vorne",
+      "art": "rauch",
+      "text": "Rauch aus der {NACHBARWHG}",
+      "bild": "overlays/rauch.png",
+      "breite": 300,
+      "hoehe": 225,
+      "yaw": {
+        "$je": "brandwohnung",
+        "2og_links": 0.5,
+        "1og_rechts": 0.2
+      },
+      "pitch": {
+        "$je": "brandwohnung",
+        "2og_links": 0.55,
+        "1og_rechts": 0.38
+      },
+      "sichtbarWenn": {
+        "bereich": "whg_nachbar",
+        "rauchMindestens": 1
+      }
+    },
+    {
+      "punkt": "vorne",
+      "art": "feuer",
+      "text": "Flammen hinter dem Fenster der {NACHBARWHG}",
+      "bild": "overlays/feuer.png",
+      "breite": 110,
+      "hoehe": 110,
+      "yaw": {
+        "$je": "brandwohnung",
+        "2og_links": 0.5,
+        "1og_rechts": 0.2
+      },
+      "pitch": {
+        "$je": "brandwohnung",
+        "2og_links": 0.44,
+        "1og_rechts": 0.27
+      },
+      "sichtbarWenn": {
+        "bereich": "whg_nachbar",
+        "feuerMindestens": 1
+      }
+    },
+    {
+      "punkt": "vorne",
+      "art": "rauch",
+      "text": "Rauch aus der {WHG_DARUEBER}",
+      "bild": "overlays/rauch.png",
+      "breite": 300,
+      "hoehe": 225,
+      "yaw": {
+        "$je": "brandwohnung",
+        "2og_links": 0.2,
+        "1og_rechts": 0.5
+      },
+      "pitch": {
+        "$je": "brandwohnung",
+        "2og_links": 0.72,
+        "1og_rechts": 0.55
+      },
+      "sichtbarWenn": {
+        "bereich": "whg_darueber",
+        "rauchMindestens": 1
+      }
+    },
+    {
+      "punkt": "vorne",
+      "art": "feuer",
+      "text": "Flammen hinter dem Fenster der {WHG_DARUEBER}",
+      "bild": "overlays/feuer.png",
+      "breite": 110,
+      "hoehe": 110,
+      "yaw": {
+        "$je": "brandwohnung",
+        "2og_links": 0.2,
+        "1og_rechts": 0.5
+      },
+      "pitch": {
+        "$je": "brandwohnung",
+        "2og_links": 0.61,
+        "1og_rechts": 0.44
+      },
+      "sichtbarWenn": {
+        "bereich": "whg_darueber",
+        "feuerMindestens": 1
+      }
+    }
   ],
-
   "personen": [
     {
-      "id": "anruferin", "name": "Anruferin", "art": "zeuge",
-      "status": "sichtbar", "zustand": "unverletzt", "betreubar": true,
-      "marker": { "punkt": "vorne", "yaw": -0.5, "pitch": -0.05 },
+      "id": "anruferin",
+      "name": "Anruferin",
+      "art": "zeuge",
+      "status": "sichtbar",
+      "zustand": "unverletzt",
+      "betreubar": true,
+      "marker": {
+        "punkt": "vorne",
+        "yaw": -0.5,
+        "pitch": -0.05
+      },
       "aussagen": [
-        { "text": "Im 2. OG links wohnt Frau K. mit ihrem kleinen Sohn. Ich habe die beiden heute nicht rausgehen sehen!", "wichtig": true },
-        { "text": "Oben im 3. OG wohnt noch ein älterer Herr, der ist nicht gut zu Fuß.", "wichtig": true },
-        { "text": "Ich habe sofort die 112 angerufen, das hat ewig gedauert, bis jemand rangegangen ist.", "wichtig": false }
-      ]
-    },
-    {
-      "id": "nachbar", "name": "Nachbar aus dem EG", "art": "zeuge",
-      "status": "sichtbar", "zustand": "unverletzt", "betreubar": true,
-      "marker": { "punkt": "eingang", "yaw": 0.6, "pitch": -0.05 },
-      "aussagen": [
-        { "text": "Die Hausverwaltung kümmert sich um nichts, die Rauchmelder piepen schon seit Wochen.", "wichtig": false },
-        { "text": "Mein Auto steht da vorne – kann ich das noch wegfahren?", "wichtig": false }
-      ]
-    },
-    {
-      "id": "mutter", "name": "Frau K. (vermisst)", "art": "betroffener",
-      "status": "verborgen", "zustand": "schwer", "betreubar": true,
-      "markerNachRettung": { "punkt": "vorne", "yaw": -0.9, "pitch": -0.1 },
-      "aussagen": [ { "text": "(hustet stark) Mein Sohn … ist er draußen?", "wichtig": true } ]
-    },
-    {
-      "id": "kind", "name": "Sohn von Frau K. (vermisst)", "art": "betroffener",
-      "status": "verborgen", "zustand": "leicht", "betreubar": true,
-      "markerNachRettung": { "punkt": "vorne", "yaw": -1.0, "pitch": -0.15 },
-      "aussagen": [ { "text": "Ich hab mich im Kinderzimmer versteckt …", "wichtig": false } ]
-    },
-    {
-      "id": "fenster", "name": "Älterer Herr am Fenster 3. OG", "art": "betroffener",
-      "status": "sichtbar", "zustand": "leicht", "betreubar": true,
-      "marker": { "punkt": "rueckseite", "yaw": 0.4, "pitch": 0.56 },
-      "markerNachRettung": { "punkt": "rueckseite", "yaw": 0.8, "pitch": -0.1 },
-      "aussagen": [ { "text": "Hilfe! Im Flur ist alles voller Rauch, ich komme nicht raus!", "wichtig": true } ]
-    }
-  ],
-
-  "aktionen": [
-    {
-      "id": "wasser_hydrant", "auftrag": "Wasserversorgung", "ziel": "Hydrant vor dem Haus",
-      "einheit": "trupp", "standardEinheit": "schlauchtrupp",
-      "mittel": { "erforderlich": ["standrohr", "b-schlauch"], "optionen": ["standrohr", "b-schlauch"] },
-      "wege": [ { "id": "gehweg", "label": "über den Gehweg", "dauer": 120 } ],
-      "standardWeg": "gehweg", "voraussetzung": null, "rueckmeldungWennNicht": null,
-      "wirkungen": [ { "meldung": "Wasserversorgung vom Hydranten steht." } ],
-      "rueckmeldung": "Schlauchtrupp: Wasserversorgung hergestellt.",
-      "nachEnde": "frei", "knopf": "Wasserversorgung vom Hydranten"
-    },
-    {
-      "id": "mr_whg", "auftrag": "Menschenrettung", "ziel": "Wohnung 2. OG links",
-      "einheit": "trupp", "standardEinheit": "angriffstrupp",
-      "mittel": { "erforderlich": ["pa"], "optionen": ["pa", "c-rohr", "wbk", "fluchthaube", "rauchschutzvorhang", "steckleiter"] },
-      "vorab": { "mittel": "rauchschutzvorhang", "aktion": "rauchschutz", "dauer": 45 }, "innenangriff": true,
-      "wege": [
-        { "id": "treppenraum", "label": "über den Treppenraum", "dauer": 180 },
-        { "id": "steckleiter", "label": "über die Steckleiter", "dauer": 240, "erforderlich": ["pa", "steckleiter"] },
         {
-          "id": "dlk", "label": "über die Drehleiter an der Gebäuderückseite (Küchenfenster)", "dauer": 300,
-          "voraussetzung": { "fahrzeugVorOrt": "DLK 23/12" }, "rueckmeldungWennNicht": "Ohne Drehleiter vor Ort geht das nicht.",
-          "zusatzkraefte": [ { "fahrzeug": "DLK 23/12", "rolle": "Ma", "aufgabe": "Drehleiter bedienen" } ],
-          "rueckmeldung": "Angriffstrupp: Frau und Kind über die Drehleiter gerettet und am Boden.",
-          "knopf": "Menschenrettung Wohnung 2. OG über Drehleiter"
+          "nurWenn": {
+            "vermisste": "zwei"
+          },
+          "text": "Im {BRANDGESCHOSS} {BRANDSEITE} wohnt Frau K. mit ihrem kleinen Sohn. Ich habe die beiden heute nicht rausgehen sehen!",
+          "wichtig": true
+        },
+        {
+          "nurWenn": {
+            "vermisste": "eins"
+          },
+          "text": "Im {BRANDGESCHOSS} {BRANDSEITE} wohnt Frau K. mit ihrem kleinen Sohn. Sie ist einkaufen – der Junge ist allein zu Hause!",
+          "wichtig": true
+        },
+        {
+          "nurWenn": {
+            "fenster": "da"
+          },
+          "text": "Oben im 3. OG wohnt noch ein älterer Herr, der ist nicht gut zu Fuß.",
+          "wichtig": true
+        },
+        {
+          "nurWenn": {
+            "fenster": "nicht_da"
+          },
+          "text": "Der ältere Herr aus dem 3. OG ist heute bei seiner Tochter, die Wohnung ist leer.",
+          "wichtig": true
+        },
+        {
+          "nurWenn": {
+            "anfang": "nachbar_brennt"
+          },
+          "text": "In der {NACHBARWHG} ist niemand, die Nachbarin ist arbeiten.",
+          "wichtig": true
+        },
+        {
+          "text": "Ich habe sofort die 112 angerufen, das hat ewig gedauert, bis jemand rangegangen ist.",
+          "wichtig": false
+        }
+      ]
+    },
+    {
+      "id": "nachbar",
+      "name": "Nachbar aus dem EG",
+      "art": "zeuge",
+      "status": "sichtbar",
+      "zustand": "unverletzt",
+      "betreubar": true,
+      "marker": {
+        "punkt": "eingang",
+        "yaw": 0.6,
+        "pitch": -0.05
+      },
+      "aussagen": [
+        {
+          "text": "Die Hausverwaltung kümmert sich um nichts, die Rauchmelder piepen schon seit Wochen.",
+          "wichtig": false
+        },
+        {
+          "text": "Mein Auto steht da vorne – kann ich das noch wegfahren?",
+          "wichtig": false
+        }
+      ]
+    },
+    {
+      "id": "mutter",
+      "name": "Frau K. (vermisst)",
+      "art": "betroffener",
+      "status": "verborgen",
+      "zustand": "schwer",
+      "betreubar": true,
+      "markerNachRettung": {
+        "punkt": "vorne",
+        "yaw": -0.9,
+        "pitch": -0.1
+      },
+      "aussagen": [
+        {
+          "text": "(hustet stark) Mein Sohn … ist er draußen?",
+          "wichtig": true
         }
       ],
-      "standardWeg": "treppenraum", "voraussetzung": null, "rueckmeldungWennNicht": null,
-      "wirkungen": [ { "person": "kind", "status": "gerettet" }, { "person": "mutter", "status": "gerettet" } ],
-      "rueckmeldung": "Angriffstrupp: Frau und Kind in der Wohnung gefunden und ins Freie gebracht.",
-      "nachEnde": "frei", "knopf": "Menschenrettung Wohnung 2. OG links"
+      "nurWenn": {
+        "vermisste": "zwei"
+      }
     },
     {
-      "id": "rauchschutz", "auftrag": "Rauchschutz", "ziel": "Wohnungstür 2. OG links",
-      "einheit": "trupp", "standardEinheit": "angriffstrupp",
-      "mittel": { "erforderlich": ["pa", "rauchschutzvorhang"], "optionen": ["pa", "rauchschutzvorhang"] },
-      "wege": [ { "id": "treppenraum", "label": "über den Treppenraum", "dauer": 90 } ],
-      "standardWeg": "treppenraum", "voraussetzung": null, "rueckmeldungWennNicht": null,
-      "wirkungen": [ { "meldung": "Rauchschutzvorhang an der Wohnungstür 2. OG links gesetzt." } ],
-      "rueckmeldung": "Rauchschutzvorhang gesetzt.",
-      "nachEnde": "frei", "knopf": "Rauchschutzvorhang Wohnungstür 2. OG"
+      "id": "kind",
+      "name": "Sohn von Frau K. (vermisst)",
+      "art": "betroffener",
+      "status": "verborgen",
+      "zustand": "leicht",
+      "betreubar": true,
+      "markerNachRettung": {
+        "punkt": "vorne",
+        "yaw": -1.0,
+        "pitch": -0.15
+      },
+      "aussagen": [
+        {
+          "text": "Ich hab mich {FUNDORT} versteckt …",
+          "wichtig": false
+        }
+      ]
     },
     {
-      "id": "brand_whg", "auftrag": "Brandbekämpfung", "ziel": "Wohnung 2. OG links",
-      "einheit": "trupp", "standardEinheit": "wassertrupp",
-      "mittel": { "erforderlich": ["pa", "c-rohr"], "optionen": ["pa", "c-rohr", "wbk", "rauchschutzvorhang", "steckleiter"] },
-      "vorab": { "mittel": "rauchschutzvorhang", "aktion": "rauchschutz", "dauer": 45 }, "innenangriff": true,
-      "wege": [
-        { "id": "treppenraum", "label": "über den Treppenraum", "dauer": 150 },
-        { "id": "steckleiter", "label": "über die Steckleiter", "dauer": 210, "erforderlich": ["pa", "c-rohr", "steckleiter"] }
+      "id": "fenster",
+      "name": "Älterer Herr am Fenster 3. OG",
+      "art": "betroffener",
+      "status": "sichtbar",
+      "zustand": "leicht",
+      "betreubar": true,
+      "marker": {
+        "punkt": "rueckseite",
+        "yaw": 0.4,
+        "pitch": 0.56
+      },
+      "markerNachRettung": {
+        "punkt": "rueckseite",
+        "yaw": 0.8,
+        "pitch": -0.1
+      },
+      "aussagen": [
+        {
+          "text": "Hilfe! Im Flur ist alles voller Rauch, ich komme nicht raus!",
+          "wichtig": true
+        }
       ],
-      "standardWeg": "treppenraum", "voraussetzung": null, "rueckmeldungWennNicht": null,
-      "wirkungen": [ { "bereich": "whg", "feuer": 0 }, { "meldung": "Feuer in der Wohnung 2. OG links aus, Nachlöscharbeiten laufen." } ],
-      "rueckmeldung": "Wassertrupp: Feuer aus.",
-      "nachEnde": "gebunden", "knopf": "Brandbekämpfung Wohnung 2. OG links"
+      "nurWenn": {
+        "fenster": "da"
+      }
     },
     {
-      "id": "lueftung", "auftrag": "Überdrucklüftung", "ziel": "Treppenraum und Wohnung 2. OG",
-      "einheit": "person",
-      "mittel": { "erforderlich": ["luefter"], "optionen": ["luefter"] },
-      "wege": [ { "id": "hauseingang", "label": "am Hauseingang", "dauer": 90 } ],
-      "standardWeg": "hauseingang", "amEingang": true,
-      "voraussetzung": { "bereich": "whg", "feuerHoechstens": 0 },
-      "rueckmeldungWennNicht": "Lüften erst, wenn das Feuer aus ist – sonst fachen wir es an.",
-      "wirkungen": [
-        { "bereich": "whg", "gelueftet": true }, { "bereich": "whg", "rauch": 0 },
-        { "bereich": "treppenraum", "gelueftet": true }, { "bereich": "treppenraum", "rauch": 0 }
-      ],
-      "rueckmeldung": "Lüfter läuft, Treppenraum und Wohnung rauchfrei.",
-      "nachEnde": "frei", "knopf": "Überdrucklüftung Treppenraum"
-    },
+      "id": "oben",
+      "name": "Bewohnerin {WHG_DARUEBER}",
+      "art": "betroffener",
+      "status": "sichtbar",
+      "zustand": "leicht",
+      "betreubar": true,
+      "aktiv": false,
+      "marker": {
+        "punkt": "vorne",
+        "yaw": {
+          "$je": "brandwohnung",
+          "2og_links": 0.2,
+          "1og_rechts": 0.5
+        },
+        "pitch": {
+          "$je": "brandwohnung",
+          "2og_links": 0.61,
+          "1og_rechts": 0.44
+        }
+      },
+      "markerNachRettung": {
+        "punkt": "vorne",
+        "yaw": -1.1,
+        "pitch": -0.1
+      },
+      "aussagen": [
+        {
+          "text": "Hilfe! Bei mir kommt Rauch durch den Boden, ich bekomme kaum Luft!",
+          "wichtig": true
+        }
+      ]
+    }
+  ],
+  "aktionen": [
     {
-      "id": "mr_3og", "auftrag": "Menschenrettung", "ziel": "Person 3. OG (Fenster Rückseite)",
-      "einheit": "trupp", "standardEinheit": "angriffstrupp",
-      "mittel": { "erforderlich": [], "optionen": ["pa", "fluchthaube"] },
+      "id": "wasser_hydrant",
+      "auftrag": "Wasserversorgung",
+      "ziel": {
+        "$je": "hydrant",
+        "ok": "Hydrant vor dem Haus",
+        "zugeparkt": "Hydrant in der Nebenstraße"
+      },
+      "einheit": "trupp",
+      "standardEinheit": "schlauchtrupp",
+      "mittel": {
+        "erforderlich": [
+          "standrohr",
+          "b-schlauch"
+        ],
+        "optionen": [
+          "standrohr",
+          "b-schlauch"
+        ]
+      },
       "wege": [
         {
-          "id": "dlk", "label": "über die Drehleiter an der Gebäuderückseite", "dauer": 300,
-          "voraussetzung": { "fahrzeugVorOrt": "DLK 23/12" }, "rueckmeldungWennNicht": "Ohne Drehleiter kommen wir an das Fenster im 3. OG nicht heran.",
-          "zusatzkraefte": [ { "fahrzeug": "DLK 23/12", "rolle": "Ma", "aufgabe": "Drehleiter bedienen" } ],
+          "id": "gehweg",
+          "label": {
+            "$je": "hydrant",
+            "ok": "über den Gehweg",
+            "zugeparkt": "über 80 m Schlauchleitung aus der Nebenstraße"
+          },
+          "dauer": {
+            "$je": "hydrant",
+            "ok": 120,
+            "zugeparkt": 300
+          }
+        }
+      ],
+      "standardWeg": "gehweg",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [
+        {
+          "meldung": "Wasserversorgung vom Hydranten steht."
+        }
+      ],
+      "rueckmeldung": "Schlauchtrupp: Wasserversorgung hergestellt.",
+      "nachEnde": "frei",
+      "knopf": {
+        "$je": "hydrant",
+        "ok": "Wasserversorgung vom Hydranten",
+        "zugeparkt": "Wasserversorgung vom Hydranten in der Nebenstraße"
+      }
+    },
+    {
+      "id": "mr_whg",
+      "auftrag": "Menschenrettung",
+      "ziel": "{BRANDWHG}",
+      "einheit": "trupp",
+      "standardEinheit": "angriffstrupp",
+      "mittel": {
+        "erforderlich": [
+          "pa"
+        ],
+        "optionen": [
+          "pa",
+          "c-rohr",
+          "wbk",
+          "fluchthaube",
+          "rauchschutzvorhang",
+          "steckleiter"
+        ]
+      },
+      "vorab": {
+        "mittel": "rauchschutzvorhang",
+        "aktion": "rauchschutz",
+        "dauer": 45
+      },
+      "innenangriff": true,
+      "wege": [
+        {
+          "id": "treppenraum",
+          "label": "über den Treppenraum",
+          "dauer": {
+            "$je": "fundort",
+            "kinderzimmer": 180,
+            "flur": 120,
+            "bad": 240
+          }
+        },
+        {
+          "id": "steckleiter",
+          "label": "über die Steckleiter",
+          "dauer": {
+            "$je": "fundort",
+            "kinderzimmer": 240,
+            "flur": 210,
+            "bad": 270
+          },
+          "erforderlich": [
+            "pa",
+            "steckleiter"
+          ]
+        },
+        {
+          "id": "dlk",
+          "label": "über die Drehleiter an der Gebäuderückseite (Küchenfenster)",
+          "dauer": 300,
+          "voraussetzung": {
+            "fahrzeugVorOrt": "DLK 23/12"
+          },
+          "rueckmeldungWennNicht": "Ohne Drehleiter vor Ort geht das nicht.",
+          "zusatzkraefte": [
+            {
+              "fahrzeug": "DLK 23/12",
+              "rolle": "Ma",
+              "aufgabe": "Drehleiter bedienen"
+            }
+          ],
+          "rueckmeldung": {
+            "$je": "vermisste",
+            "zwei": "Angriffstrupp: Frau und Kind über die Drehleiter gerettet und am Boden.",
+            "eins": "Angriffstrupp: Kind über die Drehleiter gerettet und am Boden."
+          },
+          "knopf": "Menschenrettung Wohnung {BRANDGESCHOSS} über Drehleiter"
+        }
+      ],
+      "standardWeg": "treppenraum",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [
+        {
+          "person": "kind",
+          "status": "gerettet"
+        },
+        {
+          "nurWenn": {
+            "vermisste": "zwei"
+          },
+          "person": "mutter",
+          "status": "gerettet"
+        }
+      ],
+      "rueckmeldung": {
+        "$je": "vermisste",
+        "zwei": "Angriffstrupp: Frau und Kind {FUNDORT} gefunden und ins Freie gebracht.",
+        "eins": "Angriffstrupp: Kind {FUNDORT} gefunden und ins Freie gebracht."
+      },
+      "nachEnde": "frei",
+      "knopf": "Menschenrettung {BRANDWHG}"
+    },
+    {
+      "id": "rauchschutz",
+      "auftrag": "Rauchschutz",
+      "ziel": "Wohnungstür {BRANDGESCHOSS} {BRANDSEITE}",
+      "einheit": "trupp",
+      "standardEinheit": "angriffstrupp",
+      "mittel": {
+        "erforderlich": [
+          "pa",
+          "rauchschutzvorhang"
+        ],
+        "optionen": [
+          "pa",
+          "rauchschutzvorhang"
+        ]
+      },
+      "wege": [
+        {
+          "id": "treppenraum",
+          "label": "über den Treppenraum",
+          "dauer": 90
+        }
+      ],
+      "standardWeg": "treppenraum",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [
+        {
+          "meldung": "Rauchschutzvorhang an der Wohnungstür {BRANDGESCHOSS} {BRANDSEITE} gesetzt."
+        }
+      ],
+      "rueckmeldung": "Rauchschutzvorhang gesetzt.",
+      "nachEnde": "frei",
+      "knopf": "Rauchschutzvorhang Wohnungstür {BRANDGESCHOSS}"
+    },
+    {
+      "id": "brand_whg",
+      "auftrag": "Brandbekämpfung",
+      "ziel": "{BRANDWHG}",
+      "einheit": "trupp",
+      "standardEinheit": "wassertrupp",
+      "mittel": {
+        "erforderlich": [
+          "pa",
+          "c-rohr"
+        ],
+        "optionen": [
+          "pa",
+          "c-rohr",
+          "wbk",
+          "rauchschutzvorhang",
+          "steckleiter"
+        ]
+      },
+      "vorab": {
+        "mittel": "rauchschutzvorhang",
+        "aktion": "rauchschutz",
+        "dauer": 45
+      },
+      "innenangriff": true,
+      "wege": [
+        {
+          "id": "treppenraum",
+          "label": "über den Treppenraum",
+          "dauer": 150
+        },
+        {
+          "id": "steckleiter",
+          "label": "über die Steckleiter",
+          "dauer": 210,
+          "erforderlich": [
+            "pa",
+            "c-rohr",
+            "steckleiter"
+          ]
+        }
+      ],
+      "standardWeg": "treppenraum",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [
+        {
+          "bereich": "whg",
+          "feuer": 0
+        },
+        {
+          "meldung": "Feuer in der {BRANDWHG} aus, Nachlöscharbeiten laufen."
+        }
+      ],
+      "rueckmeldung": "Wassertrupp: Feuer aus.",
+      "nachEnde": "gebunden",
+      "knopf": "Brandbekämpfung {BRANDWHG}"
+    },
+    {
+      "id": "lueftung",
+      "auftrag": "Überdrucklüftung",
+      "ziel": "Treppenraum und Wohnung {BRANDGESCHOSS}",
+      "einheit": "person",
+      "mittel": {
+        "erforderlich": [
+          "luefter"
+        ],
+        "optionen": [
+          "luefter"
+        ]
+      },
+      "wege": [
+        {
+          "id": "hauseingang",
+          "label": "am Hauseingang",
+          "dauer": 90
+        }
+      ],
+      "standardWeg": "hauseingang",
+      "amEingang": true,
+      "voraussetzung": {
+        "alle": [
+          {
+            "bereich": "whg",
+            "feuerHoechstens": 0
+          },
+          {
+            "bereich": "whg_nachbar",
+            "feuerHoechstens": 0
+          },
+          {
+            "bereich": "whg_darueber",
+            "feuerHoechstens": 0
+          }
+        ]
+      },
+      "rueckmeldungWennNicht": "Lüften erst, wenn das Feuer aus ist – sonst fachen wir es an.",
+      "wirkungen": [
+        {
+          "bereich": "whg",
+          "gelueftet": true
+        },
+        {
+          "bereich": "whg",
+          "rauch": 0
+        },
+        {
+          "bereich": "treppenraum",
+          "gelueftet": true
+        },
+        {
+          "bereich": "treppenraum",
+          "rauch": 0
+        }
+      ],
+      "rueckmeldung": "Lüfter läuft, Treppenraum und Wohnung rauchfrei.",
+      "nachEnde": "frei",
+      "knopf": "Überdrucklüftung Treppenraum"
+    },
+    {
+      "id": "mr_3og",
+      "auftrag": "Menschenrettung",
+      "ziel": "Person 3. OG (Fenster Rückseite)",
+      "einheit": "trupp",
+      "standardEinheit": "angriffstrupp",
+      "mittel": {
+        "erforderlich": [],
+        "optionen": [
+          "pa",
+          "fluchthaube"
+        ]
+      },
+      "wege": [
+        {
+          "id": "dlk",
+          "label": "über die Drehleiter an der Gebäuderückseite",
+          "dauer": 300,
+          "voraussetzung": {
+            "fahrzeugVorOrt": "DLK 23/12"
+          },
+          "rueckmeldungWennNicht": "Ohne Drehleiter kommen wir an das Fenster im 3. OG nicht heran.",
+          "zusatzkraefte": [
+            {
+              "fahrzeug": "DLK 23/12",
+              "rolle": "Ma",
+              "aufgabe": "Drehleiter bedienen"
+            }
+          ],
           "knopf": "Menschenrettung 3. OG über Drehleiter"
         },
         {
-          "id": "treppenraum", "label": "über den Treppenraum", "dauer": 240,
-          "erforderlich": ["pa", "fluchthaube"], "innenangriff": true,
-          "markerNachRettung": { "punkt": "vorne", "yaw": -1.25, "pitch": -0.1 },
+          "id": "treppenraum",
+          "label": "über den Treppenraum",
+          "dauer": 240,
+          "erforderlich": [
+            "pa",
+            "fluchthaube"
+          ],
+          "innenangriff": true,
+          "markerNachRettung": {
+            "punkt": "vorne",
+            "yaw": -1.25,
+            "pitch": -0.1
+          },
           "rueckmeldung": "Trupp: Person aus dem 3. OG mit Fluchthaube über den Treppenraum ins Freie gebracht.",
           "knopf": "Menschenrettung 3. OG über Treppenraum (Fluchthaube)"
         }
       ],
-      "standardWeg": "dlk", "voraussetzung": null, "rueckmeldungWennNicht": null,
-      "wirkungen": [ { "person": "fenster", "status": "gerettet" } ],
+      "standardWeg": "dlk",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [
+        {
+          "person": "fenster",
+          "status": "gerettet"
+        }
+      ],
       "rueckmeldung": "Drehleiter: Person vom Fenster 3. OG gerettet und am Boden.",
-      "nachEnde": "frei", "knopf": "Menschenrettung 3. OG über Drehleiter"
+      "nachEnde": "frei",
+      "knopf": "Menschenrettung 3. OG über Drehleiter",
+      "nurWenn": {
+        "fenster": "da"
+      }
+    },
+    {
+      "id": "brand_nachbar",
+      "auftrag": "Brandbekämpfung",
+      "ziel": "{NACHBARWHG}",
+      "einheit": "trupp",
+      "standardEinheit": "schlauchtrupp",
+      "mittel": {
+        "erforderlich": [
+          "pa",
+          "c-rohr"
+        ],
+        "optionen": [
+          "pa",
+          "c-rohr",
+          "wbk"
+        ]
+      },
+      "innenangriff": true,
+      "wege": [
+        {
+          "id": "treppenraum",
+          "label": "über den Treppenraum",
+          "dauer": 150
+        }
+      ],
+      "standardWeg": "treppenraum",
+      "voraussetzung": {
+        "bereich": "whg_nachbar",
+        "feuerMindestens": 1
+      },
+      "rueckmeldungWennNicht": "In der {NACHBARWHG} brennt es nicht.",
+      "wirkungen": [
+        {
+          "bereich": "whg_nachbar",
+          "feuer": 0
+        },
+        {
+          "meldung": "Feuer in der {NACHBARWHG} aus."
+        }
+      ],
+      "rueckmeldung": "Trupp: Feuer in der {NACHBARWHG} aus.",
+      "nachEnde": "gebunden",
+      "knopf": "Brandbekämpfung {NACHBARWHG}"
+    },
+    {
+      "id": "brand_darueber",
+      "auftrag": "Brandbekämpfung",
+      "ziel": "{WHG_DARUEBER}",
+      "einheit": "trupp",
+      "standardEinheit": "schlauchtrupp",
+      "mittel": {
+        "erforderlich": [
+          "pa",
+          "c-rohr"
+        ],
+        "optionen": [
+          "pa",
+          "c-rohr",
+          "wbk"
+        ]
+      },
+      "innenangriff": true,
+      "wege": [
+        {
+          "id": "treppenraum",
+          "label": "über den Treppenraum",
+          "dauer": 150
+        }
+      ],
+      "standardWeg": "treppenraum",
+      "voraussetzung": {
+        "bereich": "whg_darueber",
+        "feuerMindestens": 1
+      },
+      "rueckmeldungWennNicht": "In der {WHG_DARUEBER} brennt es nicht.",
+      "wirkungen": [
+        {
+          "bereich": "whg_darueber",
+          "feuer": 0
+        },
+        {
+          "meldung": "Feuer in der {WHG_DARUEBER} aus."
+        }
+      ],
+      "rueckmeldung": "Trupp: Feuer in der {WHG_DARUEBER} aus.",
+      "nachEnde": "gebunden",
+      "knopf": "Brandbekämpfung {WHG_DARUEBER}"
+    },
+    {
+      "id": "mr_darueber",
+      "auftrag": "Menschenrettung",
+      "ziel": "{WHG_DARUEBER}",
+      "einheit": "trupp",
+      "standardEinheit": "angriffstrupp",
+      "mittel": {
+        "erforderlich": [
+          "pa"
+        ],
+        "optionen": [
+          "pa",
+          "fluchthaube",
+          "wbk"
+        ]
+      },
+      "innenangriff": true,
+      "wege": [
+        {
+          "id": "treppenraum",
+          "label": "über den Treppenraum",
+          "dauer": 180
+        },
+        {
+          "id": "dlk",
+          "label": "über die Drehleiter an der Vorderseite",
+          "dauer": 300,
+          "erforderlich": [],
+          "innenangriff": false,
+          "voraussetzung": {
+            "fahrzeugVorOrt": "DLK 23/12"
+          },
+          "rueckmeldungWennNicht": "Ohne Drehleiter vor Ort geht das nicht.",
+          "zusatzkraefte": [
+            {
+              "fahrzeug": "DLK 23/12",
+              "rolle": "Ma",
+              "aufgabe": "Drehleiter bedienen"
+            }
+          ],
+          "knopf": "Menschenrettung {WHG_DARUEBER} über Drehleiter"
+        }
+      ],
+      "standardWeg": "treppenraum",
+      "voraussetzung": {
+        "person": "oben",
+        "aktiv": true
+      },
+      "rueckmeldungWennNicht": "Aus der {WHG_DARUEBER} wird niemand vermisst.",
+      "wirkungen": [
+        {
+          "person": "oben",
+          "status": "gerettet"
+        }
+      ],
+      "rueckmeldung": "Trupp: Bewohnerin aus der {WHG_DARUEBER} gerettet und im Freien.",
+      "nachEnde": "frei",
+      "knopf": "Menschenrettung {WHG_DARUEBER}"
     }
   ],
-
   "regeln": [
     {
-      "id": "r_kind", "wenn": { "nicht": { "person": "kind", "status": "gerettet" } }, "nachSekunden": 300,
-      "wirkungen": [ { "person": "kind", "zustand": "schwer" } ],
+      "id": "r_kind",
+      "wenn": {
+        "nicht": {
+          "person": "kind",
+          "status": "gerettet"
+        }
+      },
+      "nachSekunden": 300,
+      "wirkungen": [
+        {
+          "person": "kind",
+          "zustand": "schwer"
+        }
+      ],
       "grund": "Kind nach 5 min noch nicht gerettet – Rauchgasvergiftung verschlimmert sich."
     },
     {
-      "id": "r_mutter", "wenn": { "nicht": { "person": "mutter", "status": "gerettet" } }, "nachSekunden": 360,
-      "wirkungen": [ { "person": "mutter", "zustand": "kritisch" } ],
-      "grund": "Frau K. nach 6 min noch nicht gerettet – bewusstlos."
+      "id": "r_mutter",
+      "wenn": {
+        "nicht": {
+          "person": "mutter",
+          "status": "gerettet"
+        }
+      },
+      "nachSekunden": 360,
+      "wirkungen": [
+        {
+          "person": "mutter",
+          "zustand": "kritisch"
+        }
+      ],
+      "grund": "Frau K. nach 6 min noch nicht gerettet – bewusstlos.",
+      "nurWenn": {
+        "vermisste": "zwei"
+      }
     },
     {
       "id": "r_treppenraum",
-      "wenn": { "alle": [
-        { "eine": [ { "aktionLaeuft": "mr_whg", "ueber": "treppenraum" }, { "aktionLaeuft": "brand_whg", "ueber": "treppenraum" } ] },
-        { "nicht": { "aktionErledigt": "rauchschutz" } }
-      ] },
+      "wenn": {
+        "alle": [
+          {
+            "eine": [
+              {
+                "aktionLaeuft": "mr_whg",
+                "ueber": "treppenraum"
+              },
+              {
+                "aktionLaeuft": "brand_whg",
+                "ueber": "treppenraum"
+              }
+            ]
+          },
+          {
+            "nicht": {
+              "aktionErledigt": "rauchschutz"
+            }
+          }
+        ]
+      },
       "nachSekunden": 60,
-      "wirkungen": [ { "bereich": "treppenraum", "rauchStufe": 1 }, { "meldung": "Rauch drückt aus der Wohnung in den Treppenraum." } ],
+      "wirkungen": [
+        {
+          "bereich": "treppenraum",
+          "rauchStufe": 1
+        },
+        {
+          "meldung": "Rauch drückt aus der Wohnung in den Treppenraum."
+        }
+      ],
       "grund": "Wohnungstür ohne Rauchschutz offen – Rauch dringt in den Treppenraum."
     },
     {
       "id": "r_fenster_rauch",
-      "wenn": { "alle": [ { "nicht": { "person": "fenster", "status": "gerettet" } }, { "bereich": "treppenraum", "rauchMindestens": 2 } ] },
+      "wenn": {
+        "alle": [
+          {
+            "nicht": {
+              "person": "fenster",
+              "status": "gerettet"
+            }
+          },
+          {
+            "bereich": "treppenraum",
+            "rauchMindestens": 2
+          }
+        ]
+      },
       "nachSekunden": 120,
-      "wirkungen": [ { "person": "fenster", "zustandStufe": 1 } ],
-      "grund": "Verrauchter Treppenraum – Rauch zieht in die Wohnung im 3. OG."
+      "wirkungen": [
+        {
+          "person": "fenster",
+          "zustandStufe": 1
+        }
+      ],
+      "grund": "Verrauchter Treppenraum – Rauch zieht in die Wohnung im 3. OG.",
+      "nurWenn": {
+        "fenster": "da"
+      }
     },
     {
-      "id": "r_fenster_zeit", "wenn": { "nicht": { "person": "fenster", "status": "gerettet" } }, "nachSekunden": 900,
-      "wirkungen": [ { "person": "fenster", "zustand": "schwer" } ],
-      "grund": "Person am Fenster 3. OG nach 15 min noch nicht gerettet."
+      "id": "r_fenster_zeit",
+      "wenn": {
+        "nicht": {
+          "person": "fenster",
+          "status": "gerettet"
+        }
+      },
+      "nachSekunden": 900,
+      "wirkungen": [
+        {
+          "person": "fenster",
+          "zustand": "schwer"
+        }
+      ],
+      "grund": "Person am Fenster 3. OG nach 15 min noch nicht gerettet.",
+      "nurWenn": {
+        "fenster": "da"
+      }
     },
     {
-      "id": "r_feuer", "wenn": { "bereich": "whg", "feuerMindestens": 1 }, "nachSekunden": 480,
-      "wirkungen": [ { "bereich": "whg", "feuerStufe": 1 }, { "bereich": "treppenraum", "rauchStufe": 1 } ],
+      "id": "r_feuer",
+      "wenn": {
+        "bereich": "whg",
+        "feuerMindestens": 1
+      },
+      "nachSekunden": 480,
+      "wirkungen": [
+        {
+          "bereich": "whg",
+          "feuerStufe": 1
+        },
+        {
+          "bereich": "treppenraum",
+          "rauchStufe": 1
+        }
+      ],
       "grund": "Ohne Brandbekämpfung greift das Feuer auf weitere Räume über."
+    },
+    {
+      "id": "r_ueberschlag",
+      "wenn": {
+        "alle": [
+          {
+            "bereich": "whg",
+            "feuerMindestens": 3
+          },
+          {
+            "nicht": {
+              "aktionLaeuft": "brand_whg"
+            }
+          }
+        ]
+      },
+      "nachSekunden": 240,
+      "wirkungen": [
+        {
+          "bereich": "whg_darueber",
+          "feuer": 1
+        },
+        {
+          "bereich": "whg_darueber",
+          "rauch": 2
+        },
+        {
+          "person": "oben",
+          "aktiv": true
+        },
+        {
+          "meldung": "Feuer greift auf die {WHG_DARUEBER} über – eine Bewohnerin ruft am Fenster um Hilfe."
+        }
+      ],
+      "grund": "Ohne Brandbekämpfung greift das Feuer über die Fassade auf die {WHG_DARUEBER} über."
+    },
+    {
+      "id": "r_rauch_darueber",
+      "wenn": {
+        "alle": [
+          {
+            "bereich": "treppenraum",
+            "rauchMindestens": 3
+          },
+          {
+            "nicht": {
+              "person": "oben",
+              "aktiv": true
+            }
+          }
+        ]
+      },
+      "nachSekunden": 120,
+      "wirkungen": [
+        {
+          "bereich": "whg_darueber",
+          "rauch": 2
+        },
+        {
+          "person": "oben",
+          "aktiv": true
+        },
+        {
+          "meldung": "Rauch dringt in die {WHG_DARUEBER} – eine Bewohnerin ruft am Fenster um Hilfe."
+        }
+      ],
+      "grund": "Stark verrauchter Treppenraum – Rauch zieht in die {WHG_DARUEBER}."
+    },
+    {
+      "id": "r_oben",
+      "wenn": {
+        "alle": [
+          {
+            "person": "oben",
+            "aktiv": true
+          },
+          {
+            "nicht": {
+              "person": "oben",
+              "status": "gerettet"
+            }
+          }
+        ]
+      },
+      "nachSekunden": 300,
+      "wirkungen": [
+        {
+          "person": "oben",
+          "zustandStufe": 1
+        }
+      ],
+      "grund": "Bewohnerin der {WHG_DARUEBER} nach 5 min noch nicht gerettet."
+    },
+    {
+      "id": "r_nachbar_ausbreitung",
+      "wenn": {
+        "alle": [
+          {
+            "bereich": "whg_nachbar",
+            "feuerMindestens": 1
+          },
+          {
+            "nicht": {
+              "aktionLaeuft": "brand_nachbar"
+            }
+          }
+        ]
+      },
+      "nachSekunden": 480,
+      "wirkungen": [
+        {
+          "bereich": "whg_nachbar",
+          "feuerStufe": 1
+        },
+        {
+          "bereich": "treppenraum",
+          "rauchStufe": 1
+        }
+      ],
+      "grund": "Ohne Brandbekämpfung breitet sich das Feuer in der {NACHBARWHG} aus."
     }
   ],
-
   "kraefte": {
-    "alarmiert": [ { "typ": "DLK 23/12", "eintreffen": 420 } ],
-    "nachalarm": { "standard": 900, "je": { "LF 20": 600, "HLF 20": 600, "DLK 23/12": 480 } },
-    "rettungsdienst": [ { "id": "rtw1", "typ": "RTW", "eintreffen": 300, "kapazitaet": 1 } ],
-    "rettungsdienstNachalarm": { "eintreffen": 600, "kapazitaet": 1 }
+    "alarmiert": [
+      {
+        "nurWenn": {
+          "dlk": [
+            "normal",
+            "frueh"
+          ]
+        },
+        "typ": "DLK 23/12",
+        "eintreffen": {
+          "$je": "dlk",
+          "normal": 420,
+          "frueh": 300,
+          "keine": 420
+        }
+      }
+    ],
+    "nachalarm": {
+      "standard": 900,
+      "je": {
+        "LF 20": 600,
+        "HLF 20": 600,
+        "DLK 23/12": {
+          "$je": "dlk",
+          "normal": 480,
+          "frueh": 480,
+          "keine": 1200
+        }
+      }
+    },
+    "rettungsdienst": [
+      {
+        "id": "rtw1",
+        "typ": "RTW",
+        "eintreffen": {
+          "$je": "rtw",
+          "normal": 300,
+          "frueh": 240,
+          "spaet": 480
+        },
+        "kapazitaet": 1
+      }
+    ],
+    "rettungsdienstNachalarm": {
+      "eintreffen": 600,
+      "kapazitaet": 1
+    }
   },
-
   "ende": {
     "alle": [
-      { "alleBetroffenen": "uebergeben" },
-      { "bereich": "whg", "feuerHoechstens": 0 },
-      { "bereich": "whg", "gelueftet": true }
+      {
+        "alleBetroffenen": "uebergeben"
+      },
+      {
+        "bereich": "whg",
+        "feuerHoechstens": 0
+      },
+      {
+        "bereich": "whg_nachbar",
+        "feuerHoechstens": 0
+      },
+      {
+        "bereich": "whg_darueber",
+        "feuerHoechstens": 0
+      },
+      {
+        "bereich": "whg",
+        "gelueftet": true
+      }
     ]
   }
 }

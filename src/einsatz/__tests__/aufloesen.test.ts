@@ -63,6 +63,11 @@ describe('aufloesen', () => {
     expect(aufloesen({ wuerfel: W }, { fest: { w1: 'y', w2: 'p' } }).ausgangslage).toEqual(['Wert p']);
   });
 
+  it('ersetzt Platzhalter auch in der Ausgangslage', () => {
+    const roh = { wuerfel: [W[0], { id: 'b', werte: [{ id: 'n', beschreibung: 'Brand im {G}' }, { id: 'm' }] }] };
+    expect(aufloesen(roh, { fest: { w1: 'y', b: 'n' } }).ausgangslage).toEqual(['Brand im 1. OG']);
+  });
+
   it('bildet alle Kombinationen, Grundlage zuerst', () => {
     const k = kombinationen(W);
     expect(k).toHaveLength(6);

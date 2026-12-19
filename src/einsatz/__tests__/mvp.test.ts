@@ -3,6 +3,8 @@ import mvp from '../../../data/szenarien/zimmerbrand-mfh/szenario.json';
 import { auswerten } from '../feedback/auswerten.ts';
 import { befehl, setzeDenkpause, starte, type EinheitWahl } from '../sim/index.ts';
 import { fest, laufe } from './hilfen.ts';
+import { pruefeSzenarioRoh } from '../modell/validierung.ts';
+import { aufloesen, grundlage, wuerfelVon } from '../modell/aufloesen.ts';
 import { FZ } from './test-szenario.ts';
 
 describe('MVP-Szenario: Durchspiel von Alarm bis Feedback', () => {
@@ -70,4 +72,61 @@ describe('MVP-Szenario: Durchspiel von Alarm bis Feedback', () => {
     // Rauchschutz stand vor dem Vorgehen → Treppenraum bleibt rauchfrei, keine Rauch-Verschlechterung
     expect(f.verschlechterungen.map((v) => v.grund)).not.toContain('Wohnungstür ohne Rauchschutz offen – Rauch dringt in den Treppenraum.');
   });
+
+  it('ist in allen Würfelkombinationen gültig', () => {
+    expect(pruefeSzenarioRoh(mvp, FZ).fehler).toEqual([]);
+  });
+
+  it('große Lage: Brand 1. OG rechts, Nachbarwohnung brennt, keine DLK – bis zum Ende spielbar', () => {
+    const s = fest(mvp, { brandwohnung: '1og_rechts', anfang: 'nachbar_brennt', dlk: 'keine', vermisste: 'eins', fenster: 'nicht_da' });
+    expect(s.alarm.meldebild).toContain('1. OG');
+    expect(s.personen.map((p) => p.id)).not.toContain('mutter');
+    expect(s.personen.map((p) => p.id)).not.toContain('fenster');
+    let z = starte(s, FZ, { fahrzeuge: ['HLF 20', 'LF 20'], modus: 'B' });
+    z = befehl(z, { art: 'sicherungstrupp' });
+    for (const a of ['wasser_hydrant', 'mr_whg']) z = befehl(z, { art: 'aktion', aktionId: a });
+    z = laufe(z, 185);
+    for (const a of ['brand_whg', 'brand_nachbar']) z = befehl(z, { art: 'aktion', aktionId: a });
+    expect(z.protokoll.filter((e) => e.art === 'befehl').every((e) => e.ausgefuehrt)).toBe(true);
+    z = laufe(z, 160);
+    expect(z.bereiche.find((b) => b.id === 'whg')!.feuer).toBe(0);
+    expect(z.bereiche.find((b) => b.id === 'whg_nachbar')!.feuer).toBe(0);
+    z = befehl(z, { art: 'aktion', aktionId: 'lueftung' });
+    z = laufe(z, 95);
+    z = befehl(z, { art: 'uebergabe', personId: 'kind' });
+    z = laufe(z, 1);
+    expect(z.beendet?.grund).toBe('endbedingung');
+    const lage = aufloesen(mvp, { fest: { ...grundlage(wuerfelVon(mvp)), brandwohnung: '1og_rechts', anfang: 'nachbar_brennt' } }).ausgangslage.join(' ');
+    expect(lage).toMatch(/1\. OG rechts/);
+    expect(lage).toContain('Die Wohnung 1. OG links brennt schon');
+  });
+
+  it('ohne Brandbekämpfung greift das Feuer auf die Wohnung darüber über', () => {
+    let z = starte(fest(mvp), FZ, { fahrzeuge: ['HLF 20', 'LF 20'], modus: 'B' });
+    z = laufe(z, 730);
+    expect(z.bereiche.find((b) => b.id === 'whg_darueber')!.feuer).toBeGreaterThanOrEqual(1);
+    expect(z.personen.find((p) => p.id === 'oben')!.aktiv).toBe(true);
+    expect(z.protokoll.some((e) => e.art === 'meldung' && e.text.includes('3. OG links'))).toBe(true);
+    z = befehl(z, { art: 'nachalarmRettungsdienst' });
+    z = befehl(z, { art: 'nachalarmRettungsdienst' });
+    z = befehl(z, { art: 'nachalarmRettungsdienst' });
+    z = befehl(z, { art: 'sicherungstrupp' });
+    for (const a of ['wasser_hydrant', 'mr_whg', 'brand_whg', 'mr_3og']) z = befehl(z, { art: 'aktion', aktionId: a });
+    z = laufe(z, 185);
+    for (const a of ['mr_darueber', 'brand_darueber']) z = befehl(z, { art: 'aktion', aktionId: a });
+    z = laufe(z, 320);
+    z = befehl(z, { art: 'aktion', aktionId: 'lueftung' });
+    z = laufe(z, 95);
+    for (const p of ['kind', 'mutter', 'fenster', 'oben']) z = befehl(z, { art: 'uebergabe', personId: p });
+    z = laufe(z, 1);
+    expect(z.beendet?.grund).toBe('endbedingung');
+  });
+
+  it('bei einer vermissten Person spricht niemand von zweien', () => {
+    const s = fest(mvp, { vermisste: 'eins' });
+    expect(s.personen.map((p) => p.id)).not.toContain('mutter');
+    const texte = JSON.stringify(s.personen.flatMap((p) => p.aussagen)) + JSON.stringify(s.aktionen.map((a) => [a.rueckmeldung, a.wege.map((w) => w.rueckmeldung)]));
+    expect(texte).not.toMatch(/die beiden|Frau und Kind/);
+  });
 });
+
