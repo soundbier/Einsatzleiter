@@ -1,7 +1,7 @@
 import { esc } from '../../shared/html.ts';
 import { icon, type IconName } from '../../shared/icons.ts';
 import { pruefe } from '../modell/bedingungen.ts';
-import type { Szenario } from '../modell/typen.ts';
+import { aufloesen, type WuerfelErgebnis } from '../modell/aufloesen.ts';
 import {
   befehl, befehlssatz, betreuerOptionen, einheitName, fahrzeugName, istBeendet, istFrei, mitgliedName, personenAmStandort, restAlarmierung, schritt, setzeDenkpause,
   STAFFEL_S, standardTrupps, starte, ZEUGEN_JE_BETREUER,
@@ -68,6 +68,8 @@ function ausrueckeordnungHtml(wahl: string[]): string {
 /** Baut den Einsatzmodus in `ziel` auf; gibt eine Aufräumfunktion zurück (stoppt die Uhr). */
 export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
   const szenarien = ladeSzenarien();
+  /** zuletzt gespieltes Rohszenario, für „Gleiche Lage nochmal“ */
+  let letztesRoh: unknown;
   let timer: ReturnType<typeof setInterval> | undefined;
   let panorama: Panorama | undefined;
   const stoppe = () => {
@@ -124,7 +126,10 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
   }
 
   // ---------- Alarm ----------
-  function alarm(s: Szenario): void {
+  /** Löst das Rohszenario auf (`festWerte`: gleiche Lage wie zuvor) und zeigt die Alarmierung. */
+  function alarm(roh: unknown, festWerte?: WuerfelErgebnis): void {
+    const { szenario: s, ergebnis, ausgangslage } = aufloesen(roh, { fest: festWerte });
+    letztesRoh = roh;
     const mit = [...restAlarmierung(s.kraefte.alarmiert, wahlFahrzeuge).map((a) => a.typ), ...s.kraefte.rettungsdienst.map((r) => r.typ)];
     ziel.innerHTML = `<main class="alarm">
       <div class="alarm-karte">
@@ -138,7 +143,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
         <button type="button" class="knopf gross breit" data-aktion="ausruecken">${icon('fahrzeug')}Ausrücken</button>
       </div>
     </main>`;
-    ziel.querySelector('[data-aktion="ausruecken"]')!.addEventListener('click', () => szene(starte(s, FAHRZEUGE, { fahrzeuge: [...wahlFahrzeuge], modus: wahlModus })));
+    ziel.querySelector('[data-aktion="ausruecken"]')!.addEventListener('click', () => szene(starte(s, FAHRZEUGE, { fahrzeuge: [...wahlFahrzeuge], modus: wahlModus }, { ergebnis, ausgangslage })));
   }
 
   // ---------- Szene ----------
@@ -412,6 +417,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
         stoppe();
         ziel.innerHTML = feedbackHtml(z);
         ziel.querySelector('[data-aktion="neu"]')!.addEventListener('click', startmenue);
+        ziel.querySelector('[data-aktion="nochmal"]')!.addEventListener('click', () => alarm(letztesRoh, z.wurf.ergebnis));
         return;
       }
       const neu = `${z.protokoll.length}|${z.standort}|${z.personen.map((p) => +p.angesprochen).join('')}`;

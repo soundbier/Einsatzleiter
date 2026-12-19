@@ -1,4 +1,5 @@
 import { PERSON_STATUS, type FahrzeugDaten } from './typen.ts';
+import { aufloesen, kombinationen, wuerfelVon } from './aufloesen.ts';
 
 export interface Pruefergebnis {
   fehler: string[];
@@ -146,6 +147,7 @@ function pruefeBedingung(p: Pruefer, b: unknown, pfad: string, r: Refs): void {
     p.ref(b.person, r.personen, `${pfad}.person`, 'Person');
     if ('status' in b) p.wahl(b, 'status', pfad, PERSON_STATUS);
     else if ('betreut' in b) p.bool(b, 'betreut', pfad);
+    else if ('aktiv' in b) p.bool(b, 'aktiv', pfad);
     else if ('zustandMindestens' in b) p.wahl(b, 'zustandMindestens', pfad, r.zustaende);
     else p.melde(pfad, 'unbekannte Personen-Bedingung');
   } else if (k.includes('bereich') && k.length === 2) {
@@ -173,6 +175,7 @@ function pruefeWirkung(p: Pruefer, w: unknown, pfad: string, r: Refs): void {
     if ('status' in w) p.wahl(w, 'status', pfad, PERSON_STATUS.slice(1));
     else if ('zustand' in w) p.wahl(w, 'zustand', pfad, r.zustaende);
     else if ('zustandStufe' in w) p.zahl(w, 'zustandStufe', pfad, { ganz: true });
+    else if ('aktiv' in w) { if (w.aktiv !== true) p.melde(`${pfad}.aktiv`, 'true erwartet'); }
     else p.melde(pfad, 'unbekannte Personen-Wirkung');
   } else if (k.includes('bereich') && k.length === 2) {
     p.ref(w.bereich, r.bereiche, `${pfad}.bereich`, 'Bereich');
@@ -295,6 +298,7 @@ export function pruefeSzenario(d: unknown, fz: FahrzeugDaten, dateien?: Set<stri
     const status = p.wahl(ps, 'status', pf, PERSON_STATUS);
     p.wahl(ps, 'zustand', pf, zustaende);
     p.bool(ps, 'betreubar', pf);
+    p.bool(ps, 'aktiv', pf, true);
     for (const k of ['marker', 'markerNachRettung']) {
       if (ps[k] === undefined) continue;
       if (p.obj(ps[k], `${pf}.${k}`)) {
@@ -425,5 +429,109 @@ export function pruefeSzenario(d: unknown, fz: FahrzeugDaten, dateien?: Set<stri
   }
 
   pruefeBedingung(p, d.ende, 'ende', r);
+  return p;
+}
+
+// ---------- Würfel (Rohform von szenario.json) ----------
+
+const MAX_KOMBINATIONEN = 5000;
+
+/** Prüft Würfelblock, `nurWenn`, `$je` und Platzhalter in der Rohform. */
+function pruefeWuerfelangaben(p: Pruefer, d: O): void {
+  const wliste = d.wuerfel === undefined ? [] : p.liste(d, 'wuerfel', '');
+  const werteVon = new Map<string, Set<string>>();
+  const namen = new Set<string>();
+  p.eindeutig(wliste.map((w, i) => {
+    const pf = `wuerfel[${i}]`;
+    if (!p.obj(w, pf)) return undefined;
+    const id = p.str(w, 'id', pf);
+    const werte = p.liste(w, 'werte', pf);
+    if (werte.length < 2) p.melde(`${pf}.werte`, 'mindestens 2 Werte erwartet');
+    let ersteTexte: string[] | undefined;
+    const ids = p.eindeutig(werte.map((v, j) => {
+      const pv = `${pf}.werte[${j}]`;
+      if (!p.obj(v, pv)) return undefined;
+      p.zahl(v, 'gewicht', pv, { positiv: true, optional: true });
+      p.str(v, 'beschreibung', pv, true);
+      let texte: string[] = [];
+      if (v.texte !== undefined && p.obj(v.texte, `${pv}.texte`)) {
+        texte = Object.keys(v.texte as O).sort();
+        for (const [k, t] of Object.entries(v.texte as O)) {
+          if (!/^[A-Z0-9_]+$/.test(k)) p.melde(`${pv}.texte.${k}`, 'Name aus A–Z, 0–9, _ erwartet');
+          if (typeof t !== 'string') p.melde(`${pv}.texte.${k}`, 'Text erwartet');
+          namen.add(k);
+        }
+      }
+      if (ersteTexte === undefined) ersteTexte = texte;
+      else if (texte.join() !== ersteTexte.join()) p.melde(`${pv}.texte`, `gleiche Platzhalter wie der erste Wert erwartet (${ersteTexte.join(', ')})`);
+      return p.str(v, 'id', pv);
+    }), `${pf}.werte`);
+    if (id && !werteVon.has(id)) werteVon.set(id, ids);
+    return id;
+  }), 'wuerfel');
+
+  const lauf = (x: unknown, pfad: string, imListe: boolean): void => {
+    if (typeof x === 'string') {
+      for (const m of x.replace(/\{\{|\}\}/g, '').matchAll(/\{([A-Z0-9_]+)\}/g)) {
+        if (!namen.has(m[1])) p.melde(pfad, `unbekannter Platzhalter {${m[1]}}`);
+      }
+      return;
+    }
+    if (Array.isArray(x)) return x.forEach((e, i) => lauf(e, `${pfad}[${i}]`, true));
+    if (!x || typeof x !== 'object') return;
+    const o = x as O;
+    if ('$je' in o) {
+      const w = o.$je;
+      const werte = typeof w === 'string' ? werteVon.get(w) : undefined;
+      if (!werte) p.melde(pfad, `unbekannter Würfel „${String(w)}“ in $je`);
+      else {
+        for (const v of werte) if (!(v in o)) p.melde(pfad, `$je „${w}“ ohne Eintrag für „${v}“`);
+        for (const k of Object.keys(o)) if (k !== '$je' && !werte.has(k)) p.melde(pfad, `$je „${w}“ hat keinen Wert „${k}“`);
+      }
+      for (const [k, v] of Object.entries(o)) if (k !== '$je') lauf(v, pfad, imListe);
+      return;
+    }
+    for (const [k, v] of Object.entries(o)) {
+      const pk = pfad ? `${pfad}.${k}` : k;
+      if (k === 'nurWenn') {
+        if (!imListe) p.melde(pk, 'nur an Listenelementen erlaubt');
+        if (!p.obj(v, pk)) continue;
+        for (const [w, wert] of Object.entries(v as O)) {
+          const werte = werteVon.get(w);
+          if (!werte) { p.melde(pk, `unbekannter Würfel „${w}“`); continue; }
+          for (const e of Array.isArray(wert) ? wert : [wert]) if (typeof e !== 'string' || !werte.has(e)) p.melde(pk, `Würfel „${w}“ hat keinen Wert „${String(e)}“`);
+        }
+      } else if (k !== 'wuerfel') lauf(v, pk, false);
+    }
+  };
+  lauf(d, '', false);
+  wliste.forEach((w, i) => {
+    const werte = (w as O | undefined)?.werte;
+    if (Array.isArray(werte)) werte.forEach((v, j) => lauf((v as O | undefined)?.beschreibung, `wuerfel[${i}].werte[${j}].beschreibung`, false));
+  });
+}
+
+/**
+ * Prüft ein Szenario in Rohform (mit `wuerfel`): erst die Würfelangaben, dann jede Kombination
+ * aufgelöst mit `pruefeSzenario`. Fehler einer Kombination beginnen mit `[würfel=wert, …] `.
+ */
+export function pruefeSzenarioRoh(d: unknown, fz: FahrzeugDaten, dateien?: Set<string>): Pruefergebnis {
+  const wuerfel = wuerfelVon(d);
+  const p = new Pruefer();
+  if (d && typeof d === 'object' && !Array.isArray(d)) pruefeWuerfelangaben(p, d as O);
+  if (p.fehler.length) return p;
+  if (!(d && typeof d === 'object' && 'wuerfel' in d)) return pruefeSzenario(d, fz, dateien);
+  const anzahl = wuerfel.reduce((n, w) => n * w.werte.length, 1);
+  if (anzahl > MAX_KOMBINATIONEN) {
+    p.melde('wuerfel', `zu viele Kombinationen (${anzahl}, höchstens ${MAX_KOMBINATIONEN})`);
+    return p;
+  }
+  const gesehen = new Set<string>();
+  for (const k of kombinationen(wuerfel)) {
+    const r = pruefeSzenario(aufloesen(d, { fest: k }).szenario, fz, dateien);
+    const praefix = `[${Object.entries(k).map(([w, v]) => `${w}=${v}`).join(', ')}] `;
+    for (const f of r.fehler) if (!gesehen.has(f)) gesehen.add(f), p.fehler.push(praefix + f);
+    for (const h of r.hinweise) if (!gesehen.has(h)) gesehen.add(h), p.hinweise.push(praefix + h);
+  }
   return p;
 }

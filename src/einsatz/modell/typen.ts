@@ -35,6 +35,7 @@ export type Bedingung =
   | { person: string; status: PersonStatus }
   | { person: string; betreut: boolean }
   | { person: string; zustandMindestens: string }
+  | { person: string; aktiv: boolean }
   | { bereich: string; feuerHoechstens: number }
   | { bereich: string; feuerMindestens: number }
   | { bereich: string; rauchHoechstens: number }
@@ -50,6 +51,7 @@ export type Wirkung =
   | { person: string; status: Exclude<PersonStatus, 'verborgen'> }
   | { person: string; zustand: string }
   | { person: string; zustandStufe: number }
+  | { person: string; aktiv: true }
   | { bereich: string; feuer: number }
   | { bereich: string; feuerStufe: number }
   | { bereich: string; rauch: number }
@@ -105,6 +107,8 @@ export interface Person {
   status: PersonStatus;
   zustand: string;
   betreubar: boolean;
+  /** false: gehört erst zur Lage, wenn eine Wirkung `{ person, aktiv: true }` sie aktiviert (Standard true) */
+  aktiv?: boolean;
   marker?: Marker;
   markerNachRettung?: Marker;
   aussagen: { text: string; wichtig: boolean }[];

@@ -1,7 +1,7 @@
 // Prüft data/fahrzeuge.json und alle data/szenarien/*/szenario.json.
 // Aufruf: node scripts/pruefe-inhalte.ts [datenordner]
 import { readdirSync, readFileSync } from 'node:fs';
-import { pruefeFahrzeuge, pruefeSzenario } from '../src/einsatz/modell/validierung.ts';
+import { pruefeFahrzeuge, pruefeSzenarioRoh } from '../src/einsatz/modell/validierung.ts';
 import type { FahrzeugDaten } from '../src/einsatz/modell/typen.ts';
 
 const basis = process.argv[2] ?? 'data';
@@ -42,7 +42,7 @@ if (fz !== undefined) {
       const pfad = `${ordner}/szenario.json`;
       const s = lies(pfad);
       if (s === undefined) continue;
-      const r2 = pruefeSzenario(s, fz as FahrzeugDaten, new Set(dateienIn(ordner)));
+      const r2 = pruefeSzenarioRoh(s, fz as FahrzeugDaten, new Set(dateienIn(ordner)));
       if ((s as { id?: unknown }).id !== e.name) r2.fehler.push(`id: muss dem Ordnernamen „${e.name}“ entsprechen`);
       bericht(pfad, r2.fehler, r2.hinweise);
     }

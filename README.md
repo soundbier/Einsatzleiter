@@ -32,11 +32,15 @@ npm run build
 npm test
 ```
 
+## Würfel in Szenarien
+
+Ein Szenario kann im Block `wuerfel` festlegen, was bei jedem Alarm ausgewürfelt wird (Brandort, Vermisste, Eintreffzeiten …). Elemente gelten mit `nurWenn` nur für bestimmte Werte, `$je` wählt einen Wert je Würfel, `{PLATZHALTER}` ersetzt Text. `npm run pruefen` prüft jede Würfelkombination. Details: [docs/design.md](docs/design.md), Abschnitt 12.
+
 ## Panoramen und Overlays
 
 Bilder liegen je Szenario unter `data/szenarien/<id>/bilder/` (equirectangular, 2:1, z. B. 4096 × 2048, JPEG) und `overlays/` (transparente PNG) und werden in `szenario.json` relativ eingetragen. `npm run pruefen` meldet fehlende Angaben oder Dateien als Fehler.
 
-Die Bilder des MVP-Szenarios sind Platzhalter, erzeugt mit `python3 tools/platzhalter/erzeuge_platzhalter.py` (Pillow nötig). Am Horizont steht eine yaw-Skala, die beim Setzen von Markern hilft.
+Die Bilder von `zimmerbrand-mfh` sind echte Panoramen mit fest eingezeichnetem Brand (2. OG links) und Person am Fenster (Rückseite); diese beiden Würfel sind deshalb festgelegt. `python3 tools/platzhalter/erzeuge_platzhalter.py` (Pillow nötig) erzeugt Platzhalter mit yaw-Skala nach `tools/platzhalter/ausgabe/` (nicht eingecheckt).
 
 Eigene Panoramen aus Blender (≥ 4.0, Cycles):
 

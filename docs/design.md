@@ -205,6 +205,7 @@ Wird in `voraussetzung`, Regeln (`wenn`) und `ende` verwendet:
 { "person": "p1", "status": "uebergeben" }   Status ≥ angegebener (Reihenfolge: verborgen < sichtbar < gefunden < gerettet < uebergeben)
 { "person": "p1", "betreut": true }
 { "person": "p1", "zustandMindestens": "kritisch" }
+{ "person": "p1", "aktiv": true }               Person gehört zur Lage (siehe Abschnitt 12)
 { "bereich": "whg", "feuerHoechstens": 0 }
 { "bereich": "whg", "rauchMindestens": 2 }
 { "bereich": "whg", "gelueftet": true }
@@ -222,6 +223,7 @@ Wird in `voraussetzung`, Regeln (`wenn`) und `ende` verwendet:
 { "person": "p1", "status": "gefunden" | "gerettet" | "sichtbar" }
 { "person": "p1", "zustand": "kritisch" }
 { "person": "p1", "zustandStufe": +1 }
+{ "person": "p1", "aktiv": true }               Person kommt zur Lage hinzu (z. B. bei Ausbreitung)
 { "bereich": "whg", "feuer": 0 }   { "bereich": "flur", "rauchStufe": +1 }
 { "bereich": "whg", "gelueftet": true }
 { "meldung": "Text für das Funk-/Meldungsprotokoll" }
@@ -550,3 +552,16 @@ Karteikarte (frei): Frage → [Antwort aufdecken] → Musterlösung → [gewusst
 - **Bedienung:** Wegpfeil anklicken = Punkt wechseln; Person anklicken = ansprechen und Popup mit Aussagen sowie „Betreuung zuweisen“/„Übergabe“ öffnen. Die Lagebeschreibung bleibt als aufklappbarer Text unter dem Panorama (Alternativtext).
 - **Ohne WebGL** fällt die Szene auf die Text-Erkundung aus Phase 3 zurück.
 - **`three`** ist in Photo Sphere Viewer 5.15 eine reguläre Abhängigkeit von `@photo-sphere-viewer/core` und wird nicht separat in `package.json` geführt.
+
+## 12. Würfel und wachsende Lagen
+
+Spezifikation: `docs/superpowers/specs/2026-12-19-zufall-und-ausbreitung-design.md`.
+
+- **Rohform:** `szenario.json` darf einen Block `wuerfel` enthalten: `[{ id, werte: [{ id, gewicht?, beschreibung?, texte? }] }]`. Der erste Wert jedes Würfels ist die Grundlage (heutige Lage). `texte` liefert Platzhalter; alle Werte eines Würfels nennen dieselben Namen.
+- **`nurWenn`** an Listenelementen: `{ "würfel": "wert" | ["wert", …] }`, alle Würfel müssen passen. Nicht passende Elemente entfallen. Gleiche IDs sind erlaubt, wenn sie sich gegenseitig ausschließen.
+- **`$je`** für beliebige Werte: `{ "$je": "würfel", "<wert>": …, … }`, jeder Wert muss vorkommen.
+- **`{NAME}`** in Zeichenketten (auch in `beschreibung`) wird durch den Text des gewürfelten Werts ersetzt; `{{`/`}}` für geschweifte Klammern.
+- **Auflösen** (`src/einsatz/modell/aufloesen.ts`): beim Alarm wird gewürfelt und ein normales `Szenario` erzeugt; Simulation und Oberfläche kennen keine Würfel. Der Zustand trägt `wurf` (Ergebnis und Ausgangslage).
+- **Prüfung:** `pruefeSzenarioRoh` prüft Würfelangaben und jede Kombination (höchstens 5000) mit `pruefeSzenario`; Fehler einer Kombination beginnen mit `[würfel=wert, …]`.
+- **Personen mit `aktiv: false`** gehören erst zur Lage, wenn eine Regel `{ "person": "x", "aktiv": true }` wirkt (z. B. Bewohner der Wohnung darüber bei Ausbreitung). Vorher keine Marker, keine Befehle, nicht in `alleBetroffenen` und nicht im Feedback.
+- **Feedback:** Karte „Ausgangslage diesmal“ mit den Beschreibungen der gewürfelten Werte; Knopf „Gleiche Lage nochmal“ startet mit demselben Würfelergebnis.

@@ -2,6 +2,8 @@ import type { EndeGrund, Ereignis, Zustand } from '../sim/zustand.ts';
 
 export interface Feedback {
   titel: string;
+  /** gewürfelte Ausgangslage (keine Bewertung) */
+  ausgangslage: string[];
   dauer: number;
   grund: EndeGrund | null;
   personen: {
@@ -35,15 +37,19 @@ export function auswerten(z: Zustand): Feedback {
   const pausen = [...z.denkpausen, ...(z.denkpause.aktiv ? [{ von: z.denkpause.seit, bis: z.zeit }] : [])];
 
   // Erkundung: nur Personen, die man überhaupt ansprechen konnte (nicht verborgen geblieben)
-  const erreichbar = s.personen.filter((p) => z.personen.find((x) => x.id === p.id)!.status !== 'verborgen' && (p.marker || p.markerNachRettung));
+  const erreichbar = s.personen.filter((p) => {
+    const st = z.personen.find((x) => x.id === p.id)!;
+    return st.aktiv && st.status !== 'verborgen' && (p.marker || p.markerNachRettung);
+  });
   const angesprochen = erreichbar.filter((p) => z.personen.find((x) => x.id === p.id)!.angesprochen);
   const wichtig = (ps: typeof erreichbar) => ps.reduce((n, p) => n + p.aussagen.filter((a) => a.wichtig).length, 0);
 
   return {
     titel: s.titel,
+    ausgangslage: z.wurf.ausgangslage,
     dauer: z.zeit,
     grund: z.beendet?.grund ?? null,
-    personen: z.personen.map((p) => ({
+    personen: z.personen.filter((p) => p.aktiv).map((p) => ({
       name: p.name, art: p.art, status: p.status, zustand: p.zustand,
       gefundenUm: p.gefundenUm, gerettetUm: p.gerettetUm, uebergebenUm: p.uebergebenUm,
     })),

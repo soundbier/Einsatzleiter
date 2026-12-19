@@ -234,7 +234,7 @@ function pruefeEnde(z: Zustand): void {
 export function personenAmStandort(z: Zustand) {
   return z.szenario.personen.filter((p) => {
     const s = z.personen.find((x) => x.id === p.id)!;
-    if (s.status === 'verborgen' || s.status === 'uebergeben') return false;
+    if (!s.aktiv || s.status === 'verborgen' || s.status === 'uebergeben') return false;
     return personMarker(s, p)?.punkt === z.standort;
   });
 }
@@ -257,7 +257,7 @@ export function befehl(alt: Zustand, b: Befehl): Zustand {
       const wer = m ? mitgliedName(z, m.id) : 'Niemand';
       const text = `${wer}: Betreuung ${daten?.name ?? b.personId}`;
       const nein = (antwort: string) => eingebaut(z, text, wer, 'Betreuung', false, antwort);
-      if (!p || !daten?.betreubar || p.status === 'verborgen' || p.status === 'uebergeben') nein('Diese Person kann nicht betreut werden.');
+      if (!p || !p.aktiv || !daten?.betreubar || p.status === 'verborgen' || p.status === 'uebergeben') nein('Diese Person kann nicht betreut werden.');
       else if (p.betreut) nein(`${daten.name} wird bereits betreut.`);
       else if (!m) nein('Keine freie Einsatzkraft für die Betreuung.');
       else if (!optionen.some((o) => o.id === m.id)) {
@@ -281,7 +281,7 @@ export function befehl(alt: Zustand, b: Befehl): Zustand {
       const p = z.personen.find((x) => x.id === b.personId);
       const rd = z.externe.find((e) => e.vorOrt && e.belegt < e.kapazitaet);
       const text = `Übergabe ${p?.name ?? b.personId} an den Rettungsdienst`;
-      if (!p || p.status !== 'gerettet') eingebaut(z, text, 'Rettungsdienst', 'Übergabe', false, 'Übergabe nur für gerettete Personen möglich.');
+      if (!p || !p.aktiv || p.status !== 'gerettet') eingebaut(z, text, 'Rettungsdienst', 'Übergabe', false, 'Übergabe nur für gerettete Personen möglich.');
       else if (!rd) eingebaut(z, text, 'Rettungsdienst', 'Übergabe', false, 'Kein Rettungsmittel mit freier Kapazität vor Ort.');
       else {
         rd.belegt++;

@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { lage } from '../sim/zustand.ts';
+import { pruefe } from '../modell/bedingungen.ts';
+import { pruefeSzenario } from '../modell/validierung.ts';
+import { personenAmStandort } from '../sim/engine.ts';
 import { auswerten } from '../feedback/auswerten.ts';
 import { befehl, istBeendet, setzeDenkpause, starte, type Zustand } from '../sim/index.ts';
 import { restAlarmierung } from '../sim/zustand.ts';
@@ -241,5 +245,64 @@ describe('Ausrückeordnung', () => {
 
   it('leere Auswahl wirft', () => {
     expect(() => mit([])).toThrow();
+  });
+});
+
+describe('Personen, die erst später zur Lage gehören (aktiv)', () => {
+  const mitSpaet = () => {
+    const s = testSzenario();
+    s.personen.push({
+      id: 'spaet', name: 'Bewohner oben', art: 'betroffener', status: 'sichtbar', zustand: 'leicht', betreubar: true, aktiv: false,
+      marker: { punkt: 'a', yaw: 2, pitch: 0 }, aussagen: [{ text: 'Hilfe!', wichtig: true }],
+    });
+    s.regeln.push({ id: 'r_aktiv', wenn: { bereich: 'raum', feuerMindestens: 1 }, nachSekunden: 10, wirkungen: [{ person: 'spaet', aktiv: true }], grund: 'Feuer greift über.' });
+    return starte(s, FZ, { fahrzeuge: ['LF 20'], modus: 'B' });
+  };
+
+  it('blockiert alleBetroffenen nicht, solange inaktiv', () => {
+    const z = mitSpaet();
+    z.personen.find((p) => p.id === 'v1')!.status = 'uebergeben';
+    expect(pruefe({ alleBetroffenen: 'uebergeben' }, lage(z))).toBe(true);
+    expect(pruefe({ person: 'spaet', aktiv: true }, lage(z))).toBe(false);
+  });
+
+  it('erscheint erst nach Aktivierung am Standort und in der Auswertung', () => {
+    let z = mitSpaet();
+    expect(personenAmStandort(z).map((p) => p.id)).not.toContain('spaet');
+    expect(auswerten(z).personen.map((p) => p.name)).not.toContain('Bewohner oben');
+    z = laufe(z, 11);
+    expect(pruefe({ person: 'spaet', aktiv: true }, lage(z))).toBe(true);
+    expect(personenAmStandort(z).map((p) => p.id)).toContain('spaet');
+    expect(auswerten(z).personen.map((p) => p.name)).toContain('Bewohner oben');
+  });
+
+  it('nimmt keine Befehle für inaktive Personen an', () => {
+    let z = mitSpaet();
+    z = befehl(z, { art: 'ansprechen', personId: 'spaet' });
+    expect(z.personen.find((p) => p.id === 'spaet')!.angesprochen).toBe(false);
+    z = befehl(z, { art: 'betreuung', personId: 'spaet' });
+    expect(z.personen.find((p) => p.id === 'spaet')!.betreut).toBe(false);
+    z.personen.find((p) => p.id === 'spaet')!.status = 'gerettet';
+    z = laufe(z, 5);
+    z = befehl(z, { art: 'uebergabe', personId: 'spaet' });
+    expect(z.personen.find((p) => p.id === 'spaet')!.status).toBe('gerettet');
+  });
+
+  it('Validierung erlaubt nur aktiv: true als Wirkung', () => {
+    const s = testSzenario() as unknown as Record<string, any>;
+    s.personen[1].aktiv = false;
+    s.regeln[0].wirkungen = [{ person: 'v1', aktiv: false }];
+    expect(pruefeSzenario(s, FZ).fehler).toEqual(['regeln[0].wirkungen[0].aktiv: true erwartet']);
+  });
+});
+
+describe('Würfelergebnis im Zustand', () => {
+  it('übernimmt die Ausgangslage ins Feedback', () => {
+    const z = starte(testSzenario(), FZ, { fahrzeuge: ['LF 20'], modus: 'B' }, { ergebnis: { a: 'x' }, ausgangslage: ['Brand 1. OG'] });
+    expect(z.wurf.ergebnis).toEqual({ a: 'x' });
+    expect(auswerten(z).ausgangslage).toEqual(['Brand 1. OG']);
+  });
+  it('ohne Wurf ist die Ausgangslage leer', () => {
+    expect(auswerten(neu()).ausgangslage).toEqual([]);
   });
 });
