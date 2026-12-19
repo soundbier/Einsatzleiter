@@ -2,23 +2,125 @@
   "schemaVersion": 1,
   "id": "kellerbrand-gewerbe",
   "titel": "Kellerbrand, Gewerbeeinheit, starke Rauchentwicklung",
+  "wuerfel": [
+    {
+      "id": "vermisst",
+      "werte": [
+        {
+          "id": "ja",
+          "gewicht": 7,
+          "beschreibung": "Ein Mitarbeiter wird im Keller vermisst."
+        },
+        {
+          "id": "nein",
+          "gewicht": 3,
+          "beschreibung": "Alle Mitarbeiter haben den Keller verlassen."
+        }
+      ]
+    },
+    {
+      "id": "fundort",
+      "werte": [
+        {
+          "id": "lager",
+          "texte": {
+            "FUNDORT": "im Lagerraum hinten"
+          }
+        },
+        {
+          "id": "werkstatt",
+          "texte": {
+            "FUNDORT": "in der Werkstatt neben der Treppe"
+          }
+        },
+        {
+          "id": "heizraum",
+          "texte": {
+            "FUNDORT": "im Heizraum am Ende des Gangs"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gefahrstoff",
+      "werte": [
+        {
+          "id": "keiner",
+          "gewicht": 2
+        },
+        {
+          "id": "gasflaschen",
+          "gewicht": 1,
+          "beschreibung": "Im Keller lagern Propangasflaschen."
+        },
+        {
+          "id": "loesemittel",
+          "gewicht": 1,
+          "beschreibung": "Im Keller lagern Lösemittel – das Feuer breitet sich schneller aus."
+        }
+      ]
+    },
+    {
+      "id": "eg_rauch",
+      "werte": [
+        {
+          "id": "leicht",
+          "texte": {
+            "EG_LAGE": "Im Erdgeschoss riecht es nach Rauch."
+          }
+        },
+        {
+          "id": "stark",
+          "beschreibung": "Das Erdgeschoss ist schon zu Beginn stark verraucht.",
+          "texte": {
+            "EG_LAGE": "Auch aus den Fenstern im Erdgeschoss dringt Rauch."
+          }
+        }
+      ]
+    },
+    {
+      "id": "hlf",
+      "werte": [
+        {
+          "id": "normal"
+        },
+        {
+          "id": "spaet",
+          "beschreibung": "Das mitalarmierte HLF trifft erst nach 5 Minuten ein."
+        }
+      ]
+    }
+  ],
   "alarm": {
     "stichwort": "F2 – Kellerbrand, unklare Lage",
     "meldebild": "Dichter Rauch aus Lichtschächten, Hausmeister vor Ort",
     "adresse": "Industrieweg 8"
   },
   "maxSpielzeit": 3600,
-  "zustaende": ["unverletzt", "leicht", "schwer", "kritisch"],
+  "zustaende": [
+    "unverletzt",
+    "leicht",
+    "schwer",
+    "kritisch"
+  ],
   "punkte": [
     {
       "id": "hof",
       "name": "Innenhof und Zufahrt",
       "bild": "bilder/hof.jpg",
       "start": true,
-      "blick": { "yaw": 0, "pitch": 0 },
-      "beschreibung": "Gewerbegebäude mit EG und zwei Obergeschossen. Aus den Kellerlichtschächten steigt dunkler Rauch. Überflurhydrant links neben der Zufahrt.",
+      "blick": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "beschreibung": "Gewerbegebäude mit EG und zwei Obergeschossen. Aus den Kellerlichtschächten steigt dunkler Rauch. {EG_LAGE} Überflurhydrant links neben der Zufahrt.",
       "verbindungen": [
-        { "ziel": "kellerabgang", "label": "Zum Kellerabgang", "yaw": 0.6, "pitch": -0.1 }
+        {
+          "ziel": "kellerabgang",
+          "label": "Zum Kellerabgang",
+          "yaw": 0.6,
+          "pitch": -0.1
+        }
       ]
     },
     {
@@ -27,13 +129,34 @@
       "bild": "bilder/kellerabgang.jpg",
       "beschreibung": "Stahltür zum Keller steht leicht offen, starker Brandgeruch. Der Hausmeister wartet am Geländer.",
       "verbindungen": [
-        { "ziel": "hof", "label": "Zurück in den Hof", "yaw": 3.14, "pitch": -0.1 }
+        {
+          "ziel": "hof",
+          "label": "Zurück in den Hof",
+          "yaw": 3.14,
+          "pitch": -0.1
+        }
       ]
     }
   ],
   "bereiche": [
-    { "id": "keller", "name": "Kellergeschoss", "feuer": 2, "rauch": 3, "gelueftet": false },
-    { "id": "eg", "name": "Erdgeschoss", "feuer": 0, "rauch": 1, "gelueftet": false }
+    {
+      "id": "keller",
+      "name": "Kellergeschoss",
+      "feuer": 2,
+      "rauch": 3,
+      "gelueftet": false
+    },
+    {
+      "id": "eg",
+      "name": "Erdgeschoss",
+      "feuer": 0,
+      "rauch": {
+        "$je": "eg_rauch",
+        "leicht": 1,
+        "stark": 2
+      },
+      "gelueftet": false
+    }
   ],
   "overlays": [
     {
@@ -45,7 +168,10 @@
       "hoehe": 180,
       "yaw": 0.1,
       "pitch": -0.2,
-      "sichtbarWenn": { "bereich": "keller", "rauchMindestens": 1 }
+      "sichtbarWenn": {
+        "bereich": "keller",
+        "rauchMindestens": 1
+      }
     },
     {
       "punkt": "kellerabgang",
@@ -56,7 +182,38 @@
       "hoehe": 180,
       "yaw": 0,
       "pitch": 0.1,
-      "sichtbarWenn": { "bereich": "keller", "rauchMindestens": 2 }
+      "sichtbarWenn": {
+        "bereich": "keller",
+        "rauchMindestens": 2
+      }
+    },
+    {
+      "nurWenn": {
+        "gefahrstoff": "gasflaschen"
+      },
+      "punkt": "kellerabgang",
+      "art": "gefahr",
+      "text": "Warnschild an der Kellertür: Druckgasflaschen",
+      "bild": "overlays/gefahr.png",
+      "breite": 120,
+      "hoehe": 120,
+      "yaw": 0.6,
+      "pitch": 0.05,
+      "sichtbarWenn": null
+    },
+    {
+      "nurWenn": {
+        "gefahrstoff": "loesemittel"
+      },
+      "punkt": "kellerabgang",
+      "art": "gefahr",
+      "text": "Warnschild an der Kellertür: entzündbare Flüssigkeiten",
+      "bild": "overlays/gefahr.png",
+      "breite": 120,
+      "hoehe": 120,
+      "yaw": 0.6,
+      "pitch": 0.05,
+      "sichtbarWenn": null
     }
   ],
   "personen": [
@@ -67,9 +224,44 @@
       "status": "sichtbar",
       "zustand": "unverletzt",
       "betreubar": true,
-      "marker": { "punkt": "kellerabgang", "yaw": -0.5, "pitch": -0.05 },
+      "marker": {
+        "punkt": "kellerabgang",
+        "yaw": -0.5,
+        "pitch": -0.05
+      },
       "aussagen": [
-        { "text": "Im Lagerraum hinten hat ein Kollege noch kurz vor dem Rauch gearbeitet.", "wichtig": true }
+        {
+          "nurWenn": {
+            "vermisst": "ja"
+          },
+          "text": "Ein Kollege hat {FUNDORT} gearbeitet, kurz bevor der Rauch kam. Ich habe ihn nicht rauskommen sehen.",
+          "wichtig": true
+        },
+        {
+          "nurWenn": {
+            "vermisst": "nein"
+          },
+          "text": "Alle Kollegen sind draußen, ich habe am Sammelplatz durchgezählt.",
+          "wichtig": true
+        },
+        {
+          "nurWenn": {
+            "gefahrstoff": "gasflaschen"
+          },
+          "text": "Unten lagern auch Propangasflaschen für die Stapler.",
+          "wichtig": true
+        },
+        {
+          "nurWenn": {
+            "gefahrstoff": "loesemittel"
+          },
+          "text": "Im Keller stehen Kanister mit Verdünnung und Lack.",
+          "wichtig": true
+        },
+        {
+          "text": "Der Rauchmelder ging vor etwa zehn Minuten los.",
+          "wichtig": false
+        }
       ]
     },
     {
@@ -79,10 +271,20 @@
       "status": "verborgen",
       "zustand": "leicht",
       "betreubar": true,
-      "markerNachRettung": { "punkt": "hof", "yaw": -0.8, "pitch": -0.1 },
+      "markerNachRettung": {
+        "punkt": "hof",
+        "yaw": -0.8,
+        "pitch": -0.1
+      },
       "aussagen": [
-        { "text": "Der Strom ist sofort ausgefallen, ich habe den Ausgang nicht gefunden.", "wichtig": true }
-      ]
+        {
+          "text": "Der Strom ist sofort ausgefallen, ich habe den Ausgang nicht gefunden.",
+          "wichtig": true
+        }
+      ],
+      "nurWenn": {
+        "vermisst": "ja"
+      }
     }
   ],
   "aktionen": [
@@ -92,12 +294,31 @@
       "ziel": "Hydrant im Hof",
       "einheit": "trupp",
       "standardEinheit": "schlauchtrupp",
-      "mittel": { "erforderlich": ["standrohr", "b-schlauch"], "optionen": ["standrohr", "b-schlauch"] },
-      "wege": [{ "id": "hofweg", "label": "über den Hof", "dauer": 90 }],
+      "mittel": {
+        "erforderlich": [
+          "standrohr",
+          "b-schlauch"
+        ],
+        "optionen": [
+          "standrohr",
+          "b-schlauch"
+        ]
+      },
+      "wege": [
+        {
+          "id": "hofweg",
+          "label": "über den Hof",
+          "dauer": 90
+        }
+      ],
       "standardWeg": "hofweg",
       "voraussetzung": null,
       "rueckmeldungWennNicht": null,
-      "wirkungen": [{ "meldung": "Wasserversorgung sichergestellt." }],
+      "wirkungen": [
+        {
+          "meldung": "Wasserversorgung sichergestellt."
+        }
+      ],
       "rueckmeldung": "Schlauchtrupp: Wasserversorgung steht.",
       "nachEnde": "frei",
       "knopf": "Wasserversorgung aufbauen"
@@ -108,16 +329,44 @@
       "ziel": "Kellergeschoss",
       "einheit": "trupp",
       "standardEinheit": "angriffstrupp",
-      "mittel": { "erforderlich": ["pa"], "optionen": ["pa", "wbk", "c-rohr"] },
+      "mittel": {
+        "erforderlich": [
+          "pa"
+        ],
+        "optionen": [
+          "pa",
+          "wbk",
+          "c-rohr"
+        ]
+      },
       "innenangriff": true,
-      "wege": [{ "id": "abgang", "label": "über den Kellerabgang", "dauer": 180 }],
+      "wege": [
+        {
+          "id": "abgang",
+          "label": "über den Kellerabgang",
+          "dauer": {
+            "$je": "fundort",
+            "lager": 180,
+            "werkstatt": 150,
+            "heizraum": 240
+          }
+        }
+      ],
       "standardWeg": "abgang",
       "voraussetzung": null,
       "rueckmeldungWennNicht": null,
-      "wirkungen": [{ "person": "mitarbeiter", "status": "gerettet" }],
-      "rueckmeldung": "Angriffstrupp: Mitarbeiter gerettet.",
+      "wirkungen": [
+        {
+          "person": "mitarbeiter",
+          "status": "gerettet"
+        }
+      ],
+      "rueckmeldung": "Angriffstrupp: Mitarbeiter {FUNDORT} gefunden und ins Freie gebracht.",
       "nachEnde": "frei",
-      "knopf": "Menschenrettung Keller"
+      "knopf": "Menschenrettung Keller",
+      "nurWenn": {
+        "vermisst": "ja"
+      }
     },
     {
       "id": "brand_keller",
@@ -125,36 +374,177 @@
       "ziel": "Kellergeschoss",
       "einheit": "trupp",
       "standardEinheit": "wassertrupp",
-      "mittel": { "erforderlich": ["pa", "c-rohr"], "optionen": ["pa", "c-rohr", "wbk"] },
+      "mittel": {
+        "erforderlich": [
+          "pa",
+          "c-rohr"
+        ],
+        "optionen": [
+          "pa",
+          "c-rohr",
+          "wbk"
+        ]
+      },
       "innenangriff": true,
-      "wege": [{ "id": "abgang", "label": "über den Kellerabgang", "dauer": 160 }],
+      "wege": [
+        {
+          "id": "abgang",
+          "label": "über den Kellerabgang",
+          "dauer": 160
+        }
+      ],
       "standardWeg": "abgang",
       "voraussetzung": null,
       "rueckmeldungWennNicht": null,
       "wirkungen": [
-        { "bereich": "keller", "feuer": 0 },
-        { "meldung": "Feuer im Keller gelöscht." }
+        {
+          "bereich": "keller",
+          "feuer": 0
+        },
+        {
+          "meldung": "Feuer im Keller gelöscht."
+        }
       ],
       "rueckmeldung": "Wassertrupp: Feuer aus.",
       "nachEnde": "gebunden",
       "knopf": "Brandbekämpfung Keller"
     },
     {
+      "nurWenn": {
+        "gefahrstoff": "gasflaschen"
+      },
+      "id": "kuehlen",
+      "auftrag": "Kühlen",
+      "ziel": "Gasflaschen im Keller",
+      "einheit": "trupp",
+      "standardEinheit": "angriffstrupp",
+      "mittel": {
+        "erforderlich": [
+          "pa",
+          "c-rohr"
+        ],
+        "optionen": [
+          "pa",
+          "c-rohr",
+          "wbk"
+        ]
+      },
+      "innenangriff": true,
+      "wege": [
+        {
+          "id": "abgang",
+          "label": "über den Kellerabgang",
+          "dauer": 60
+        }
+      ],
+      "standardWeg": "abgang",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [
+        {
+          "meldung": "Gasflaschen werden mit einem C-Rohr gekühlt."
+        }
+      ],
+      "rueckmeldung": "Angriffstrupp: Gasflaschen gefunden, wir kühlen.",
+      "nachEnde": "gebunden",
+      "knopf": "Gasflaschen kühlen"
+    },
+    {
+      "id": "brand_eg",
+      "auftrag": "Brandbekämpfung",
+      "ziel": "Erdgeschoss",
+      "einheit": "trupp",
+      "standardEinheit": "schlauchtrupp",
+      "mittel": {
+        "erforderlich": [
+          "pa",
+          "c-rohr"
+        ],
+        "optionen": [
+          "pa",
+          "c-rohr",
+          "wbk"
+        ]
+      },
+      "innenangriff": true,
+      "wege": [
+        {
+          "id": "treppenraum",
+          "label": "über den Haupteingang",
+          "dauer": 120
+        }
+      ],
+      "standardWeg": "treppenraum",
+      "voraussetzung": {
+        "bereich": "eg",
+        "feuerMindestens": 1
+      },
+      "rueckmeldungWennNicht": "Im Erdgeschoss brennt es nicht.",
+      "wirkungen": [
+        {
+          "bereich": "eg",
+          "feuer": 0
+        },
+        {
+          "meldung": "Feuer im Erdgeschoss gelöscht."
+        }
+      ],
+      "rueckmeldung": "Schlauchtrupp: Feuer im Erdgeschoss aus.",
+      "nachEnde": "gebunden",
+      "knopf": "Brandbekämpfung Erdgeschoss"
+    },
+    {
       "id": "lueftung_eg",
       "auftrag": "Überdrucklüftung",
       "ziel": "Erdgeschoss und Keller",
       "einheit": "person",
-      "mittel": { "erforderlich": ["luefter"], "optionen": ["luefter"] },
-      "wege": [{ "id": "eingang", "label": "am Kellerabgang", "dauer": 90 }],
+      "mittel": {
+        "erforderlich": [
+          "luefter"
+        ],
+        "optionen": [
+          "luefter"
+        ]
+      },
+      "wege": [
+        {
+          "id": "eingang",
+          "label": "am Kellerabgang",
+          "dauer": 90
+        }
+      ],
       "standardWeg": "eingang",
       "amEingang": true,
-      "voraussetzung": { "bereich": "keller", "feuerHoechstens": 0 },
+      "voraussetzung": {
+        "alle": [
+          {
+            "bereich": "keller",
+            "feuerHoechstens": 0
+          },
+          {
+            "bereich": "eg",
+            "feuerHoechstens": 0
+          }
+        ]
+      },
       "rueckmeldungWennNicht": "Erst löschen, dann lüften.",
       "wirkungen": [
-        { "bereich": "keller", "gelueftet": true },
-        { "bereich": "keller", "rauch": 0 },
-        { "bereich": "eg", "gelueftet": true },
-        { "bereich": "eg", "rauch": 0 }
+        {
+          "bereich": "keller",
+          "gelueftet": true
+        },
+        {
+          "bereich": "keller",
+          "rauch": 0
+        },
+        {
+          "bereich": "eg",
+          "gelueftet": true
+        },
+        {
+          "bereich": "eg",
+          "rauch": 0
+        }
       ],
       "rueckmeldung": "Lüfter in Betrieb, Bereiche rauchfrei.",
       "nachEnde": "frei",
@@ -164,30 +554,167 @@
   "regeln": [
     {
       "id": "r_mitarbeiter",
-      "wenn": { "nicht": { "person": "mitarbeiter", "status": "gerettet" } },
+      "wenn": {
+        "nicht": {
+          "person": "mitarbeiter",
+          "status": "gerettet"
+        }
+      },
       "nachSekunden": 300,
-      "wirkungen": [{ "person": "mitarbeiter", "zustandStufe": 1 }],
-      "grund": "Verlängerte Exposition im verrauchten Keller."
+      "wirkungen": [
+        {
+          "person": "mitarbeiter",
+          "zustandStufe": 1
+        }
+      ],
+      "grund": "Verlängerte Exposition im verrauchten Keller.",
+      "nurWenn": {
+        "vermisst": "ja"
+      }
     },
     {
       "id": "r_ausbreitung",
-      "wenn": { "bereich": "keller", "feuerMindestens": 1 },
-      "nachSekunden": 480,
-      "wirkungen": [{ "bereich": "keller", "feuerStufe": 1 }],
-      "grund": "Brandausbreitung im Keller."
+      "wenn": {
+        "bereich": "keller",
+        "feuerMindestens": 1
+      },
+      "nachSekunden": {
+        "$je": "gefahrstoff",
+        "keiner": 480,
+        "gasflaschen": 480,
+        "loesemittel": 240
+      },
+      "wirkungen": [
+        {
+          "bereich": "keller",
+          "feuerStufe": 1
+        }
+      ],
+      "grund": {
+        "$je": "gefahrstoff",
+        "keiner": "Brandausbreitung im Keller.",
+        "gasflaschen": "Brandausbreitung im Keller.",
+        "loesemittel": "Brennende Lösemittel – schnelle Brandausbreitung im Keller."
+      }
+    },
+    {
+      "id": "r_ins_eg",
+      "wenn": {
+        "alle": [
+          {
+            "bereich": "keller",
+            "feuerMindestens": 3
+          },
+          {
+            "nicht": {
+              "aktionLaeuft": "brand_keller"
+            }
+          }
+        ]
+      },
+      "nachSekunden": 300,
+      "wirkungen": [
+        {
+          "bereich": "eg",
+          "feuer": 1
+        },
+        {
+          "bereich": "eg",
+          "rauch": 3
+        },
+        {
+          "meldung": "Feuer greift über die Kellertreppe auf das Erdgeschoss über."
+        }
+      ],
+      "grund": "Vollbrand im Keller ohne Brandbekämpfung – das Feuer breitet sich ins Erdgeschoss aus."
+    },
+    {
+      "nurWenn": {
+        "gefahrstoff": "gasflaschen"
+      },
+      "id": "r_gasflaschen",
+      "wenn": {
+        "alle": [
+          {
+            "bereich": "keller",
+            "feuerMindestens": 2
+          },
+          {
+            "nicht": {
+              "aktionLaeuft": "kuehlen"
+            }
+          }
+        ]
+      },
+      "nachSekunden": 240,
+      "wirkungen": [
+        {
+          "bereich": "keller",
+          "feuerStufe": 1
+        },
+        {
+          "bereich": "keller",
+          "rauchStufe": 1
+        },
+        {
+          "bereich": "eg",
+          "rauchStufe": 1
+        },
+        {
+          "meldung": "Lauter Knall aus dem Keller – eine Gasflasche hat abgeblasen, Stichflamme."
+        }
+      ],
+      "grund": "Gasflaschen im Brandbereich nicht gekühlt – Flasche abgeblasen."
     }
   ],
   "kraefte": {
-    "alarmiert": [{ "typ": "HLF 20", "eintreffen": 180 }],
-    "nachalarm": { "standard": 600, "je": { "LF 20": 480, "ELW 1": 420 } },
-    "rettungsdienst": [{ "id": "rtw1", "typ": "RTW", "eintreffen": 240, "kapazitaet": 1 }],
-    "rettungsdienstNachalarm": { "eintreffen": 600, "kapazitaet": 1 }
+    "alarmiert": [
+      {
+        "typ": "HLF 20",
+        "eintreffen": {
+          "$je": "hlf",
+          "normal": 180,
+          "spaet": 300
+        }
+      }
+    ],
+    "nachalarm": {
+      "standard": 600,
+      "je": {
+        "LF 20": 480,
+        "ELW 1": 420
+      }
+    },
+    "rettungsdienst": [
+      {
+        "id": "rtw1",
+        "typ": "RTW",
+        "eintreffen": 240,
+        "kapazitaet": 1
+      }
+    ],
+    "rettungsdienstNachalarm": {
+      "eintreffen": 600,
+      "kapazitaet": 1
+    }
   },
   "ende": {
     "alle": [
-      { "alleBetroffenen": "uebergeben" },
-      { "bereich": "keller", "feuerHoechstens": 0 },
-      { "bereich": "keller", "gelueftet": true }
+      {
+        "alleBetroffenen": "uebergeben"
+      },
+      {
+        "bereich": "keller",
+        "feuerHoechstens": 0
+      },
+      {
+        "bereich": "eg",
+        "feuerHoechstens": 0
+      },
+      {
+        "bereich": "keller",
+        "gelueftet": true
+      }
     ]
   }
 }
