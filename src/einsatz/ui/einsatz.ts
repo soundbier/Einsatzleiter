@@ -34,7 +34,7 @@ const leeresFormular = (): FormA => ({ einheit: '', p1: '', p2: '', auftrag: '',
 
 /** Überschrift einer Seitenleisten-Karte: Icon, Titel, rechts optionale Kennzahl. */
 const kartenKopf = (ic: IconName, titel: string, meta = '') =>
-  `<h3 class="karten-kopf">${icon(ic)}<span>${titel}</span>${meta ? `<small>${meta}</small>` : ''}</h3>`;
+  `<h2 class="karten-kopf">${icon(ic)}<span>${titel}</span>${meta ? `<small>${meta}</small>` : ''}</h2>`;
 
 const option = (wert: string, text: string, gewaehlt: string, aus = false) =>
   `<option value="${esc(wert)}" ${wert === gewaehlt ? 'selected' : ''} ${aus ? 'disabled' : ''}>${esc(text)}</option>`;
@@ -63,7 +63,7 @@ function ausrueckeordnungHtml(wahl: string[]): string {
   }
   const folge = wahl.map((t, i) => `${i + 1}. ${esc(t)}${i === 0 ? ' (du)' : ` +${mmss(i * STAFFEL_S)}`}`).join(' · ');
   return `<div class="fz-liste">${zeilen}</div>
-    <p class="fz-folge">${wahl.length ? `${folge}<span>Stärke ${fuehrer}/${mannschaft} = ${fuehrer + mannschaft}</span>` : 'Mindestens ein Fahrzeug wählen.'}</p>`;
+    <p class="fz-folge${wahl.length ? '' : ' fehlt'}">${wahl.length ? `${folge}<span>Stärke ${fuehrer}/${mannschaft} = ${fuehrer + mannschaft}</span>` : 'Mindestens ein Fahrzeug wählen.'}</p>`;
 }
 
 /** Baut den Einsatzmodus in `ziel` auf; gibt eine Aufräumfunktion zurück (stoppt die Uhr). */
@@ -73,11 +73,15 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
   let letztesRoh: unknown;
   let timer: ReturnType<typeof setInterval> | undefined;
   let panorama: Panorama | undefined;
+  /** entfernt die Tastatur-Verdrahtung der Szene (Escape fürs Popup) */
+  let szeneAbbauen: (() => void) | undefined;
   const stoppe = () => {
     if (timer !== undefined) clearInterval(timer);
     timer = undefined;
     panorama?.zerstoere();
     panorama = undefined;
+    szeneAbbauen?.();
+    szeneAbbauen = undefined;
   };
 
   let wahlFahrzeuge: string[] = ['LF 20'];
@@ -88,23 +92,29 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
   function startmenue(): void {
     stoppe();
     if (!szenarien.length) {
-      ziel.innerHTML = '<main class="platzhalter"><p>Kein gültiges Szenario gefunden.</p></main>';
+      ziel.innerHTML = `<main class="platzhalter"><span class="modus-icon">${icon('warnung', 20)}</span><p class="platzhalter-titel">Kein gültiges Szenario gefunden.</p><a class="knopf leise" href="#/">Startseite</a></main>`;
       return;
     }
     ziel.innerHTML = `<main class="einsatz-start"><div class="einsatz-karte">
       <div class="einsatz-karte-kopf"><span class="modus-icon rot">${icon('alarm', 20)}</span><div><h2>Neuer Einsatz</h2><p>Stell deine Ausrückeordnung zusammen und wähle, wie du Befehle gibst. Das Szenario wird zufällig gezogen.</p></div></div>
-      <h3>${icon('fahrzeug')}Eigene Ausrückeordnung</h3>
-      <div data-ausrueckeordnung></div>
-      <h3>${icon('befehl')}Befehlsmodus</h3>
-      <div class="wahl">
-        <label><input type="radio" name="modus" value="A" ${wahlModus === 'A' ? 'checked' : ''} /><span><b>Geführtes Befehlsmenü</b><small>Einheit, Auftrag, Mittel, Ziel, Weg selbst zusammenstellen – wird auf Vollständigkeit geprüft</small></span></label>
-        <label><input type="radio" name="modus" value="B" ${wahlModus === 'B' ? 'checked' : ''} /><span><b>Fertige Aktionsknöpfe</b><small>Vorformulierte Befehle per Klick – zum Kennenlernen des Szenarios</small></span></label>
+      <div class="einsatz-spalten">
+        <section class="einsatz-spalte">
+          <h3>${icon('fahrzeug')}Eigene Ausrückeordnung</h3>
+          <div data-ausrueckeordnung></div>
+        </section>
+        <section class="einsatz-spalte">
+          <h3>${icon('befehl')}Befehlsmodus</h3>
+          <div class="wahl">
+            <label><input type="radio" name="modus" value="A" ${wahlModus === 'A' ? 'checked' : ''} /><span><b>Geführtes Befehlsmenü</b><small>Einheit, Auftrag, Mittel, Ziel, Weg selbst zusammenstellen – wird auf Vollständigkeit geprüft</small></span></label>
+            <label><input type="radio" name="modus" value="B" ${wahlModus === 'B' ? 'checked' : ''} /><span><b>Fertige Aktionsknöpfe</b><small>Vorformulierte Befehle per Klick – zum Kennenlernen des Szenarios</small></span></label>
+          </div>
+          <h3>${icon('tropfen')}Löschwasser</h3>
+          <div class="wahl eins">
+            <label><input type="checkbox" name="wasser" ${wahlWasser ? 'checked' : ''} /><span><b>Wasser realistisch</b><small>Tankinhalt nach Norm, ein C-Rohr verbraucht 130 l/min – ohne Wasserversorgung geht das Wasser aus, ein TSF hat keinen Tank</small></span></label>
+          </div>
+        </section>
       </div>
-      <h3>${icon('tropfen')}Löschwasser</h3>
-      <div class="wahl eins">
-        <label><input type="checkbox" name="wasser" ${wahlWasser ? 'checked' : ''} /><span><b>Wasser realistisch</b><small>Tankinhalt nach Norm, ein C-Rohr verbraucht 130 l/min – ohne Wasserversorgung geht das Wasser aus, ein TSF hat keinen Tank</small></span></label>
-      </div>
-      <button type="button" class="knopf gross breit" data-aktion="alarm">${icon('alarm')}Alarm auslösen</button>
+      <div class="einsatz-fuss"><button type="button" class="knopf gross breit" data-aktion="alarm">${icon('alarm')}Alarm auslösen</button></div>
     </div></main>`;
     const bereich = ziel.querySelector<HTMLElement>('[data-ausrueckeordnung]')!;
     const alarmKnopf = ziel.querySelector<HTMLButtonElement>('[data-aktion="alarm"]')!;
@@ -164,15 +174,21 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
     /** Panorama nicht verfügbar (z. B. kein WebGL) → Erkundung als Text */
     let nurText = false;
 
+    const stichwort = esc(start.szenario.alarm.stichwort);
+    // Reiter der Seitenleiste: bei 1280 × 800 passen Befehl, Mannschaft und Nachalarm nicht untereinander
+    const reiterKnopf = (name: string, titel: string, an: boolean) =>
+      `<button type="button" role="tab" id="reiter-${name}" aria-controls="panel-${name}" aria-selected="${an}" ${an ? '' : 'tabindex="-1"'} data-reiter="${name}"><span>${titel}</span><small data-reiter-zahl="${name}"></small></button>`;
     ziel.innerHTML = `<main class="szene">
       <div class="szene-kopf">
-        <span class="uhr-feld">${icon('uhr')}<span class="uhr" data-uhr>00:00</span></span>
+        <span class="uhr-feld" title="Einsatzzeit">${icon('uhr')}<span class="uhr" data-uhr>00:00</span></span>
+        <div class="lage-kopf">
+          <span class="stichwort-kopf" title="${stichwort}">${stichwort}</span>
+          <span class="standort">${icon('ort')}<span data-standort></span></span>
+        </div>
         <button type="button" class="umschalter" data-aktion="denkpause"></button>
-        <span class="standort">${icon('ort')}<span data-standort></span></span>
-        <span class="stichwort-kopf">${esc(start.szenario.alarm.stichwort)}</span>
         <button type="button" class="knopf leise klein" data-aktion="beenden">${icon('flagge')}Übung beenden</button>
       </div>
-      <section class="pano-bereich">
+      <section class="pano-bereich" aria-label="Erkundung">
         <div class="pano" data-pano tabindex="-1"></div>
         <p class="pano-hilfe"><span><kbd>Ziehen</kbd> umsehen</span><span><kbd>Wegmarke</kbd> Punkt wechseln</span><span><kbd>Person</kbd> ansprechen</span></p>
         <div class="popup" data-popup hidden></div>
@@ -180,13 +196,54 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
       </section>
       <section class="meldungen" data-meldungen></section>
       <aside class="seitenleiste">
-        <section data-mannschaft></section>
-        <section class="befehl" data-befehl></section>
-        <section data-nachalarm></section>
+        <div class="reiter" role="tablist" aria-label="Bedienung">${reiterKnopf('befehl', 'Befehl', true)}${reiterKnopf('mannschaft', 'Mannschaft', false)}${reiterKnopf('nachalarm', 'Nachalarm', false)}</div>
+        <section data-mannschaft id="panel-mannschaft" role="tabpanel" aria-labelledby="reiter-mannschaft" hidden></section>
+        <section class="befehl" data-befehl id="panel-befehl" role="tabpanel" aria-labelledby="reiter-befehl"></section>
+        <section data-nachalarm id="panel-nachalarm" role="tabpanel" aria-labelledby="reiter-nachalarm" hidden></section>
       </aside>
     </main>`;
     const wurzel = ziel.querySelector<HTMLElement>('main.szene')!;
     const teil = (n: string) => wurzel.querySelector<HTMLElement>(`[data-${n}]`)!;
+
+    // Reiter: Klick, Pfeiltasten, Pos1/Ende (WAI-ARIA-Tabs)
+    const reiter = wurzel.querySelector<HTMLElement>('.reiter')!;
+    const reiterKnoepfe = [...reiter.querySelectorAll<HTMLButtonElement>('[data-reiter]')];
+    function zeigeReiter(name: string, fokus = false): void {
+      for (const k of reiterKnoepfe) {
+        const an = k.dataset.reiter === name;
+        k.setAttribute('aria-selected', String(an));
+        k.tabIndex = an ? 0 : -1;
+        teil(k.dataset.reiter!).hidden = !an;
+        if (an && fokus) k.focus();
+      }
+    }
+    reiter.addEventListener('click', (e) => {
+      const k = (e.target as HTMLElement).closest<HTMLElement>('[data-reiter]');
+      if (k) zeigeReiter(k.dataset.reiter!);
+    });
+    reiter.addEventListener('keydown', (e) => {
+      const i = reiterKnoepfe.findIndex((k) => k.getAttribute('aria-selected') === 'true');
+      const ziele: Record<string, number> = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: reiterKnoepfe.length - 1 };
+      const n = ziele[e.key];
+      if (n === undefined) return;
+      e.preventDefault();
+      zeigeReiter(reiterKnoepfe[(n + reiterKnoepfe.length) % reiterKnoepfe.length].dataset.reiter!, true);
+    });
+
+    // Popup schließen (Escape oder ×) und den Fokus zum Marker der Person zurückgeben
+    function schliessePopup(): void {
+      const id = popup;
+      popup = null;
+      zeichnePopup();
+      if (id) (teil('pano').querySelector<HTMLElement>(`[data-marker="person:${CSS.escape(id)}"]`) ?? teil('pano')).focus();
+    }
+    const beiTaste = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || !popup) return;
+      e.preventDefault();
+      schliessePopup();
+    };
+    document.addEventListener('keydown', beiTaste);
+    szeneAbbauen = () => document.removeEventListener('keydown', beiTaste);
 
     const tue = (b: Befehl) => {
       z = befehl(z, b);
@@ -277,9 +334,17 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
         return '';
       };
       const symbol: Partial<Record<Ereignis['art'], IconName>> = { rueckmeldung: 'funk', meldung: 'sprechen', eintreffen: 'fahrzeug', befehl: 'befehl' };
+      // Rückfrage: Rückmeldung direkt nach einem nicht ausgeführten Befehl (gleiche Zeit) – wird hervorgehoben
+      const rueckfragen = new Set(z.protokoll.filter((e, i) => {
+        const vorher = z.protokoll[i - 1];
+        return e.art === 'rueckmeldung' && vorher?.art === 'befehl' && !vorher.ausgefuehrt && vorher.t === e.t;
+      }));
       const zeilen = [...z.protokoll].reverse().filter((e) => text(e)).slice(0, 40);
-      teil('meldungen').innerHTML = `${kartenKopf('funk', 'Funk & Meldungen', `${zeilen.length}`)}<ol>${zeilen
-        .map((e) => `<li class="${e.art}"><span class="t">${mmss(e.t)}</span><span class="m-icon">${icon(symbol[e.art] ?? 'funk')}</span><span class="m-text">${esc(text(e))}</span></li>`)
+      teil('meldungen').innerHTML = `${kartenKopf('funk', 'Funk & Meldungen', `${zeilen.length}`)}<ol tabindex="0" aria-label="Meldungen, neueste zuerst">${zeilen
+        .map((e) => {
+          const rf = rueckfragen.has(e);
+          return `<li class="${e.art}${rf ? ' rueckfrage' : ''}"><span class="t">${mmss(e.t)}</span><span class="m-icon">${icon(rf ? 'warnung' : symbol[e.art] ?? 'funk')}</span><span class="m-text">${esc(text(e))}</span></li>`;
+        })
         .join('')}</ol>${z.protokoll.some((e) => e.art === 'rueckmeldung') ? '' : '<p class="meldungen-hinweis">Rückmeldungen deiner Trupps und Meldungen der Leitstelle erscheinen hier.</p>'}`;
     }
 
@@ -338,6 +403,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
       });
       const aufgebraucht = Object.values(z.mittel).filter((m) => m.gesamt - m.gebunden <= 0).length;
       const freiGesamt = z.mannschaft.filter(istFrei).length;
+      teil('reiter-zahl="mannschaft"').textContent = `${freiGesamt}/${z.mannschaft.length} frei`;
       teil('mannschaft').innerHTML = `${kartenKopf('personen', 'Mannschaft', `${freiGesamt}/${z.mannschaft.length} frei`)}${bloecke.join('')}
         <details class="fz-block mittel-block" data-fz="mittel" ${zu.has('mittel') ? '' : 'open'}>
           <summary><span class="fz-name">${icon('geraet')}Mittel</span><span class="fz-frei${aufgebraucht ? ' leer' : ''}">${aufgebraucht ? `${aufgebraucht} aufgebraucht` : 'alle verfügbar'}</span></summary>
@@ -394,6 +460,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
         ...z.fahrzeuge.filter((f) => !f.vorOrt).map((f) => ({ was: f.typ, t: f.eintreffen })),
         ...z.externe.filter((e) => !e.vorOrt).map((e) => ({ was: e.typ, t: e.eintreffen })),
       ];
+      teil('reiter-zahl="nachalarm"').innerHTML = anfahrt.length ? `${anfahrt.length}<span class="nur-sr"> auf Anfahrt</span>` : '';
       teil('nachalarm').innerHTML = `${kartenKopf('alarm', 'Nachalarmieren', anfahrt.length ? `${anfahrt.length} auf Anfahrt` : '')}
         <div class="reihe"><select data-nachalarm-typ aria-label="Fahrzeugtyp">${FAHRZEUGE.fahrzeuge.map((f) => option(f.typ, f.typ, '')).join('')}</select>
         <button type="button" class="knopf klein" data-aktion="nachalarm">Alarmieren</button></div>
@@ -417,7 +484,9 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
         const f = z.fahrzeuge.find((x) => x.instanzId === el.dataset.wasser);
         if (f) {
           el.textContent = wasserAnzeige(z, f);
-          el.classList.toggle('leer', el.textContent === 'Tank leer' || el.textContent === 'kein Tank');
+          // „Tank leer“ ist Gefahr (rot), „kein Tank“ nur eine Eigenschaft des Fahrzeugs (neutral)
+          el.classList.toggle('leer', el.textContent === 'Tank leer');
+          el.classList.toggle('ohne', el.textContent === 'kein Tank');
         }
       }
       for (const el of wurzel.querySelectorAll<HTMLElement>('[data-aufgabe]')) {
@@ -475,10 +544,8 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
       const el = (ev.target as HTMLElement).closest<HTMLElement>('button');
       if (!el || istBeendet(z)) return;
       const d = el.dataset;
-      if (d.popupZu !== undefined) {
-        popup = null;
-        zeichnePopup();
-      } else if (d.gehe) tue({ art: 'gehe', punktId: d.gehe });
+      if (d.popupZu !== undefined) schliessePopup();
+      else if (d.gehe) tue({ art: 'gehe', punktId: d.gehe });
       else if (d.ansprechen) tue({ art: 'ansprechen', personId: d.ansprechen });
       else if (d.betreuung) {
         const wahl = el.parentElement?.querySelector<HTMLSelectElement>('select[data-betreuer-fuer]');

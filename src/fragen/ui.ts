@@ -23,11 +23,18 @@ export function zeigeFragenmodus(ziel: HTMLElement): () => void {
   let gewaehlt = new Set<Buchstabe>();
 
   ziel.innerHTML = `<main class="fragen">
-    <aside class="filter"></aside>
+    <button type="button" class="knopf leise filter-schalter" aria-expanded="false" aria-controls="fragen-filter">${icon('liste')}<span>Filter</span><span class="filter-zahl"></span></button>
+    <aside class="filter" id="fragen-filter" aria-label="Filter"></aside>
     <section class="karte"></section>
   </main>`;
   const seite = ziel.querySelector<HTMLElement>('.filter')!;
   const karte = ziel.querySelector<HTMLElement>('.karte')!;
+  // Schmale Bildschirme: Filter auf- und zuklappen (breit ist er immer sichtbar, der Knopf ausgeblendet)
+  const schalter = ziel.querySelector<HTMLButtonElement>('.filter-schalter')!;
+  schalter.addEventListener('click', () => {
+    const offen = ziel.querySelector('.fragen')!.classList.toggle('filter-offen');
+    schalter.setAttribute('aria-expanded', String(offen));
+  });
 
   const gefiltert = () => filtere(fragen, filter);
 
@@ -42,11 +49,13 @@ export function zeigeFragenmodus(ziel: HTMLElement): () => void {
     const kategorien = eindeutig(fragen.filter((q) => filter.lehrgaenge.has(q.lehrgang)).map((q) => q.kategorie));
     const liste = gefiltert();
     const fach1 = liste.filter((q) => fachVon(lernstand, q.id) === 1).length;
+    const anzahl = `${liste.length} ${liste.length === 1 ? 'Frage' : 'Fragen'}`;
     seite.innerHTML = `
-      <h3>Lehrgang</h3>${kaestchen('lehrgang', lehrgaenge, filter.lehrgaenge)}
-      <div class="filter-kopf"><h3>Kategorie</h3><span><button type="button" class="text-knopf" data-alle="kategorie">Alle</button><button type="button" class="text-knopf" data-keine="kategorie">Keine</button></span></div>
+      <h2>Lehrgang</h2>${kaestchen('lehrgang', lehrgaenge, filter.lehrgaenge)}
+      <div class="filter-kopf"><h2>Kategorie</h2><span><button type="button" class="text-knopf" data-alle="kategorie">Alle</button><button type="button" class="text-knopf" data-keine="kategorie">Keine</button></span></div>
       ${kaestchen('kategorie', kategorien, filter.kategorien)}
-      <p class="zaehler">${liste.length} ${liste.length === 1 ? 'Frage' : 'Fragen'}<br />davon ${fach1} in Fach 1</p>`;
+      <p class="zaehler">${anzahl}<br />davon ${fach1} in Fach 1</p>`;
+    schalter.querySelector('.filter-zahl')!.textContent = anzahl;
   }
 
   function naechste(): void {
@@ -73,7 +82,7 @@ export function zeigeFragenmodus(ziel: HTMLElement): () => void {
   function zeichneKarte(ergebnis?: boolean): void {
     const q = aktuell;
     if (!q) {
-      karte.innerHTML = '<p class="leer">Keine Fragen für diese Auswahl.</p>';
+      karte.innerHTML = '<div class="leer"><p class="leer-titel">Keine Fragen für diese Auswahl.</p><p>Wähle im Filter mindestens einen Lehrgang und eine Kategorie.</p></div>';
       return;
     }
     const mehrfach = q.typ === 'mc' && q.richtig.length > 1;
