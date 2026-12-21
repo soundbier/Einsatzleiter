@@ -6,12 +6,7 @@ Stand: 2026-12-21. Zusammenfassung der Web-App als Ausgangspunkt für die UE-Ent
 
 Ein Übungs-Planspiel für Feuerwehr-Gruppenführer. Der Spieler ist Fahrzeugführer und trainiert den Führungsvorgang nach FwDV 3: **Erkunden → Beurteilen → Befehlen**. Fehler und Zögern verschlechtern die Lage in Echtzeit, am Ende gibt es eine Auswertung.
 
-Zwei Module:
-
-| Modul | Inhalt |
-|---|---|
-| **Fragenmodus** | 199 Fragen (NABK-Lernunterlagen GF I/GF II) aus `data/fragen.csv`; Quiz (sc/mc) und Karteikarten (frei); Leitner-Lernstand 1–5 |
-| **Einsatzmodus** | Kern des Spiels: Szenario erkunden, Mannschaft führen, Befehle geben, Feedback |
+**Umfang des UE-Spiels: nur der Einsatzmodus** (Szenario erkunden, Mannschaft führen, Befehle geben, Feedback). Der Fragenmodus der Web-App (`src/fragen/`, `data/fragen.csv`) wird nicht übernommen und bleibt ausschließlich in der Web-App.
 
 Heute: statische Web-App (TypeScript, Vite, Photo Sphere Viewer), Erkundung über feste 360°-Panoramen. Ziel in UE: frei begehbare 3D-Welt, Logik bleibt gleich.
 
@@ -65,14 +60,13 @@ auswerten(zustand)                      → Feedback   (feedback/auswerten.ts)
 
 **Würfel** (`modell/aufloesen.ts`): Vor `starte` wird die Rohform (`wuerfel`, `nurWenn`, `$je`, `{PLATZHALTER}`) in ein festes Szenario aufgelöst. Die Simulation kennt keine Würfel.
 
-## 4. Daten (bleiben Datendateien)
+## 4. Daten (bleiben Datendateien, nur Einsatzmodus)
 
 | Datei | Inhalt |
 |---|---|
 | `data/fahrzeuge.json` | MTW, ELW 1, TSF, TSF-W, LF 20, HLF 20, TLF 3000, DLK 23/12: Besatzung, Rollen, Standard-Trupps, Mittel (`mittelJePerson`), Pumpe, Tank, Durchfluss; unsichere Normwerte markiert |
 | `data/szenarien/zimmerbrand-mfh/` | MVP: 4 Punkte (vorne, eingang, treppenraum, rueckseite), 6 Personen, 9 Aktionen, 10 Regeln, 6 Würfel |
 | `data/szenarien/kellerbrand-gewerbe/` | 2 Punkte (hof, kellerabgang), 2 Personen, 6 Aktionen, 4 Regeln, 5 Würfel |
-| `data/fragen.csv` | Fragenkatalog, `;`-getrennt, UTF-8 |
 
 Szenario-Aufbau: `alarm`, `punkte` (Bild, Blick, Verbindungen mit yaw/pitch, Lagebeschreibung), `bereiche`, `overlays` (Rauch/Feuer/Gefahr mit `sichtbarWenn`), `personen` (Art, Status, Zustand, Marker, Aussagen), `aktionen` (Auftrag, Ziel, Einheit, Mittel, Wege mit Dauer, Voraussetzung, Wirkungen, Rückmeldung, Knopf), `regeln`, `kraefte` (alarmiert, Nachalarm, Rettungsdienst), `ende`, `maxSpielzeit`, `wuerfel`. Winkel in Radiant, Zeiten in Sekunden.
 
@@ -90,7 +84,7 @@ Prüfung: `modell/validierung.ts` (Schema, Referenzen, Erreichbarkeit, jede Wür
 | Personen-Marker (yaw/pitch) | Personen-Actors, Interaktion per Taste (E) → `ansprechen`, Popup |
 | Overlays Rauch/Feuer + `sichtbarWenn` | Niagara-Systeme je Bereich, Stärke aus Stufe 0–3 |
 | DOM-UI (Mannschaft, Befehl A/B, Meldungen, Feedback) | UMG/CommonUI oder Slate |
-| `localStorage` (Lernstand) | `USaveGame` |
+| Menü-Zustand (Ausrückeordnung, Modus) | `USaveGame` (optional) |
 | Zufall in `aufloesen` | `FRandomStream` mit Seed (für „Gleiche Lage nochmal“) |
 
 Wichtig für die Portierung:
@@ -105,7 +99,7 @@ Wichtig für die Portierung:
 2. Golden Files aus der TS-Sim exportieren, Automation-Tests grün.
 3. Graubox-Level `zimmerbrand-mfh` aus `welt.json` erzeugen.
 4. Spieler (Ich-Perspektive), Interaktion, Rauch/Feuer, Befehlsmenü (Modus B), Funkprotokoll, Denkpause, Feedback → spielbarer Vertical Slice.
-5. Danach: Modus A, Kellerbrand, Fragenmodus, echte Assets.
+5. Danach: Modus A, Kellerbrand, echte Assets. Kein Fragenmodus.
 
 ## 7. Wo was steht
 
