@@ -46,7 +46,8 @@ Fertig, wenn ein Spieler:
 <constraints>
 - Im Web-Repo ausschließlich scripts/exportiere-golden.ts anlegen; dort sonst nichts ändern, nichts committen, nichts pushen.
 - Keine Regel neu erfinden: Weicht die C++-Simulation von der TypeScript-Simulation ab, gilt TypeScript. Unklare Stellen melden statt raten.
-- Keine Features über Phase 1 hinaus (kein Fragenmodus, kein Modus A, kein Kellerbrand, keine laufenden KI-Figuren: Personen sind statische Platzhalter, der Fortschritt der Trupps steht im Protokoll).
+- Das UE-Spiel umfasst nur den Einsatzmodus; der Fragenmodus (src/fragen/, data/fragen.csv) wird nie übernommen.
+- Keine Features über Phase 1 hinaus (kein Modus A, kein Kellerbrand, keine laufenden KI-Figuren: Personen sind statische Platzhalter, der Fortschritt der Trupps steht im Protokoll).
 - Keine Modelle oder Logos realer Fahrzeughersteller; Fahrzeuge sind beschriftete Graubox-Körper.
 - Halte an und frage, bevor du: weitere Plugins aktivierst oder Abhängigkeiten hinzufügst, Dateien außerhalb von [ARBEITSORDNER]\EinsatzleiterUE löschst, Engine-Dateien oder globale Einstellungen änderst.
 </constraints>
