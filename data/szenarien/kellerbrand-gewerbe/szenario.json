@@ -91,6 +91,24 @@
       ]
     }
   ],
+  "lageplan": {
+    "flaechen": [
+      {"x": 2, "y": 46, "breite": 96, "hoehe": 22, "art": "hof", "text": "Innenhof / Zufahrt"},
+      {"x": 2, "y": 3, "breite": 96, "hoehe": 12, "art": "hof", "text": "Wirtschaftshof"},
+      {"x": 26, "y": 17, "breite": 48, "hoehe": 27, "art": "gebaeude", "text": "Industrieweg 8"}
+    ],
+    "symbole": [{"ort": [14, 50], "text": "Hydrant"}],
+    "punkte": {"hof": [46, 55], "eingang": [42, 45], "kellerabgang": [70, 46], "rueckseite": [50, 10], "sammelplatz": [86, 58]},
+    "stellplaetze": [[30, 62], [48, 62], [66, 62], [14, 62], [82, 66]],
+    "wege": {
+      "wasser_hof": [[14, 50]],
+      "mr_keller": [[72, 46], [70, 40], [58, 30]],
+      "brand_keller": [[72, 46], [70, 40], [52, 34]],
+      "kuehlen": [[72, 46], [70, 40], [62, 24]],
+      "brand_eg": [[40, 45], [38, 30]],
+      "lueftung_eg": [[36, 47]]
+    }
+  },
   "alarm": {
     "stichwort": "F2 – Kellerbrand, unklare Lage",
     "meldebild": "Dichter Rauch aus Lichtschächten, Hausmeister vor Ort",

@@ -196,7 +196,22 @@ export interface Kraefte {
   rettungsdienstNachalarm: { eintreffen: number; kapazitaet: number };
 }
 
+export type Ort = [number, number];
+
+/** Grundriss für die Draufsicht; Koordinaten im Raster 100 × 70. */
+export interface Lageplan {
+  flaechen: { x: number; y: number; breite: number; hoehe: number; art: 'gebaeude' | 'hof'; text: string }[];
+  symbole: { ort: Ort; text: string }[];
+  /** Standort je Erkundungspunkt-ID */
+  punkte: Record<string, Ort>;
+  /** Stellplätze in Reihenfolge der Fahrzeuge */
+  stellplaetze: Ort[];
+  /** Laufweg je Aktions-ID (ohne Stellplatz), letzter Punkt = Einsatzstelle */
+  wege: Record<string, Ort[]>;
+}
+
 export interface Szenario {
+  lageplan?: Lageplan;
   schemaVersion: 1;
   id: string;
   titel: string;
