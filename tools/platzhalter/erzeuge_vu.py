@@ -1,6 +1,7 @@
 """Platzhalter-Panoramen für das Szenario vu-landstrasse.
 
 Aufruf (Pillow nötig):  python3 tools/platzhalter/erzeuge_vu.py
+Achtung: überschreibt die echten Panoramen in bilder/.
 """
 import math
 from pathlib import Path
