@@ -884,8 +884,14 @@
       "lueftung_eg": {
         "art": "lueften",
         "ziel": [
-          45.8,
-          8
+          45.5,
+          9.5
+        ],
+        "orte": [
+          [
+            53,
+            5.5
+          ]
         ]
       },
       "suche_eg": {

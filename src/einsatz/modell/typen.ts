@@ -245,7 +245,7 @@ export interface Arbeit {
   art: 'loeschen' | 'kuehlen' | 'riegel' | 'bereit' | 'suchen' | 'retten' | 'raeumen' | 'hydrant' | 'absichern' | 'lueften' | 'licht' | 'binden' | 'unterbauen' | 'rauchschutz' | 'posten' | 'schneiden' | 'glas' | 'saegen' | 'strom' | 'funk';
   /** worauf die Tätigkeit gerichtet ist (Brandherd, Patient …) */
   ziel?: Ort;
-  /** Leitkegel, Unterbau, Absperrband bzw. Suchweg ab Ende des Laufwegs */
+  /** Leitkegel, Unterbau, Absperrband, Standort des Lüfters bzw. Suchweg ab Ende des Laufwegs */
   orte?: Ort[];
   /** angelegte Leiter [Fuß, Kopf]; bei Zusatzkräften mit Drehleiter beginnt sie am Fahrzeug */
   leiter?: [Ort, Ort];
@@ -287,6 +287,8 @@ export interface Lageplan {
   wege: Record<string, Ort[]>;
   /** Tätigkeit je „Aktion/Weg“ oder Aktions-ID */
   arbeiten?: Record<string, Arbeit>;
+  /** Aufenthaltsort vor der Rettung, wenn die Person nicht am Erkundungspunkt steht (Fenster, Fahrzeug) */
+  personen?: Record<string, Ort>;
   /** Stellplätze des Rettungsdienstes (Standard: unterer Rand) */
   rettungsmittel?: Ort[];
 }
