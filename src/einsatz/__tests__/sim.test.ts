@@ -311,3 +311,12 @@ describe('Würfelergebnis im Zustand', () => {
     expect(auswerten(neu()).ausgangslage).toEqual([]);
   });
 });
+
+describe('Verfügbare Hinweise', () => {
+  it('übergeht Hinweise, deren Bedingung nie erfüllt war', () => {
+    const s = testSzenario();
+    s.hinweise![0].sichtbarWenn = { bereich: 'raum', rauchMindestens: 3 };
+    const z = starte(s, FZ, { fahrzeuge: ['LF 20'], modus: 'B' });
+    expect(auswerten(z).erkundung.hinweise.uebersehen).toEqual([]);
+  });
+});

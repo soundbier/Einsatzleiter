@@ -219,8 +219,8 @@
   "hinweise": [
     {"id": "lichtschaechte", "punkt": "hof", "name": "Kellerlichtschächte", "befund": "Dunkler Rauch drückt aus den Schächten – der Brand liegt im Keller.", "wichtig": true, "yaw": 1.37, "pitch": -0.35, "sichtbarWenn": {"bereich": "keller", "rauchMindestens": 1}},
     {"id": "hydrant", "punkt": "hof", "name": "Überflurhydrant", "befund": "Frei zugänglich, links neben der Zufahrt.", "wichtig": false, "yaw": -2.85, "pitch": -0.15},
-    {"nurWenn": {"eg_rauch": "leicht"}, "id": "fenster_eg", "punkt": "hof", "name": "Fenster Erdgeschoss", "befund": "Scheiben klar, kein Rauch sichtbar.", "wichtig": true, "yaw": 1.32, "pitch": 0.23},
-    {"nurWenn": {"eg_rauch": "stark"}, "id": "fenster_eg_rauch", "punkt": "hof", "name": "Fenster Erdgeschoss", "befund": "Hinter den Scheiben steht Rauch.", "wichtig": true, "yaw": 1.32, "pitch": 0.23, "sichtbarWenn": {"bereich": "eg", "rauchMindestens": 1}},
+    {"id": "fenster_eg", "punkt": "hof", "name": "Fenster Erdgeschoss", "befund": "Scheiben klar, noch kein dichter Rauch dahinter.", "wichtig": true, "yaw": 1.32, "pitch": 0.23, "sichtbarWenn": {"nicht": {"bereich": "eg", "rauchMindestens": 2}}},
+    {"id": "fenster_eg_rauch", "punkt": "hof", "name": "Fenster Erdgeschoss", "befund": "Hinter den Scheiben steht Rauch.", "wichtig": true, "yaw": 1.32, "pitch": 0.23, "sichtbarWenn": {"bereich": "eg", "rauchMindestens": 2}},
     {"id": "rolltore", "punkt": "hof", "name": "Rolltore", "befund": "Alle geschlossen, Lieferwagen davor.", "wichtig": false, "yaw": -0.2, "pitch": 0.08},
     {"id": "kellertuer", "punkt": "kellerabgang", "name": "Kellertür", "befund": "Einen Spalt offen, Rauch bis fast zum Boden, Türblatt warm.", "wichtig": true, "yaw": -0.02, "pitch": -0.57, "sichtbarWenn": {"bereich": "keller", "rauchMindestens": 1}},
     {"nurWenn": {"gefahrstoff": "gasflaschen"}, "id": "warnschild", "punkt": "kellerabgang", "name": "Warnschild", "befund": "Warnung: Druckgasflaschen.", "wichtig": true, "yaw": 0.36, "pitch": -0.35},

@@ -92,3 +92,26 @@ describe('Szenario kellerbrand-gewerbe', () => {
     expect(auswerten(z).verschlechterungen.map((v) => v.grund).join(' ')).toMatch(/Erdgeschoss/);
   });
 });
+
+describe('Hinweise im Kellerbrand', () => {
+  const hinweise = (z: Zustand) => hinweiseAmStandort(z).map((h) => h.id).filter((id) => id.startsWith('fenster'));
+  const neu = (eg_rauch: string) => starte(fest(kb, { eg_rauch }), FZ, { fahrzeuge: ['HLF 20'], modus: 'B' });
+
+  it('Fenster EG folgt dem Rauch, nicht dem Würfel', () => {
+    let z = neu('leicht');
+    expect(hinweise(z)).toEqual(['fenster_eg']);
+    expect(hinweise(neu('stark'))).toEqual(['fenster_eg_rauch']);
+    z.bereiche.find((b) => b.id === 'eg')!.rauch = 3;
+    expect(hinweise(z)).toEqual(['fenster_eg_rauch']);
+  });
+
+  it('zählt nur Hinweise als übersehen, die je sichtbar waren', () => {
+    const uebersehen = auswerten(neu('leicht')).erkundung.hinweise.uebersehen;
+    expect(uebersehen).toContain('Kellertür');
+    expect(uebersehen.filter((n) => n === 'Fenster Erdgeschoss')).toHaveLength(1);
+    let z = befehl(neu('leicht'), { art: 'untersuchen', hinweisId: 'fenster_eg' });
+    z.bereiche.find((b) => b.id === 'eg')!.rauch = 3;
+    z = laufe(z, 1);
+    expect(auswerten(z).erkundung.hinweise.uebersehen).not.toContain('Fenster Erdgeschoss');
+  });
+});

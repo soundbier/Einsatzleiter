@@ -1,4 +1,4 @@
-import type { Lage } from '../modell/bedingungen.ts';
+import { pruefe, type Lage } from '../modell/bedingungen.ts';
 import type { FahrzeugDaten, Marker, Person, PersonStatus, Szenario, Wirkung } from '../modell/typen.ts';
 
 export type Modus = 'A' | 'B';
@@ -113,6 +113,8 @@ export interface Zustand {
   besucht: string[];
   /** ids der untersuchten Hinweise */
   untersucht: string[];
+  /** ids der Hinweise, deren Bedingung mindestens einmal erfüllt war (nur sie können übersehen werden) */
+  verfuegbar: string[];
   fahrzeuge: FahrzeugInstanz[];
   mannschaft: Mitglied[];
   mittel: Record<string, { gesamt: number; gebunden: number }>;
@@ -204,6 +206,13 @@ export function eintreffen(z: Zustand, inst: FahrzeugInstanz): void {
   }
 }
 
+export function merkeHinweise(z: Zustand): void {
+  const l = lage(z);
+  for (const h of z.szenario.hinweise ?? []) {
+    if (!z.verfuegbar.includes(h.id) && (!h.sichtbarWenn || pruefe(h.sichtbarWenn, l))) z.verfuegbar.push(h.id);
+  }
+}
+
 export function starte(szenario: Szenario, fz: FahrzeugDaten, wahl: Wahl, wurf: Wurf = { ergebnis: {}, ausgangslage: [] }): Zustand {
   const start = szenario.punkte.find((p) => p.start)!;
   const z: Zustand = {
@@ -217,6 +226,7 @@ export function starte(szenario: Szenario, fz: FahrzeugDaten, wahl: Wahl, wurf: 
     standort: start.id,
     besucht: [start.id],
     untersucht: [],
+    verfuegbar: [],
     fahrzeuge: [],
     mannschaft: [],
     mittel: {},
@@ -244,5 +254,6 @@ export function starte(szenario: Szenario, fz: FahrzeugDaten, wahl: Wahl, wurf: 
     z.fahrzeuge.push({ instanzId: `f${z.fahrzeuge.length + 1}`, typ: a.typ, eintreffen: a.eintreffen, vorOrt: false, eigenes: false });
   }
   z.zaehler = z.fahrzeuge.length;
+  merkeHinweise(z);
   return z;
 }

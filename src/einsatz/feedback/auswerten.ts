@@ -26,7 +26,7 @@ export interface Feedback {
     nichtBesucht: string[];
     angesprochen: string[];
     nichtAngesprochen: string[];
-    /** Namen; `uebersehen` nennt nur wichtige, nicht untersuchte Hinweise */
+    /** Namen; `uebersehen` nennt nur wichtige, nicht untersuchte Hinweise, die je sichtbar waren */
     hinweise: { untersucht: string[]; uebersehen: string[] };
     wichtigeAussagen: { gehoert: number; gesamt: number };
   };
@@ -43,6 +43,7 @@ export function auswerten(z: Zustand): Feedback {
     const st = z.personen.find((x) => x.id === p.id)!;
     return st.aktiv && st.status !== 'verborgen' && (p.marker || p.markerNachRettung);
   });
+  const untersucht = [...new Set((s.hinweise ?? []).filter((h) => z.untersucht.includes(h.id)).map((h) => h.name))];
   const angesprochen = erreichbar.filter((p) => z.personen.find((x) => x.id === p.id)!.angesprochen);
   const wichtig = (ps: typeof erreichbar) => ps.reduce((n, p) => n + p.aussagen.filter((a) => a.wichtig).length, 0);
 
@@ -67,8 +68,9 @@ export function auswerten(z: Zustand): Feedback {
       angesprochen: angesprochen.map((p) => p.name),
       nichtAngesprochen: erreichbar.filter((p) => !angesprochen.includes(p)).map((p) => p.name),
       hinweise: {
-        untersucht: (s.hinweise ?? []).filter((h) => z.untersucht.includes(h.id)).map((h) => h.name),
-        uebersehen: (s.hinweise ?? []).filter((h) => h.wichtig && !z.untersucht.includes(h.id)).map((h) => h.name),
+        untersucht,
+        // je Name einmal: ein Hinweis mit wechselndem Befund (z. B. Fenster mit/ohne Rauch) zählt nur einmal
+        uebersehen: [...new Set((s.hinweise ?? []).filter((h) => h.wichtig && z.verfuegbar.includes(h.id) && !untersucht.includes(h.name)).map((h) => h.name))],
       },
       wichtigeAussagen: { gehoert: wichtig(angesprochen), gesamt: wichtig(erreichbar) },
     },

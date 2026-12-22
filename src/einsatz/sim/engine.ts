@@ -3,7 +3,7 @@ import type { Aktion, Weg } from '../modell/typen.ts';
 import { betreuerOptionen, binde, einheitName, fehlendeMittel, freie, istFrei, istFreiAmEingang, mittelBedarf, mitgliedName, standardTrupps, ZEUGEN_JE_BETREUER } from './mannschaft.ts';
 import { schliesseVersorgungAn, verbraucheWasser, wasserQuelle } from './wasser.ts';
 import { wende } from './wirkungen.ts';
-import { eintreffen, kopie, lage, neueId, personMarker, protokolliere, type EndeGrund, type Zustand } from './zustand.ts';
+import { eintreffen, kopie, lage, merkeHinweise, neueId, personMarker, protokolliere, type EndeGrund, type Zustand } from './zustand.ts';
 
 export type EinheitWahl = { art: 'trupp'; fahrzeug: string; trupp: string } | { art: 'personen'; ids: string[] };
 
@@ -371,6 +371,7 @@ export function befehl(alt: Zustand, b: Befehl): Zustand {
       beende(z, 'abbruch');
       return z;
   }
+  merkeHinweise(z);
   pruefeEnde(z);
   return z;
 }
@@ -423,6 +424,7 @@ export function schritt(alt: Zustand, dt: number): Zustand {
       }
     }
   }
+  merkeHinweise(z);
   pruefeEnde(z);
   return z;
 }
