@@ -168,6 +168,7 @@ export interface Aktion {
   voraussetzung: Bedingung | null;
   rueckmeldungWennNicht: string | null;
   wirkungen: Wirkung[];
+  /** ohne Einheit, sie wird vorangestellt */
   rueckmeldung: string;
   nachEnde: 'frei' | 'gebunden';
   knopf: string;
@@ -175,9 +176,9 @@ export interface Aktion {
   vorab?: { mittel: string; aktion: string; dauer: number };
   /** Modus „Wasser realistisch“: Auftrag verbraucht Löschwasser bzw. stellt eine Wasserversorgung her */
   wasser?: 'verbrauch' | 'versorgung';
-  /** Vorgehen unter PA ins Gebäude: nur mit gestelltem Sicherungstrupp */
+  /** Vorgehen unter PA ins Gebäude: nur mit gestelltem Sicherheitstrupp */
   innenangriff?: boolean;
-  /** Aufgabe am Hauseingang: darf vom Sicherungstrupp übernommen werden */
+  /** Aufgabe am Bereitstellungsort: darf vom Sicherheitstrupp übernommen werden */
   amEingang?: boolean;
 }
 
@@ -238,6 +239,8 @@ export interface Szenario {
   titel: string;
   alarm: { stichwort: string; meldebild: string; adresse: string };
   maxSpielzeit?: number;
+  /** Bereitstellung des Sicherheitstrupps; fehlt bei Einsätzen ohne Innenangriff (dann kein solcher Befehl) */
+  sicherheitstrupp?: { ziel: string; punkt: string };
   zustaende: string[];
   punkte: Punkt[];
   bereiche: Bereich[];

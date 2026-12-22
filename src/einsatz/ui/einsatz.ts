@@ -20,8 +20,7 @@ import { szeneMarker, type SzeneMarker } from './szene-marker.ts';
 
 const TAKT_MS = 250;
 /** Eingebauter Auftrag im Befehlsmenü (nicht aus dem Szenario) */
-const SICHERUNG = 'Sicherungstrupp';
-const SICHERUNG_ZIEL = 'Hauseingang';
+const SICHERUNG = 'Sicherheitstrupp';
 const TRUPP_KURZ: Record<string, string> = { angriffstrupp: 'AT', wassertrupp: 'WT', schlauchtrupp: 'ST' };
 
 interface FormA {
@@ -300,7 +299,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement, sofort = false): () => void
     }
 
     function aufgabeText(m: Zustand['mannschaft'][number]): string {
-      const sicherung = m.sicherung ? `Sicherungstrupp ${SICHERUNG_ZIEL}` : '';
+      const sicherung = m.sicherung ? `Sicherheitstrupp ${z.szenario.sicherheitstrupp?.ziel ?? ''}` : '';
       if (m.aufgabe.art === 'frei') return sicherung || 'frei';
       let text: string;
       if (m.aufgabe.art === 'betreuung') {
@@ -372,16 +371,22 @@ export function zeigeEinsatzmodus(ziel: HTMLElement, sofort = false): () => void
       return ids.length ? { wahl: { art: 'personen', ids }, name: einheitName(z, ids) } : { name: '' };
     }
 
+    /** Mittel zum gewählten Auftrag; steht das Ziel fest, nur die dafür vorgesehenen */
+    function mittelAuswahl(): string[] {
+      const passend = z.szenario.aktionen.filter((a) => a.auftrag === form.auftrag && (!form.ziel || a.ziel === form.ziel));
+      return [...new Set(passend.flatMap((a) => a.mittel.optionen))];
+    }
+
     function zeichneBefehlA(): void {
       const aktionen = z.szenario.aktionen;
       const sicherung = form.auftrag === SICHERUNG;
-      const auftraege = [...new Set(aktionen.map((a) => a.auftrag)), SICHERUNG];
+      const auftraege = [...new Set(aktionen.map((a) => a.auftrag)), ...(z.szenario.sicherheitstrupp ? [SICHERUNG] : [])];
       const passend = aktionen.filter((a) => a.auftrag === form.auftrag);
-      const mittel = sicherung ? ['pa'] : [...new Set(passend.flatMap((a) => a.mittel.optionen))];
-      const ziele = sicherung ? [SICHERUNG_ZIEL] : passend.map((a) => a.ziel);
+      const mittel = sicherung ? ['pa'] : mittelAuswahl();
+      const ziele = sicherung ? [z.szenario.sicherheitstrupp!.ziel] : passend.map((a) => a.ziel);
       const aktion = passend.find((a) => a.ziel === form.ziel);
       const freieM = z.mannschaft.filter((m) => m.aufgabe.art === 'frei');
-      const personWahl = (feld: 'p1' | 'p2') => `<select data-form="${feld}">${option('', '– Person –', form[feld])}${freieM.map((m) => option(m.id, mitgliedName(z, m.id) + (m.sicherung ? ' – Sicherungstrupp' : ''), form[feld])).join('')}</select>`;
+      const personWahl = (feld: 'p1' | 'p2') => `<select data-form="${feld}">${option('', '– Person –', form[feld])}${freieM.map((m) => option(m.id, mitgliedName(z, m.id) + (m.sicherung ? ' – Sicherheitstrupp' : ''), form[feld])).join('')}</select>`;
       const e = einheitAusForm();
       const vorschau = e.name && form.auftrag
         ? befehlssatz(e.name, form.auftrag, form.mittel.map((m) => FAHRZEUGE.mittel[m] ?? m), form.ziel || undefined, aktion?.wege.find((w) => w.id === form.weg)?.label)
@@ -401,7 +406,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement, sofort = false): () => void
 
     function zeichneBefehlB(): void {
       teil('befehl').innerHTML = `${kartenKopf('befehl', 'Befehl', 'Modus B')}<div class="knopfliste">
-        <button type="button" class="knopf leise" data-aktion="sicherungstrupp" ${z.sicherungstrupp ? 'disabled' : ''}>${z.sicherungstrupp ? `Sicherungstrupp steht (${esc(z.sicherungstrupp.name)})` : 'Sicherungstrupp am Hauseingang stellen'}</button>${z.szenario.aktionen
+        ${z.szenario.sicherheitstrupp ? `<button type="button" class="knopf leise" data-aktion="sicherheitstrupp" ${z.sicherheitstrupp ? 'disabled' : ''}>${z.sicherheitstrupp ? `Sicherheitstrupp steht (${esc(z.sicherheitstrupp.name)})` : `Sicherheitstrupp am ${esc(z.szenario.sicherheitstrupp.ziel)} stellen`}</button>` : ''}${z.szenario.aktionen
         .flatMap((a) => a.wege.filter((w) => w.knopf || w.id === a.standardWeg).map((w) =>
           `<button type="button" class="knopf leise" data-aktion-b="${a.id}" data-weg-b="${w.id}">${esc(w.knopf ?? a.knopf)}</button>`)).join('')}</div>`;
     }
@@ -489,7 +494,10 @@ export function zeigeEinsatzmodus(ziel: HTMLElement, sofort = false): () => void
         (form[feld] as string) = el.value;
         if (feld === 'einheit') form.p1 = form.p2 = '';
         if (feld === 'auftrag') Object.assign(form, { mittel: [], ziel: '', weg: '' });
-        if (feld === 'ziel') form.weg = '';
+        if (feld === 'ziel') {
+          form.weg = '';
+          if (form.auftrag !== SICHERUNG) form.mittel = form.mittel.filter((m) => mittelAuswahl().includes(m));
+        }
         zeichneBefehlA();
       } else if (el.dataset.mittel) {
         const m = el.dataset.mittel;
@@ -514,7 +522,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement, sofort = false): () => void
       else if (d.betreuung) {
         const wahl = el.parentElement?.querySelector<HTMLSelectElement>('select[data-betreuer-fuer]');
         tue({ art: 'betreuung', personId: d.betreuung, mitglied: wahl?.value || undefined });
-      } else if (d.aktion === 'sicherungstrupp') tue({ art: 'sicherungstrupp' });
+      } else if (d.aktion === 'sicherheitstrupp') tue({ art: 'sicherheitstrupp' });
       else if (d.uebergabe) tue({ art: 'uebergabe', personId: d.uebergabe });
       else if (d.zurueck) tue({ art: 'zurueckziehen', mitglied: d.zurueck });
       else if (d.aktionB) tue({ art: 'aktion', aktionId: d.aktionB, wegId: d.wegB });
@@ -528,7 +536,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement, sofort = false): () => void
         const e = einheitAusForm();
         if (!e.wahl) return;
         if (form.auftrag === SICHERUNG) {
-          const b: Befehl = { art: 'sicherungstrupp', einheit: e.wahl, mittel: form.mittel };
+          const b: Befehl = { art: 'sicherheitstrupp', einheit: e.wahl, mittel: form.mittel };
           form = leeresFormular();
           return tue(b);
         }

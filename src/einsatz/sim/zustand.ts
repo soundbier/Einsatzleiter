@@ -10,7 +10,7 @@ export interface Mitglied {
   fahrzeug: string;
   rolle: string;
   aufgabe: Aufgabe;
-  /** Teil des Sicherungstrupps am Hauseingang (zusätzlich zur Aufgabe) */
+  /** Teil des Sicherheitstrupps (zusätzlich zur Aufgabe) */
   sicherung: boolean;
 }
 
@@ -121,8 +121,8 @@ export interface Zustand {
   personen: PersonZustand[];
   bereiche: { id: string; name: string; feuer: number; rauch: number; gelueftet: boolean }[];
   auftraege: Auftrag[];
-  /** Gestellter Sicherungstrupp mit gebundenen Mitteln */
-  sicherungstrupp: { ids: string[]; name: string; mittel: Record<string, number> } | null;
+  /** Gestellter Sicherheitstrupp mit gebundenen Mitteln */
+  sicherheitstrupp: { ids: string[]; name: string; mittel: Record<string, number> } | null;
   regeln: { id: string; akkumuliert: number; ausgeloest: boolean }[];
   externe: Externer[];
   protokoll: Ereignis[];
@@ -236,7 +236,7 @@ export function starte(szenario: Szenario, fz: FahrzeugDaten, wahl: Wahl, wurf: 
     })),
     bereiche: szenario.bereiche.map((b) => ({ ...b })),
     auftraege: [],
-    sicherungstrupp: null,
+    sicherheitstrupp: null,
     regeln: szenario.regeln.map((r) => ({ id: r.id, akkumuliert: 0, ausgeloest: false })),
     externe: szenario.kraefte.rettungsdienst.map((r) => ({ ...r, vorOrt: false, belegt: 0 })),
     protokoll: [],

@@ -39,7 +39,7 @@ istBeendet(zustand)                     → bool
 auswerten(zustand)                      → Feedback   (feedback/auswerten.ts)
 ```
 
-**Befehle** (`engine.ts`): `auftrag` (Modus A), `aktion` (Modus B), `betreuung`, `sicherungstrupp`, `uebergabe`, `nachalarm`, `nachalarmRettungsdienst`, `zurueckziehen`, `gehe`, `ansprechen`, `abbruch`.
+**Befehle** (`engine.ts`): `auftrag` (Modus A), `aktion` (Modus B), `betreuung`, `sicherheitstrupp`, `uebergabe`, `nachalarm`, `nachalarmRettungsdienst`, `zurueckziehen`, `gehe`, `ansprechen`, `abbruch`.
 
 **Reihenfolge in `schritt`:** Eintreffen → Wasserverbrauch → fertige Aufträge (Wirkungen) → Regeln (nur ohne Denkpause) → Endprüfung.
 
@@ -48,7 +48,7 @@ auswerten(zustand)                      → Feedback   (feedback/auswerten.ts)
 - **Modus A unvollständig:** Ziel oder Pflichtmittel fehlt → Rückfrage, nicht ausgeführt. Weg fehlt → Standardweg.
 - **Verschlechterungsregeln:** Bedingung `wenn` + Schwelle `nachSekunden`; Akkumulator wächst nur ohne Denkpause; löst genau einmal aus.
 - **Denkpause:** stoppt nur Regel-Akkumulatoren; Zeit, Aufträge, Anfahrten laufen weiter.
-- **Sicherungstrupp:** Innenangriffe ohne Sicherungstrupp werden abgelehnt („Kein Sicherungstrupp gestellt – wir gehen so nicht vor!“). Sicherungstrupp darf Aufgaben am Eingang (Lüftung) übernehmen.
+- **Sicherheitstrupp:** Innenangriffe ohne Sicherheitstrupp werden abgelehnt („Kein Sicherheitstrupp gestellt – wir gehen so nicht vor!“). Sicherheitstrupp darf Aufgaben am Eingang (Lüftung) übernehmen.
 - **Rauchschutzvorhang** als Vorab-Teilaufgabe (+45 s).
 - **Betreuung:** Zeugen bis 3 je Betreuer, Betroffene 1:1; Übergabe an Rettungsdienst mit Kapazität.
 - **Wasser realistisch:** Tanks je Fahrzeug, Durchfluss je Rohr (Angriff/Nachlöschen); Tank leer → Löschangriff bricht ab + Verschlechterung; Versorgungsauftrag macht Fahrzeug unbegrenzt.
@@ -95,7 +95,7 @@ Wichtig für die Portierung:
 
 ## 6. Empfohlene Reihenfolge
 
-1. UE-C++-Projekt anlegen, `EinsatzSim` portieren (inkl. Würfel, Wasser, Sicherungstrupp, Betreuung).
+1. UE-C++-Projekt anlegen, `EinsatzSim` portieren (inkl. Würfel, Wasser, Sicherheitstrupp, Betreuung).
 2. Golden Files aus der TS-Sim exportieren, Automation-Tests grün.
 3. Graubox-Level `zimmerbrand-mfh` aus `welt.json` erzeugen.
 4. Spieler (Ich-Perspektive), Interaktion, Rauch/Feuer, Befehlsmenü (Modus B), Funkprotokoll, Denkpause, Feedback → spielbarer Vertical Slice.

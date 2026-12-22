@@ -1,8 +1,8 @@
 import { fahrzeugTyp, type FahrzeugInstanz, type Mitglied, type Zustand } from './zustand.ts';
 
-/** Frei für jeden Auftrag (nicht im Sicherungstrupp). */
+/** Frei für jeden Auftrag (nicht im Sicherheitstrupp). */
 export const istFrei = (m: Mitglied) => m.aufgabe.art === 'frei' && !m.sicherung;
-/** Frei für Aufgaben am Hauseingang (auch Sicherungstrupp). */
+/** Frei für Aufgaben am Bereitstellungsort (auch Sicherheitstrupp). */
 export const istFreiAmEingang = (m: Mitglied) => m.aufgabe.art === 'frei';
 
 /** Max. Zeugen je Betreuer an der Sammelstelle */

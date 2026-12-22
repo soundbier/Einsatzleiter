@@ -7,7 +7,7 @@ import { FZ, testSzenario } from './test-szenario.ts';
 const AT = { art: 'trupp', fahrzeug: 'f1', trupp: 'angriffstrupp' } as const;
 const WT = { art: 'trupp', fahrzeug: 'f1', trupp: 'wassertrupp' } as const;
 const ST = { art: 'trupp', fahrzeug: 'f1', trupp: 'schlauchtrupp' } as const;
-const SOFTBLOCK = 'Kein Sicherungstrupp gestellt – wir gehen so nicht vor!';
+const SOFTBLOCK = 'Kein Sicherheitstrupp gestellt – wir gehen so nicht vor!';
 
 function szenario(f?: (s: Szenario) => void): Szenario {
   const s = testSzenario();
@@ -46,8 +46,8 @@ describe('Vorab: Rauchschutzvorhang beim Auftrag', () => {
   });
 });
 
-describe('Sicherungstrupp', () => {
-  it('Softblock: Innenangriff ohne Sicherungstrupp wird abgelehnt, Rauchschutz allein nicht', () => {
+describe('Sicherheitstrupp', () => {
+  it('Softblock: Innenangriff ohne Sicherheitstrupp wird abgelehnt, Rauchschutz allein nicht', () => {
     let z = rettung(neu(mitInnenangriff()));
     expect(letzte(z, 'befehl')).toMatchObject({ ausgefuehrt: false });
     expect(letzte(z, 'rueckmeldung')).toMatchObject({ text: `Angriffstrupp: ${SOFTBLOCK}` });
@@ -55,7 +55,7 @@ describe('Sicherungstrupp', () => {
     expect(letzte(z, 'befehl')).toMatchObject({ ausgefuehrt: true });
   });
   it('stellen bindet 2 PA; danach geht der Innenangriff; Mitglieder sind nicht frei', () => {
-    let z = befehl(neu(mitInnenangriff()), { art: 'sicherungstrupp', einheit: WT, mittel: ['pa'] });
+    let z = befehl(neu(mitInnenangriff()), { art: 'sicherheitstrupp', einheit: WT, mittel: ['pa'] });
     expect(z.mittel.pa.gebunden).toBe(2);
     expect(mitglied(z, 'f1-WTF')).toMatchObject({ sicherung: true, aufgabe: { art: 'frei' } });
     expect(standardTrupps(z).find((t) => t.trupp === 'wassertrupp')!.frei).toBe(false);
@@ -64,19 +64,19 @@ describe('Sicherungstrupp', () => {
     z = befehl(z, { art: 'auftrag', einheit: WT, auftrag: 'Brandbekämpfung', ziel: 'Raum', mittel: ['pa', 'c-rohr'] });
     expect(letzte(z, 'rueckmeldung')).toMatchObject({ text: expect.stringContaining('bereits gebunden') });
   });
-  it('ohne PA im Modus A → Rückfrage; nur ein Sicherungstrupp', () => {
-    let z = befehl(neu(), { art: 'sicherungstrupp', einheit: WT, mittel: [] });
+  it('ohne PA im Modus A → Rückfrage; nur ein Sicherheitstrupp', () => {
+    let z = befehl(neu(), { art: 'sicherheitstrupp', einheit: WT, mittel: [] });
     expect(letzte(z, 'befehl')).toMatchObject({ ausgefuehrt: false, fehlend: ['Mittel: Pressluftatmer'] });
-    z = befehl(z, { art: 'sicherungstrupp', einheit: WT, mittel: ['pa'] });
-    z = befehl(z, { art: 'sicherungstrupp', einheit: ST, mittel: ['pa'] });
+    z = befehl(z, { art: 'sicherheitstrupp', einheit: WT, mittel: ['pa'] });
+    z = befehl(z, { art: 'sicherheitstrupp', einheit: ST, mittel: ['pa'] });
     expect(letzte(z, 'rueckmeldung')).toMatchObject({ text: expect.stringContaining('steht bereits') });
   });
   it('Modus B nimmt den Wassertrupp', () => {
-    const z = befehl(neu(szenario(), ['LF 20'], 'B'), { art: 'sicherungstrupp' });
-    expect(z.sicherungstrupp?.ids).toEqual(['f1-WTF', 'f1-WTM']);
+    const z = befehl(neu(szenario(), ['LF 20'], 'B'), { art: 'sicherheitstrupp' });
+    expect(z.sicherheitstrupp?.ids).toEqual(['f1-WTF', 'f1-WTM']);
   });
-  it('Mitglied darf Aufgabe am Eingang übernehmen und bleibt Sicherungstrupp; Auflösen lässt sie weiterlaufen', () => {
-    let z = befehl(neu(), { art: 'sicherungstrupp', einheit: WT, mittel: ['pa'] });
+  it('Mitglied darf Aufgabe am Eingang übernehmen und bleibt Sicherheitstrupp; Auflösen lässt sie weiterlaufen', () => {
+    let z = befehl(neu(), { art: 'sicherheitstrupp', einheit: WT, mittel: ['pa'] });
     z = befehl(z, { art: 'auftrag', einheit: { art: 'trupp', fahrzeug: 'f1', trupp: 'schlauchtrupp' }, auftrag: 'Brandbekämpfung', ziel: 'Raum', mittel: ['pa', 'c-rohr'] });
     z = laufe(z, 30);
     z = befehl(z, { art: 'auftrag', einheit: { art: 'personen', ids: ['f1-WTM'] }, auftrag: 'Lüftung', ziel: 'Raum', mittel: ['luefter'], weg: 'am Eingang' });
@@ -84,29 +84,29 @@ describe('Sicherungstrupp', () => {
     expect(mitglied(z, 'f1-WTM')).toMatchObject({ sicherung: true, aufgabe: { art: 'einsatz' } });
     z = befehl(z, { art: 'zurueckziehen', mitglied: 'f1-STF' }); // Brandbekämpfung hält → erst Wassertrupp raus
     z = befehl(z, { art: 'zurueckziehen', mitglied: 'f1-WTF' });
-    expect(z.sicherungstrupp).toBeNull();
+    expect(z.sicherheitstrupp).toBeNull();
     expect(z.mittel.pa.gebunden).toBe(0);
     expect(mitglied(z, 'f1-WTM')).toMatchObject({ sicherung: false, aufgabe: { art: 'einsatz' } });
     z = laufe(z, 60);
     expect(z.bereiche[0].gelueftet).toBe(true);
     expect(mitglied(z, 'f1-WTM').aufgabe).toEqual({ art: 'frei' });
   });
-  it('Modus B: Aufgabe am Eingang geht bevorzugt an den Sicherungstrupp', () => {
-    let z = befehl(neu(szenario(), ['LF 20'], 'B'), { art: 'sicherungstrupp' });
+  it('Modus B: Aufgabe am Eingang geht bevorzugt an den Sicherheitstrupp', () => {
+    let z = befehl(neu(szenario(), ['LF 20'], 'B'), { art: 'sicherheitstrupp' });
     z = befehl(z, { art: 'aktion', aktionId: 'loeschen' });
     z = laufe(z, 30);
     z = befehl(z, { art: 'aktion', aktionId: 'lueften' });
     expect(z.auftraege.at(-1)!.einheit).toEqual(['f1-WTF', 'f1-WTM']);
   });
   it('kann nicht zurückgezogen werden, solange ein Innenangriff läuft', () => {
-    let z = befehl(neu(mitInnenangriff()), { art: 'sicherungstrupp', einheit: WT, mittel: ['pa'] });
+    let z = befehl(neu(mitInnenangriff()), { art: 'sicherheitstrupp', einheit: WT, mittel: ['pa'] });
     z = rettung(z);
     z = befehl(z, { art: 'zurueckziehen', mitglied: 'f1-WTF' });
-    expect(z.sicherungstrupp).not.toBeNull();
+    expect(z.sicherheitstrupp).not.toBeNull();
     expect(letzte(z, 'rueckmeldung')).toMatchObject({ text: expect.stringContaining('Innenangriff') });
     z = laufe(z, 60);
     z = befehl(z, { art: 'zurueckziehen', mitglied: 'f1-WTF' });
-    expect(z.sicherungstrupp).toBeNull();
+    expect(z.sicherheitstrupp).toBeNull();
   });
 });
 
@@ -148,8 +148,8 @@ describe('Betreuung', () => {
     expect(z.personen.filter((p) => p.betreut)).toEqual([]);
     expect(mitglied(z, 'f1-Me').aufgabe).toEqual({ art: 'frei' });
   });
-  it('Sicherungstrupp-Mitglieder betreuen nicht', () => {
-    let z = befehl(neu(), { art: 'sicherungstrupp', einheit: WT, mittel: ['pa'] });
+  it('Sicherheitstrupp-Mitglieder betreuen nicht', () => {
+    let z = befehl(neu(), { art: 'sicherheitstrupp', einheit: WT, mittel: ['pa'] });
     expect(betreuerOptionen(z, 'z1').some((o) => o.id === 'f1-WTF')).toBe(false);
     z = betreue(z, 'z1', 'f1-WTF');
     expect(letzte(z, 'befehl')).toMatchObject({ ausgefuehrt: false });

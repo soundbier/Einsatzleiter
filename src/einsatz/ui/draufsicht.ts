@@ -102,9 +102,8 @@ function szene(z: Zustand): { figuren: Figur[]; schlaeuche: Schlauch[] } {
   }
 
   const aus = [...trupps.values()];
-  if (z.sicherungstrupp && !z.sicherungstrupp.ids.some((i) => z.mannschaft.find((m) => m.id === i)?.aufgabe.art === 'einsatz')) {
-    const eingang = plan.punkte.eingang ?? plan.punkte[z.szenario.punkte.find((p) => p.start)!.id];
-    aus.push(figur('sicherung', `Sicherung: ${z.sicherungstrupp.name}`, 'sicherung', eingang, { pa: true }));
+  if (z.sicherheitstrupp && !z.sicherheitstrupp.ids.some((i) => z.mannschaft.find((m) => m.id === i)?.aufgabe.art === 'einsatz')) {
+    aus.push(figur('sicherung', `Sicherung: ${z.sicherheitstrupp.name}`, 'sicherung', plan.punkte[z.szenario.sicherheitstrupp!.punkt], { pa: true }));
   }
   for (const p of z.szenario.personen) {
     const st = z.personen.find((x) => x.id === p.id)!;

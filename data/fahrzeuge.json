@@ -26,6 +26,10 @@
     "fluchthaube": "Fluchthaube",
     "b-schlauch": "B-Schlauch (Länge)",
     "standrohr": "Standrohr",
+    "hydrantenschluessel": "Überflurhydrantenschlüssel",
+    "pulverloescher": "Pulverlöscher",
+    "krankentrage": "Krankentrage",
+    "glaswerkzeug": "Glas- und Brechwerkzeug",
     "rauchschutzvorhang": "Rauchschutzvorhang",
     "rettungssatz": "Hydraulischer Rettungssatz",
     "unterbaumaterial": "Unterbaumaterial",
@@ -161,6 +165,26 @@
           "unsicher": true
         },
         {
+          "id": "hydrantenschluessel",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "pulverloescher",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "krankentrage",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "glaswerkzeug",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
           "id": "verkehrssicherung",
           "anzahl": 1,
           "unsicher": true
@@ -219,6 +243,26 @@
         },
         {
           "id": "standrohr",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "hydrantenschluessel",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "pulverloescher",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "krankentrage",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "glaswerkzeug",
           "anzahl": 1,
           "unsicher": true
         },
@@ -312,6 +356,26 @@
         },
         {
           "id": "standrohr",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "hydrantenschluessel",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "pulverloescher",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "krankentrage",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "glaswerkzeug",
           "anzahl": 1,
           "unsicher": true
         },
@@ -424,6 +488,26 @@
         },
         {
           "id": "standrohr",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "hydrantenschluessel",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "pulverloescher",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "krankentrage",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "glaswerkzeug",
           "anzahl": 1,
           "unsicher": true
         },

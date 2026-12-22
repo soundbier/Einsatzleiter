@@ -549,18 +549,14 @@
       "wege": [
         {
           "id": "direkt",
-          "label": "direkt",
+          "label": "entlang der Fahrbahn",
           "dauer": 90
         }
       ],
       "standardWeg": "direkt",
       "voraussetzung": null,
       "rueckmeldungWennNicht": null,
-      "wirkungen": [
-        {
-          "meldung": "Einsatzstelle gegen den fließenden Verkehr abgesichert."
-        }
-      ],
+      "wirkungen": [],
       "rueckmeldung": "Einsatzstelle gegen den fließenden Verkehr abgesichert.",
       "nachEnde": "frei",
       "knopf": "Einsatzstelle absichern"
@@ -573,27 +569,25 @@
       "standardEinheit": "schlauchtrupp",
       "mittel": {
         "erforderlich": [
-          "c-rohr"
+          "c-rohr",
+          "pulverloescher"
         ],
         "optionen": [
-          "c-rohr"
+          "c-rohr",
+          "pulverloescher"
         ]
       },
       "wege": [
         {
           "id": "direkt",
-          "label": "direkt",
+          "label": "von der Fahrbahn aus",
           "dauer": 90
         }
       ],
       "standardWeg": "direkt",
       "voraussetzung": null,
       "rueckmeldungWennNicht": null,
-      "wirkungen": [
-        {
-          "meldung": "Brandschutz steht: C-Rohr und Pulverlöscher am Fahrzeug."
-        }
-      ],
+      "wirkungen": [],
       "rueckmeldung": "Brandschutz steht: C-Rohr und Pulverlöscher am Fahrzeug.",
       "nachEnde": "gebunden",
       "knopf": "Brandschutz sicherstellen"
@@ -606,17 +600,19 @@
       "standardEinheit": "schlauchtrupp",
       "mittel": {
         "erforderlich": [
+          "pa",
           "c-rohr"
         ],
         "optionen": [
+          "pa",
           "c-rohr",
-          "pa"
+          "pulverloescher"
         ]
       },
       "wege": [
         {
           "id": "direkt",
-          "label": "direkt",
+          "label": "von der Fahrbahn aus",
           "dauer": 90
         }
       ],
@@ -642,9 +638,6 @@
         {
           "bereich": "pkw",
           "rauch": 0
-        },
-        {
-          "meldung": "Motorraum abgelöscht."
         }
       ],
       "rueckmeldung": "Feuer im Motorraum gelöscht.",
@@ -667,13 +660,18 @@
       "wege": [
         {
           "id": "direkt",
-          "label": "direkt",
+          "label": "entlang des Straßengrabens",
           "dauer": 120
         }
       ],
       "standardWeg": "direkt",
-      "voraussetzung": null,
-      "rueckmeldungWennNicht": null,
+      "voraussetzung": {
+        "nicht": {
+          "person": "beifahrer",
+          "status": "gefunden"
+        }
+      },
+      "rueckmeldungWennNicht": "Die Beifahrerin ist bereits gefunden, weitere Personen werden nicht vermisst.",
       "wirkungen": [
         {
           "person": "beifahrer",
@@ -692,12 +690,14 @@
       "standardEinheit": "schlauchtrupp",
       "mittel": {
         "erforderlich": [],
-        "optionen": []
+        "optionen": [
+          "krankentrage"
+        ]
       },
       "wege": [
         {
           "id": "direkt",
-          "label": "direkt",
+          "label": "über die Böschung",
           "dauer": 120
         }
       ],
@@ -731,18 +731,14 @@
       "wege": [
         {
           "id": "direkt",
-          "label": "direkt",
+          "label": "beidseitig am Fahrzeug",
           "dauer": 120
         }
       ],
       "standardWeg": "direkt",
       "voraussetzung": null,
       "rueckmeldungWennNicht": null,
-      "wirkungen": [
-        {
-          "meldung": "Fahrzeug unterbaut und gegen Bewegung gesichert."
-        }
-      ],
+      "wirkungen": [],
       "rueckmeldung": "Fahrzeug unterbaut und gegen Bewegung gesichert.",
       "nachEnde": "frei",
       "knopf": "Fahrzeug unterbauen"
@@ -763,7 +759,7 @@
       "wege": [
         {
           "id": "direkt",
-          "label": "direkt",
+          "label": "über die Fahrzeugfront",
           "dauer": 60
         }
       ],
@@ -772,15 +768,7 @@
         "aktionErledigt": "unterbauen"
       },
       "rueckmeldungWennNicht": "Erst das Fahrzeug sichern!",
-      "wirkungen": [
-        {
-          "meldung": {
-            "$je": "antrieb",
-            "verbrenner": "Batterie abgeklemmt.",
-            "elektro": "Zündung aus, Hochvoltsystem an der Trennstelle deaktiviert."
-          }
-        }
-      ],
+      "wirkungen": [],
       "rueckmeldung": {
         "$je": "antrieb",
         "verbrenner": "Batterie abgeklemmt.",
@@ -796,13 +784,17 @@
       "einheit": "trupp",
       "standardEinheit": "angriffstrupp",
       "mittel": {
-        "erforderlich": [],
-        "optionen": []
+        "erforderlich": [
+          "glaswerkzeug"
+        ],
+        "optionen": [
+          "glaswerkzeug"
+        ]
       },
       "wege": [
         {
           "id": "direkt",
-          "label": "direkt",
+          "label": "über die Beifahrerseite",
           "dauer": 90
         }
       ],
@@ -811,11 +803,7 @@
         "aktionErledigt": "unterbauen"
       },
       "rueckmeldungWennNicht": "Erst das Fahrzeug sichern!",
-      "wirkungen": [
-        {
-          "meldung": "Zugang zum Fahrer geschaffen, Glasmanagement durchgeführt."
-        }
-      ],
+      "wirkungen": [],
       "rueckmeldung": "Zugang zum Fahrer geschaffen, Glasmanagement durchgeführt.",
       "nachEnde": "frei",
       "knopf": "Zugang zum Patienten schaffen"
@@ -831,7 +819,8 @@
           "rettungssatz"
         ],
         "optionen": [
-          "rettungssatz"
+          "rettungssatz",
+          "krankentrage"
         ]
       },
       "wege": [
@@ -885,18 +874,14 @@
       "wege": [
         {
           "id": "direkt",
-          "label": "direkt",
+          "label": "von der Fahrbahn aus",
           "dauer": 120
         }
       ],
       "standardWeg": "direkt",
       "voraussetzung": null,
       "rueckmeldungWennNicht": null,
-      "wirkungen": [
-        {
-          "meldung": "Auslaufende Betriebsstoffe gebunden."
-        }
-      ],
+      "wirkungen": [],
       "rueckmeldung": "Auslaufende Betriebsstoffe gebunden.",
       "nachEnde": "frei",
       "knopf": "Betriebsstoffe binden"
@@ -917,18 +902,14 @@
       "wege": [
         {
           "id": "direkt",
-          "label": "direkt",
+          "label": "vom Fahrbahnrand aus",
           "dauer": 120
         }
       ],
       "standardWeg": "direkt",
       "voraussetzung": null,
       "rueckmeldungWennNicht": null,
-      "wirkungen": [
-        {
-          "meldung": "Einsatzstelle ausgeleuchtet."
-        }
-      ],
+      "wirkungen": [],
       "rueckmeldung": "Einsatzstelle ausgeleuchtet.",
       "nachEnde": "frei",
       "knopf": "Einsatzstelle ausleuchten"
@@ -1399,8 +1380,16 @@
       ],
       "erstoeffnung": [
         [
+          46,
+          30
+        ],
+        [
+          46,
+          20
+        ],
+        [
           57,
-          29
+          20
         ]
       ],
       "rettung": [

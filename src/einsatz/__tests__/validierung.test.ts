@@ -39,6 +39,13 @@ describe('Validierung', () => {
     ]));
   });
 
+  it('Innenangriff ohne Bereitstellungsort des Sicherheitstrupps ist ein Fehler', () => {
+    const s = testSzenario();
+    s.aktionen[0].innenangriff = true;
+    expect(pruefeSzenario(s, FZ).fehler).toEqual([]);
+    delete s.sicherheitstrupp;
+    expect(pruefeSzenario(s, FZ).fehler).toEqual([expect.stringContaining('sicherheitstrupp')]);
+  });
   it('Bilder sind Pflicht: fehlende Angabe und fehlende Datei sind Fehler', () => {
     const s = testSzenario() as unknown as Record<string, any>;
     const dateien = new Set(['bilder/a.jpg', 'bilder/b.jpg', 'overlays/rauch.png']);

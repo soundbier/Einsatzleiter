@@ -8,7 +8,7 @@ import { FZ, testSzenario } from './test-szenario.ts';
 const neu = (fahrzeug: string, wasser = true) => starte(testSzenario(), FZ, { fahrzeuge: [fahrzeug], modus: 'B', wasser });
 const raum = (z: Zustand) => z.bereiche.find((b) => b.id === 'raum')!;
 const auftrag = (z: Zustand, aktionId: string) => z.auftraege.find((a) => a.aktionId === aktionId);
-const mitSicherung = (z: Zustand) => befehl(z, { art: 'sicherungstrupp' });
+const mitSicherung = (z: Zustand) => befehl(z, { art: 'sicherheitstrupp' });
 
 describe('Löschwasser realistisch', () => {
   it('ausgeschaltet: TSF löscht wie bisher ohne Wasserversorgung', () => {
@@ -89,7 +89,7 @@ describe('Löschwasser in den Szenarien', () => {
     const { fest } = await import('./hilfen.ts');
     let z = starte(fest(mvp), FZ, { fahrzeuge: ['TSF', 'LF 20'], modus: 'B', wasser: true });
     z = laufe(z, 91); // LF 20 da
-    z = befehl(z, { art: 'sicherungstrupp' });
+    z = befehl(z, { art: 'sicherheitstrupp' });
     z = befehl(z, { art: 'aktion', aktionId: 'wasser_hydrant' });
     z = befehl(z, { art: 'aktion', aktionId: 'brand_whg' });
     expect(z.protokoll.filter((e) => e.art === 'befehl').at(-1)).toMatchObject({ ausgefuehrt: true });
@@ -103,7 +103,7 @@ describe('Löschwasser in den Szenarien', () => {
     const { fest } = await import('./hilfen.ts');
     let z = starte(fest(kb, { gefahrstoff: 'gasflaschen' }), FZ, { fahrzeuge: ['HLF 20'], modus: 'B', wasser: true });
     expect(z.fahrzeuge[0].wasser).toBe(1600);
-    z = befehl(z, { art: 'sicherungstrupp' });
+    z = befehl(z, { art: 'sicherheitstrupp' });
     z = befehl(z, { art: 'aktion', aktionId: 'kuehlen' });
     z = laufe(z, 120);
     expect(z.fahrzeuge[0].wasser).toBeCloseTo(1600 - 130 - 60, 0);

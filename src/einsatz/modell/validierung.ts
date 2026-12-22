@@ -272,6 +272,16 @@ export function pruefeSzenario(d: unknown, fz: FahrzeugDaten, dateien?: Set<stri
     for (const id of r.punkte) if (!erreicht.has(id)) p.melde('punkte', `Punkt „${id}“ ist vom Startpunkt aus nicht erreichbar`);
   }
 
+  // Sicherheitstrupp: Pflicht, sobald ein Innenangriff möglich ist
+  if (d.sicherheitstrupp !== undefined) {
+    if (p.obj(d.sicherheitstrupp, 'sicherheitstrupp')) {
+      p.str(d.sicherheitstrupp as O, 'ziel', 'sicherheitstrupp');
+      p.ref((d.sicherheitstrupp as O).punkt, r.punkte, 'sicherheitstrupp.punkt', 'Punkt');
+    }
+  } else if (Array.isArray(d.aktionen) && (d.aktionen as (O | null)[]).some((a) => a?.innenangriff || (Array.isArray(a?.wege) && (a.wege as (O | null)[]).some((w) => w?.innenangriff)))) {
+    p.melde('sicherheitstrupp', 'fehlt, obwohl ein Innenangriff möglich ist');
+  }
+
   // Bereiche
   p.liste(d, 'bereiche', '').forEach((b, i) => {
     const pf = `bereiche[${i}]`;
