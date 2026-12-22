@@ -93,20 +93,54 @@
   ],
   "lageplan": {
     "flaechen": [
-      {"x": 2, "y": 46, "breite": 96, "hoehe": 22, "art": "hof", "text": "Innenhof / Zufahrt"},
-      {"x": 2, "y": 3, "breite": 96, "hoehe": 12, "art": "hof", "text": "Wirtschaftshof"},
-      {"x": 26, "y": 17, "breite": 48, "hoehe": 27, "art": "gebaeude", "text": "Industrieweg 8"}
+      {"x": -60, "y": -40, "breite": 220, "hoehe": 140, "art": "weg"},
+      {"x": -60, "y": -40, "breite": 82, "hoehe": 76, "art": "rasen"},
+      {"x": 80, "y": -40, "breite": 80, "hoehe": 74, "art": "rasen"},
+      {"x": -60, "y": 56, "breite": 220, "hoehe": 30, "art": "strasse", "text": "Industrieweg"},
+      {"x": 26, "y": 14, "breite": 48, "hoehe": 24, "art": "gebaeude", "text": "Industrieweg 8"}
     ],
-    "symbole": [{"ort": [14, 50], "text": "Hydrant"}],
-    "punkte": {"hof": [46, 55], "eingang": [42, 45], "kellerabgang": [70, 46], "rueckseite": [50, 10], "sammelplatz": [86, 58]},
-    "stellplaetze": [[30, 62], [48, 62], [66, 62], [14, 62], [82, 66]],
+    "waende": [[[40, 14], [40, 30]], [[58, 14], [58, 26]], [[58, 26], [74, 26]], [[26, 30], [52, 30]]],
+    "objekte": [
+      {"art": "hydrant", "ort": [13, 44]},
+      {"art": "schacht", "ort": [34, 39]},
+      {"art": "schacht", "ort": [48, 39]},
+      {"art": "schacht", "ort": [60, 39]},
+      {"art": "tuer", "ort": [42, 38]},
+      {"art": "tuer", "ort": [74, 33], "dreh": 90},
+      {"art": "tuer", "ort": [50, 14]},
+      {"art": "auto", "ort": [29, 11], "farbe": "#d8dee9"},
+      {"art": "auto", "ort": [9, 30], "dreh": 90, "farbe": "#e5e7eb"},
+      {"art": "container", "ort": [66, 9]},
+      {"art": "container", "ort": [73, 9]},
+      {"art": "baum", "ort": [7, 8]},
+      {"art": "baum", "ort": [15, 19]},
+      {"art": "baum", "ort": [91, 12]},
+      {"art": "baum", "ort": [88, 27]},
+      {"art": "busch", "ort": [96, 52]},
+      {"art": "busch", "ort": [4, 53]}
+    ],
+    "effekte": [
+      {"art": "rauch", "ort": [34, 39], "sichtbarWenn": {"bereich": "keller", "rauchMindestens": 1}},
+      {"art": "rauch", "ort": [48, 39], "sichtbarWenn": {"bereich": "keller", "rauchMindestens": 1}},
+      {"art": "rauch", "ort": [60, 39], "sichtbarWenn": {"bereich": "keller", "rauchMindestens": 1}},
+      {"art": "rauch", "ort": [38, 30], "sichtbarWenn": {"bereich": "eg", "rauchMindestens": 2}},
+      {"art": "rauch", "ort": [66, 32], "sichtbarWenn": {"bereich": "eg", "rauchMindestens": 2}}
+    ],
+    "punkte": {
+      "hof": [46, 45],
+      "eingang": [42, 40.5],
+      "kellerabgang": [78, 38],
+      "rueckseite": [50, 8],
+      "sammelplatz": [86, 50]
+    },
+    "stellplaetze": [[32, 51], [52, 51], [72, 51], [13, 51], [91, 59]],
     "wege": {
-      "wasser_hof": [[14, 50]],
-      "mr_keller": [[72, 46], [70, 40], [58, 30]],
-      "brand_keller": [[72, 46], [70, 40], [52, 34]],
-      "kuehlen": [[72, 46], [70, 40], [62, 24]],
-      "brand_eg": [[40, 45], [38, 30]],
-      "lueftung_eg": [[36, 47]]
+      "wasser_hof": [[13, 45]],
+      "mr_keller": [[78, 42], [77, 33], [70, 33], [64, 20]],
+      "brand_keller": [[78, 42], [77, 33], [70, 33], [50, 22]],
+      "kuehlen": [[78, 42], [77, 33], [70, 33], [66, 19]],
+      "brand_eg": [[42, 40], [42, 33], [34, 24]],
+      "lueftung_eg": [[37, 41]]
     }
   },
   "alarm": {

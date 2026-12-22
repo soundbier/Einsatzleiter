@@ -198,15 +198,19 @@ export interface Kraefte {
 
 export type Ort = [number, number];
 
-/** Grundriss für die Draufsicht; Koordinaten im Raster 100 × 70. */
+/** Lageplan für die Draufsicht; Koordinaten im Raster 100 × 60. */
 export interface Lageplan {
-  flaechen: { x: number; y: number; breite: number; hoehe: number; art: 'gebaeude' | 'hof'; text: string }[];
-  symbole: { ort: Ort; text: string }[];
+  flaechen: { x: number; y: number; breite: number; hoehe: number; art: 'rasen' | 'strasse' | 'weg' | 'gebaeude'; text?: string }[];
+  /** Innenwände des Gebäudes als Linien [von, nach] */
+  waende: [Ort, Ort][];
+  objekte: { art: 'auto' | 'baum' | 'busch' | 'container' | 'hydrant' | 'schacht' | 'tuer'; ort: Ort; dreh?: number; farbe?: string }[];
+  /** Von außen sichtbarer Rauch und Flammen */
+  effekte: { art: 'rauch' | 'feuer'; ort: Ort; sichtbarWenn?: Bedingung }[];
   /** Standort je Erkundungspunkt-ID */
   punkte: Record<string, Ort>;
   /** Stellplätze in Reihenfolge der Fahrzeuge */
   stellplaetze: Ort[];
-  /** Laufweg je Aktions-ID (ohne Stellplatz), letzter Punkt = Einsatzstelle */
+  /** Laufweg je „Aktion/Weg“ oder Aktions-ID (ohne Stellplatz), letzter Punkt = Einsatzstelle */
   wege: Record<string, Ort[]>;
 }
 
