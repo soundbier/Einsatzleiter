@@ -199,6 +199,14 @@ describe('Ende und Feedback', () => {
     expect(f.unvollstaendig).toEqual([expect.objectContaining({ fehlend: ['Weg'], ausgefuehrt: true })]);
     expect(f.erkundung).toMatchObject({ besucht: ['Vorne'], nichtBesucht: ['Hinten'], wichtigeAussagen: { gehoert: 1, gesamt: 1 } });
   });
+  it('Optionale Standorte gelten nur besucht als erkundet, nie als versäumt', () => {
+    const s = testSzenario();
+    s.punkte[1].optional = true;
+    const z = starte(s, FZ, { fahrzeuge: ['LF 20'], modus: 'B' });
+    expect(auswerten(z).erkundung).toMatchObject({ besucht: ['Vorne'], nichtBesucht: [] });
+    expect(JSON.stringify(auswerten(z).fragen)).not.toContain('nicht vollständig erkundet');
+    expect(auswerten(befehl(z, { art: 'gehe', punktId: 'b' })).erkundung).toMatchObject({ besucht: ['Vorne', 'Hinten'], nichtBesucht: [] });
+  });
   it('Feedback nennt übersehene wichtige Hinweise', () => {
     expect(auswerten(neu()).erkundung.hinweise).toEqual({ untersucht: [], uebersehen: ['Fenster'] });
     const z = befehl(neu(), { art: 'untersuchen', hinweisId: 'h1' });

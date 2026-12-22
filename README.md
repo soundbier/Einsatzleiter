@@ -46,6 +46,8 @@ Mit `punkte[].varianten` wechselt das Panorama je nach Lage: `{ "wenn": <Bedingu
 
 Platzhalter für `pkw-brand` und `unwetter-baum` erzeugt `tools/platzhalter/erzeuge_szenarien.py`. Prompts für echte Bilder: [docs/prompts/panoramen-neue-szenarien.md](docs/prompts/panoramen-neue-szenarien.md).
 
+Fertige Prompts je Einsatz zum Nachbau in Blender mit Claude Code: [docs/prompts/blender-szenen.md](docs/prompts/blender-szenen.md).
+
 Eigene Panoramen aus Blender (≥ 4.0, Cycles):
 
 1. In der Szene für jeden Erkundungspunkt ein Empty `EP_<punkt-id>` auf Augenhöhe (ca. 1,7 m) setzen; Bildmitte (yaw 0) zeigt entlang der +Y-Achse des Empties.

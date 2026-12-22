@@ -77,6 +77,7 @@ export function auswerten(z: Zustand): Feedback {
   });
   const untersucht = [...new Set((s.hinweise ?? []).filter((h) => z.untersucht.includes(h.id)).map((h) => h.name))];
   const angesprochen = erreichbar.filter((p) => z.personen.find((x) => x.id === p.id)!.angesprochen);
+  const nichtBesucht = s.punkte.filter((p) => !p.optional && !z.besucht.includes(p.id));
   const soll = bewerteSoll(z);
   const unvollstaendig = z.protokoll.some((e) => e.art === 'befehl' && e.modus === 'A' && e.fehlend.length > 0);
   const ohneSicherung = z.protokoll.some((e) => e.art === 'rueckmeldung' && e.text.includes(SOFTBLOCK));
@@ -87,7 +88,7 @@ export function auswerten(z: Zustand): Feedback {
     ...(z.meldungen.some((m) => m.falsch.length || m.fehlend.length) ? [{ grund: 'Lagemeldung falsch oder unvollständig', ids: FRAGEN.meldung }] : []),
     ...(z.protokoll.some((e) => e.art === 'verschlechterung' && e.regelId === 'wassermangel') ? [{ grund: 'Löschwasser ausgegangen', ids: FRAGEN.wasser }] : []),
     ...(unvollstaendig ? [{ grund: 'Unvollständige Befehle', ids: FRAGEN.befehl }] : []),
-    ...(s.punkte.some((p) => !z.besucht.includes(p.id)) ? [{ grund: 'Einsatzstelle nicht vollständig erkundet', ids: FRAGEN.erkundung }] : []),
+    ...(nichtBesucht.length ? [{ grund: 'Einsatzstelle nicht vollständig erkundet', ids: FRAGEN.erkundung }] : []),
   ];
   const wichtig = (ps: typeof erreichbar) => ps.reduce((n, p) => n + p.aussagen.filter((a) => a.wichtig).length, 0);
 
@@ -108,7 +109,7 @@ export function auswerten(z: Zustand): Feedback {
     ),
     erkundung: {
       besucht: s.punkte.filter((p) => z.besucht.includes(p.id)).map((p) => p.name),
-      nichtBesucht: s.punkte.filter((p) => !z.besucht.includes(p.id)).map((p) => p.name),
+      nichtBesucht: nichtBesucht.map((p) => p.name),
       angesprochen: angesprochen.map((p) => p.name),
       nichtAngesprochen: erreichbar.filter((p) => !angesprochen.includes(p)).map((p) => p.name),
       hinweise: {

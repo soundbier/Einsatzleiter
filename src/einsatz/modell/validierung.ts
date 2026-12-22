@@ -272,6 +272,7 @@ export function pruefeSzenario(d: unknown, fz: FahrzeugDaten, dateien?: Set<stri
       starts++;
       start = id;
     }
+    p.bool(pt, 'optional', pf, true);
     if (pt.blick !== undefined && p.obj(pt.blick, `${pf}.blick`)) pruefeBlick(p, pt.blick as O, `${pf}.blick`);
     const ziele: string[] = [];
     p.liste(pt, 'verbindungen', pf).forEach((v, j) => {
