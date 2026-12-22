@@ -628,7 +628,7 @@ kbd {
 .pano .psv-loader-text, .pano .psv-tooltip-content { font-family: var(--schrift); }
 
 /* Marker auf dem Foto (themenunabhängig), Fokusring zweifarbig */
-.pano-weg, .pano-person {
+.pano-weg, .pano-person, .pano-hinweis {
   display: inline-flex; align-items: center; gap: var(--abstand-2); min-height: var(--ziel); padding: 0 var(--abstand-4);
   border: 0; border-radius: var(--radius-rund); box-shadow: var(--pano-schatten);
   font: var(--gewicht-mittel) var(--schrift-basis) var(--schrift); white-space: nowrap; cursor: pointer;
@@ -636,18 +636,20 @@ kbd {
 }
 .pano-weg { background: var(--pano-weg); color: var(--pano-weg-text); }
 .pano-weg:hover { background: var(--pano-weg-hover); color: var(--pano-weg-hover-text); }
-.pano-person { background: var(--pano-person); color: var(--pano-person-text); }
-.pano-person:hover { background: var(--pano-person-hover); }
+.pano-person, .pano-hinweis { background: var(--pano-person); color: var(--pano-person-text); }
+.pano-person:hover, .pano-hinweis:hover { background: var(--pano-person-hover); }
+.pano-hinweis .icon { color: var(--pano-neu); }
+.pano-hinweis.untersucht .icon { color: var(--pano-angesprochen); }
 .pano-person i { width: var(--abstand-3); height: var(--abstand-3); border-radius: var(--radius-rund); background: var(--pano-neu); box-shadow: 0 0 0 var(--markierung) var(--pano-neu-ring); }
 .pano-person.angesprochen i { background: var(--pano-angesprochen); box-shadow: none; }
 .pano-person.betreut i { background: var(--pano-betreut); box-shadow: none; }
 .pano-person.gerettet { box-shadow: 0 0 0 var(--fokus-breite) var(--pano-betreut), var(--pano-schatten); }
-.pano-weg:focus-visible, .pano-person:focus-visible {
+.pano-weg:focus-visible, .pano-person:focus-visible, .pano-hinweis:focus-visible {
   outline: var(--fokus-breite) solid var(--pano-fokus-innen); outline-offset: var(--fokus-abstand);
   box-shadow: 0 0 0 calc(2 * var(--fokus-breite) + var(--fokus-abstand)) var(--pano-fokus-aussen);
 }
 
-/* Personen-Popup (Escape schließt) */
+/* Popup für Personen und Hinweise (Escape schließt) */
 .popup {
   position: absolute; top: var(--abstand-4); left: var(--abstand-4); z-index: 200;
   width: var(--breite-popup); max-width: calc(100% - 2 * var(--abstand-4)); max-height: calc(100% - 2 * var(--abstand-4)); overflow: auto;
@@ -657,6 +659,7 @@ kbd {
 .popup .schliessen { position: absolute; top: var(--abstand-1); right: var(--abstand-1); }
 .popup strong { display: flex; align-items: center; min-height: var(--abstand-8); padding-right: var(--ziel); font-size: var(--schrift-l); font-weight: var(--gewicht-fett); }
 .popup .reihe { gap: var(--abstand-2); margin: var(--abstand-3) 0 0; }
+.befund { margin: var(--abstand-2) 0 0; color: var(--text-2); }
 .aussagen { margin: var(--abstand-2) 0 0; padding: 0; color: var(--text-2); list-style: none; }
 .aussagen li { padding: var(--abstand-2) var(--abstand-3); border-radius: var(--radius-m); background: var(--flaeche-2); }
 .aussagen li + li { margin-top: var(--abstand-1); }

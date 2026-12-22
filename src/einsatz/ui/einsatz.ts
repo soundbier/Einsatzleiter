@@ -3,7 +3,7 @@ import { icon, type IconName } from '../../shared/icons.ts';
 import { pruefe } from '../modell/bedingungen.ts';
 import { aufloesen, type WuerfelErgebnis } from '../modell/aufloesen.ts';
 import {
-  befehl, befehlssatz, betreuerOptionen, einheitName, fahrzeugName, istBeendet, istFrei, mitgliedName, personenAmStandort, restAlarmierung, schritt, setzeDenkpause,
+  befehl, befehlssatz, betreuerOptionen, einheitName, fahrzeugName, istBeendet, istFrei, mitgliedName, personenAmStandort, hinweiseAmStandort, restAlarmierung, schritt, setzeDenkpause,
   STAFFEL_S, standardTrupps, starte, ZEUGEN_JE_BETREUER,
   type Befehl, type EinheitWahl, type Ereignis, type Modus, type Zustand,
 } from '../sim/index.ts';
@@ -169,8 +169,8 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
     let form = leeresFormular();
     let signatur = '';
     let zuletzt = performance.now();
-    /** Person, deren Popup offen ist */
-    let popup: string | null = null;
+    /** Person oder Hinweis, deren bzw. dessen Popup offen ist */
+    let popup: { art: 'person' | 'hinweis'; id: string } | null = null;
     /** Panorama nicht verfügbar (z. B. kein WebGL) → Erkundung als Text */
     let nurText = false;
 
@@ -190,7 +190,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
       </div>
       <section class="pano-bereich" aria-label="Erkundung">
         <div class="pano" data-pano tabindex="-1"></div>
-        <p class="pano-hilfe"><span><kbd>Ziehen</kbd> umsehen</span><span><kbd>Wegmarke</kbd> Punkt wechseln</span><span><kbd>Person</kbd> ansprechen</span></p>
+        <p class="pano-hilfe"><span><kbd>Ziehen</kbd> umsehen</span><span><kbd>Wegmarke</kbd> Punkt wechseln</span><span><kbd>Person</kbd> ansprechen</span><span><kbd>Auge</kbd> untersuchen</span></p>
         <div class="popup" data-popup hidden></div>
         <details class="lagetext"><summary>${icon('auge')}Lagebeschreibung</summary><div data-lagetext></div></details>
       </section>
@@ -230,12 +230,12 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
       zeigeReiter(reiterKnoepfe[(n + reiterKnoepfe.length) % reiterKnoepfe.length].dataset.reiter!, true);
     });
 
-    // Popup schließen (Escape oder ×) und den Fokus zum Marker der Person zurückgeben
+    // Popup schließen (Escape oder ×) und den Fokus zum Marker zurückgeben
     function schliessePopup(): void {
-      const id = popup;
+      const offen = popup;
       popup = null;
       zeichnePopup();
-      if (id) (teil('pano').querySelector<HTMLElement>(`[data-marker="person:${CSS.escape(id)}"]`) ?? teil('pano')).focus();
+      if (offen) (teil('pano').querySelector<HTMLElement>(`[data-marker="${offen.art}:${CSS.escape(offen.id)}"]`) ?? teil('pano')).focus();
     }
     const beiTaste = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || !popup) return;
@@ -284,9 +284,14 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
         const st = z.personen.find((x) => x.id === p.id)!;
         return `<li class="person"><strong>${esc(p.name)}</strong>${st.betreut ? ' <span class="marke-text">betreut</span>' : ''} ${mitBedienung ? personKnoepfe(p.id) : ''}${aussagenHtml(p.id)}</li>`;
       });
+      const hinweise = hinweiseAmStandort(z).map((h) => {
+        const befund = z.untersucht.includes(h.id);
+        return `<li class="person"><strong>${esc(h.name)}</strong> ${mitBedienung && !befund ? `<button type="button" class="knopf klein" data-untersuchen="${h.id}">Untersuchen</button>` : ''}${befund ? `<p class="befund">${esc(h.befund)}</p>` : ''}</li>`;
+      });
       return `<p class="lage">${esc(punkt.beschreibung)}</p>
         ${sicht.length ? `<ul class="sicht">${sicht.map((o) => `<li class="${o.art}">${esc(o.text)}</li>`).join('')}</ul>` : ''}
         ${personen.length ? `<h3>${icon('personen')}Personen</h3><ul class="personen">${personen.join('')}</ul>` : ''}
+        ${hinweise.length ? `<h3>${icon('auge')}Untersuchen</h3><ul class="personen">${hinweise.join('')}</ul>` : ''}
         ${mitBedienung ? `<h3>${icon('ort')}Weitergehen</h3><div class="wege">${punkt.verbindungen.map((v) => `<button type="button" class="knopf leise" data-gehe="${v.ziel}">${icon('pfeil')}${esc(v.label)}</button>`).join('')}</div>` : ''}`;
     }
 
@@ -304,12 +309,15 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
 
     function zeichnePopup(): void {
       const el = teil('popup');
-      if (popup && !personenAmStandort(z).some((p) => p.id === popup)) popup = null;
+      const person = popup?.art === 'person' ? personenAmStandort(z).find((p) => p.id === popup!.id) : undefined;
+      const hinweis = popup?.art === 'hinweis' ? hinweiseAmStandort(z).find((h) => h.id === popup!.id) : undefined;
+      if (!person && !hinweis) popup = null;
       el.hidden = !popup;
       if (!popup) return;
-      const p = z.szenario.personen.find((x) => x.id === popup)!;
-      el.innerHTML = `<button type="button" class="mini schliessen" data-popup-zu title="Schließen" aria-label="Schließen">${icon('schliessen')}</button>
-        <strong>${esc(p.name)}</strong>${aussagenHtml(p.id)}<div class="reihe">${personKnoepfe(p.id)}</div>`;
+      const inhalt = person
+        ? `<strong>${esc(person.name)}</strong>${aussagenHtml(person.id)}<div class="reihe">${personKnoepfe(person.id)}</div>`
+        : `<strong>${esc(hinweis!.name)}</strong><p class="befund">${esc(hinweis!.befund)}</p>`;
+      el.innerHTML = `<button type="button" class="mini schliessen" data-popup-zu title="Schließen" aria-label="Schließen">${icon('schliessen')}</button>${inhalt}`;
     }
 
     function waehleMarker(m: SzeneMarker, perTastatur = false): void {
@@ -320,8 +328,12 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
         // Fokus bleibt im Panorama, damit Tab wieder zu den neuen Markern führt
         if (perTastatur) teil('pano').focus();
       } else if (m.art === 'person') {
-        popup = m.personId;
+        popup = { art: 'person', id: m.personId };
         tue({ art: 'ansprechen', personId: m.personId });
+        if (perTastatur) teil('popup').querySelector<HTMLElement>('[data-popup-zu]')?.focus();
+      } else if (m.art === 'hinweis') {
+        popup = { art: 'hinweis', id: m.hinweisId };
+        tue({ art: 'untersuchen', hinweisId: m.hinweisId });
         if (perTastatur) teil('popup').querySelector<HTMLElement>('[data-popup-zu]')?.focus();
       }
     }
@@ -547,6 +559,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
       if (d.popupZu !== undefined) schliessePopup();
       else if (d.gehe) tue({ art: 'gehe', punktId: d.gehe });
       else if (d.ansprechen) tue({ art: 'ansprechen', personId: d.ansprechen });
+      else if (d.untersuchen) tue({ art: 'untersuchen', hinweisId: d.untersuchen });
       else if (d.betreuung) {
         const wahl = el.parentElement?.querySelector<HTMLSelectElement>('select[data-betreuer-fuer]');
         tue({ art: 'betreuung', personId: d.betreuung, mitglied: wahl?.value || undefined });

@@ -534,7 +534,8 @@ Karteikarte (frei): Frage → [Antwort aufdecken] → Musterlösung → [gewusst
 
 ## 10. Ergänzungen aus Phase 3
 
-- **Erkundung im Kern:** Befehle `gehe` (nur über `verbindungen`) und `ansprechen` (nur Personen am aktuellen Standort). Ereignisse `erkundung` und `ansprechen`. Das Feedback wertet besuchte/nicht besuchte Punkte, angesprochene Personen und gehörte wichtige Aussagen aus.
+- **Erkundung im Kern:** Befehle `gehe` (nur über `verbindungen`) `ansprechen` (nur Personen am aktuellen Standort) und `untersuchen` (nur sichtbare Hinweise am Standort). Ereignisse `erkundung`, `ansprechen` und `untersuchen`. Das Feedback wertet besuchte/nicht besuchte Punkte, angesprochene Personen, gehörte wichtige Aussagen sowie untersuchte und übersehene wichtige Hinweise aus.
+- **Hinweise** (optional, `hinweise` in szenario.json): `{ id, punkt, yaw, pitch, name, befund, wichtig, sichtbarWenn? }`, mit `nurWenn` je Würfel.
 - **Textfelder für die Text-UI:** `punkte[].beschreibung` (Lagebeschreibung, später Alternativtext) und `overlays[].text`. `bild` ist bis Phase 4 optional (fehlende Angabe = Hinweis, angegebene aber fehlende Datei = Fehler).
 - **Mittel:** `fahrzeuge.json` hat `mittelJePerson` (z. B. `pa`: ein Gerät pro Truppmitglied, sonst 1 je Auftrag). Neues Mittel `rauchschutzvorhang`, Rollen-Kürzel `TF` (Truppführer, TLF 3000).
 - **Bedingungen/Wirkungen erweitert:** `feuerMindestens`, `rauchHoechstens`; Wirkungen `feuerStufe`, `rauch`. Personen-Status steigt nur, er fällt nie zurück.

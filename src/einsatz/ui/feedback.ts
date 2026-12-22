@@ -65,6 +65,7 @@ export function feedbackHtml(z: Zustand): string {
       <section class="fb-karte"><h3>${icon('auge')}Erkundung</h3>
         <p class="fb-label">Bereiche</p><div class="chips">${chips(e.besucht, 'gut')}${chips(e.nichtBesucht, 'aus')}</div>
         <p class="fb-label">Personen angesprochen</p><div class="chips">${chips(e.angesprochen, 'gut')}${chips(e.nichtAngesprochen, 'aus')}${e.angesprochen.length + e.nichtAngesprochen.length ? '' : '<span class="leise">–</span>'}</div>
+        <p class="fb-label">Untersucht</p><div class="chips">${chips(e.hinweise.untersucht, 'gut')}${chips(e.hinweise.uebersehen, 'aus')}${e.hinweise.untersucht.length + e.hinweise.uebersehen.length ? '' : '<span class="leise">–</span>'}</div>
       </section>
       <section class="fb-karte"><h3>${icon('befehl')}Befehle</h3>
         ${z.modus === 'A'
