@@ -94,41 +94,45 @@
         {
           "ziel": "fahrerseite",
           "label": "Zur Fahrerseite",
-          "yaw": 0.0,
-          "pitch": -0.15
+          "yaw": -0.13,
+          "pitch": -0.48
         },
         {
           "ziel": "beifahrerseite",
           "label": "Zur Beifahrerseite",
-          "yaw": 0.5,
-          "pitch": -0.15
+          "yaw": 0.9,
+          "pitch": -0.3
         }
       ],
       "start": true,
       "blick": {
-        "yaw": 0,
-        "pitch": 0
+        "yaw": 0.1,
+        "pitch": -0.1
       }
     },
     {
       "id": "fahrerseite",
       "name": "Fahrerseite",
       "bild": "bilder/fahrerseite.jpg",
-      "beschreibung": "Die Fahrertür ist tief eingedrückt, der Fahrer ist im Fußraum eingeklemmt. {PATIENT}",
+      "beschreibung": "Die Front ist am Baum eingedrückt, die Motorhaube gestaucht, die Fahrertür geschlossen. Der Fahrer sitzt am Steuer und ist im Fußraum eingeklemmt. {PATIENT}",
       "verbindungen": [
         {
           "ziel": "anfahrt",
           "label": "Zurück zur Anfahrt",
-          "yaw": 3.1,
-          "pitch": -0.15
+          "yaw": 3.08,
+          "pitch": -0.3
         },
         {
           "ziel": "beifahrerseite",
           "label": "Um das Fahrzeug herum",
-          "yaw": -1.5,
-          "pitch": -0.15
+          "yaw": -0.51,
+          "pitch": -0.39
         }
-      ]
+      ],
+      "blick": {
+        "yaw": 0.4,
+        "pitch": -0.4
+      }
     },
     {
       "id": "beifahrerseite",
@@ -139,22 +143,26 @@
         {
           "ziel": "anfahrt",
           "label": "Zurück zur Anfahrt",
-          "yaw": 3.1,
-          "pitch": -0.15
+          "yaw": -2.65,
+          "pitch": -0.39
         },
         {
           "ziel": "fahrerseite",
           "label": "Zur Fahrerseite",
-          "yaw": -1.5,
-          "pitch": -0.15
+          "yaw": 0.83,
+          "pitch": -0.21
         },
         {
           "ziel": "graben",
           "label": "In den Straßengraben",
-          "yaw": 1.55,
-          "pitch": -0.15
+          "yaw": 1.37,
+          "pitch": -0.62
         }
-      ]
+      ],
+      "blick": {
+        "yaw": -0.1,
+        "pitch": -0.3
+      }
     },
     {
       "id": "graben",
@@ -165,10 +173,14 @@
         {
           "ziel": "beifahrerseite",
           "label": "Zurück zum Fahrzeug",
-          "yaw": 3.1,
-          "pitch": -0.15
+          "yaw": -0.46,
+          "pitch": -0.37
         }
-      ]
+      ],
+      "blick": {
+        "yaw": -0.3,
+        "pitch": -0.25
+      }
     }
   ],
   "bereiche": [
@@ -190,13 +202,35 @@
       "art": "rauch",
       "text": "Rauch aus dem Motorraum",
       "bild": "overlays/rauch.png",
-      "breite": 390,
-      "hoehe": 292,
-      "yaw": 0.0,
-      "pitch": 0.15,
+      "breite": 240,
+      "hoehe": 180,
+      "yaw": 0.39,
+      "pitch": -0.05,
+      "sichtbarWenn": {
+        "alle": [
+          {
+            "bereich": "pkw",
+            "rauchMindestens": 1
+          },
+          {
+            "bereich": "pkw",
+            "rauchHoechstens": 1
+          }
+        ]
+      }
+    },
+    {
+      "punkt": "anfahrt",
+      "art": "rauch",
+      "text": "Dichter Rauch aus dem brennenden Motorraum",
+      "bild": "overlays/rauch.png",
+      "breite": 560,
+      "hoehe": 420,
+      "yaw": 0.43,
+      "pitch": 0.06,
       "sichtbarWenn": {
         "bereich": "pkw",
-        "rauchMindestens": 1
+        "rauchMindestens": 2
       }
     },
     {
@@ -204,10 +238,10 @@
       "art": "feuer",
       "text": "Flammen aus dem Motorraum",
       "bild": "overlays/feuer.png",
-      "breite": 150,
-      "hoehe": 170,
-      "yaw": 0.0,
-      "pitch": 0.0,
+      "breite": 200,
+      "hoehe": 200,
+      "yaw": 0.36,
+      "pitch": -0.07,
       "sichtbarWenn": {
         "bereich": "pkw",
         "feuerMindestens": 1
@@ -218,13 +252,35 @@
       "art": "rauch",
       "text": "Rauch aus dem Motorraum",
       "bild": "overlays/rauch.png",
-      "breite": 390,
-      "hoehe": 292,
-      "yaw": 0.45,
-      "pitch": 0.15,
+      "breite": 480,
+      "hoehe": 360,
+      "yaw": 0.71,
+      "pitch": -0.16,
+      "sichtbarWenn": {
+        "alle": [
+          {
+            "bereich": "pkw",
+            "rauchMindestens": 1
+          },
+          {
+            "bereich": "pkw",
+            "rauchHoechstens": 1
+          }
+        ]
+      }
+    },
+    {
+      "punkt": "fahrerseite",
+      "art": "rauch",
+      "text": "Dichter Rauch aus dem brennenden Motorraum",
+      "bild": "overlays/rauch.png",
+      "breite": 1000,
+      "hoehe": 750,
+      "yaw": 0.78,
+      "pitch": 0.03,
       "sichtbarWenn": {
         "bereich": "pkw",
-        "rauchMindestens": 1
+        "rauchMindestens": 2
       }
     },
     {
@@ -232,10 +288,10 @@
       "art": "feuer",
       "text": "Flammen aus dem Motorraum",
       "bild": "overlays/feuer.png",
-      "breite": 150,
-      "hoehe": 170,
-      "yaw": 0.45,
-      "pitch": 0.0,
+      "breite": 440,
+      "hoehe": 440,
+      "yaw": 0.65,
+      "pitch": -0.17,
       "sichtbarWenn": {
         "bereich": "pkw",
         "feuerMindestens": 1
@@ -246,13 +302,35 @@
       "art": "rauch",
       "text": "Rauch aus dem Motorraum",
       "bild": "overlays/rauch.png",
-      "breite": 390,
-      "hoehe": 292,
-      "yaw": -0.45,
-      "pitch": 0.15,
+      "breite": 360,
+      "hoehe": 270,
+      "yaw": -0.85,
+      "pitch": -0.16,
+      "sichtbarWenn": {
+        "alle": [
+          {
+            "bereich": "pkw",
+            "rauchMindestens": 1
+          },
+          {
+            "bereich": "pkw",
+            "rauchHoechstens": 1
+          }
+        ]
+      }
+    },
+    {
+      "punkt": "beifahrerseite",
+      "art": "rauch",
+      "text": "Dichter Rauch aus dem brennenden Motorraum",
+      "bild": "overlays/rauch.png",
+      "breite": 800,
+      "hoehe": 600,
+      "yaw": -0.8,
+      "pitch": -0.0,
       "sichtbarWenn": {
         "bereich": "pkw",
-        "rauchMindestens": 1
+        "rauchMindestens": 2
       }
     },
     {
@@ -260,10 +338,60 @@
       "art": "feuer",
       "text": "Flammen aus dem Motorraum",
       "bild": "overlays/feuer.png",
-      "breite": 150,
-      "hoehe": 170,
-      "yaw": -0.45,
-      "pitch": 0.0,
+      "breite": 270,
+      "hoehe": 270,
+      "yaw": -0.9,
+      "pitch": -0.19,
+      "sichtbarWenn": {
+        "bereich": "pkw",
+        "feuerMindestens": 1
+      }
+    },
+    {
+      "punkt": "graben",
+      "art": "rauch",
+      "text": "Rauch aus dem Motorraum",
+      "bild": "overlays/rauch.png",
+      "breite": 240,
+      "hoehe": 180,
+      "yaw": -1.02,
+      "pitch": 0.22,
+      "sichtbarWenn": {
+        "alle": [
+          {
+            "bereich": "pkw",
+            "rauchMindestens": 1
+          },
+          {
+            "bereich": "pkw",
+            "rauchHoechstens": 1
+          }
+        ]
+      }
+    },
+    {
+      "punkt": "graben",
+      "art": "rauch",
+      "text": "Dichter Rauch aus dem brennenden Motorraum",
+      "bild": "overlays/rauch.png",
+      "breite": 560,
+      "hoehe": 420,
+      "yaw": -0.98,
+      "pitch": 0.33,
+      "sichtbarWenn": {
+        "bereich": "pkw",
+        "rauchMindestens": 2
+      }
+    },
+    {
+      "punkt": "graben",
+      "art": "feuer",
+      "text": "Flammen aus dem Motorraum",
+      "bild": "overlays/feuer.png",
+      "breite": 210,
+      "hoehe": 210,
+      "yaw": -1.05,
+      "pitch": 0.21,
       "sichtbarWenn": {
         "bereich": "pkw",
         "feuerMindestens": 1
@@ -280,8 +408,8 @@
       "betreubar": true,
       "marker": {
         "punkt": "anfahrt",
-        "yaw": -0.6,
-        "pitch": -0.1
+        "yaw": -0.72,
+        "pitch": -0.17
       },
       "aussagen": [
         {
@@ -307,13 +435,13 @@
       "betreubar": true,
       "marker": {
         "punkt": "fahrerseite",
-        "yaw": -0.1,
-        "pitch": 0.02
+        "yaw": 0.04,
+        "pitch": -0.33
       },
       "markerNachRettung": {
         "punkt": "anfahrt",
-        "yaw": -1.1,
-        "pitch": -0.2
+        "yaw": -1.36,
+        "pitch": -0.53
       },
       "aussagen": [
         {
@@ -331,13 +459,13 @@
       "betreubar": true,
       "marker": {
         "punkt": "graben",
-        "yaw": 0.0,
-        "pitch": -0.22
+        "yaw": 0.5,
+        "pitch": -0.56
       },
       "markerNachRettung": {
         "punkt": "anfahrt",
-        "yaw": -1.4,
-        "pitch": -0.2
+        "yaw": -1.94,
+        "pitch": -0.53
       },
       "aussagen": [
         {
@@ -351,17 +479,17 @@
     {
       "id": "verkehr",
       "punkt": "anfahrt",
-      "yaw": 1.6,
-      "pitch": -0.3,
+      "yaw": -0.32,
+      "pitch": -0.1,
       "name": "Fahrbahn",
-      "befund": "Unübersichtliche Kurve, kein Warndreieck aufgestellt.",
+      "befund": "Schnell befahrene Allee in der Dämmerung, kein Warndreieck aufgestellt.",
       "wichtig": true
     },
     {
       "id": "lache",
       "punkt": "fahrerseite",
-      "yaw": 0.3,
-      "pitch": -0.3,
+      "yaw": 0.04,
+      "pitch": -0.71,
       "name": "Flüssigkeit unter dem Fahrzeug",
       "befund": "Kühlwasser und Öl laufen Richtung Graben.",
       "wichtig": true
@@ -369,8 +497,8 @@
     {
       "id": "antrieb",
       "punkt": "fahrerseite",
-      "yaw": 0.55,
-      "pitch": -0.05,
+      "yaw": 0.74,
+      "pitch": -0.62,
       "name": "Fahrzeugfront",
       "befund": "{ANTRIEB}",
       "wichtig": true
@@ -378,8 +506,8 @@
     {
       "id": "airbag",
       "punkt": "beifahrerseite",
-      "yaw": 0.0,
-      "pitch": 0.0,
+      "yaw": -0.34,
+      "pitch": -0.38,
       "name": "Airbags",
       "befund": "Frontairbags ausgelöst, Seitenairbags und Gurtstraffer teilweise noch scharf.",
       "wichtig": true
@@ -387,8 +515,8 @@
     {
       "id": "kindersitz",
       "punkt": "beifahrerseite",
-      "yaw": 0.25,
-      "pitch": 0.05,
+      "yaw": 0.27,
+      "pitch": -0.22,
       "name": "Kindersitz",
       "befund": "Leer, keine Kindersachen im Fahrzeug.",
       "wichtig": false
@@ -396,8 +524,8 @@
     {
       "id": "schleifspur",
       "punkt": "beifahrerseite",
-      "yaw": 1.55,
-      "pitch": -0.12,
+      "yaw": 1.01,
+      "pitch": -0.79,
       "name": "Spuren im Gras",
       "befund": "Niedergedrücktes Gras führt in den Graben.",
       "wichtig": true
