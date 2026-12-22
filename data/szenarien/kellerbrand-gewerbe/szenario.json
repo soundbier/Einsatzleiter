@@ -115,12 +115,10 @@
       },
       "beschreibung": "Gewerbegebäude mit EG und zwei Obergeschossen. Aus den Kellerlichtschächten steigt dunkler Rauch. {EG_LAGE} Überflurhydrant links neben der Zufahrt.",
       "verbindungen": [
-        {
-          "ziel": "kellerabgang",
-          "label": "Zum Kellerabgang",
-          "yaw": 0.6,
-          "pitch": -0.1
-        }
+        {"ziel": "kellerabgang", "label": "Zum Kellerabgang", "yaw": 2.08, "pitch": -0.33},
+        {"ziel": "rueckseite", "label": "Zur Gebäuderückseite", "yaw": -1.62, "pitch": -0.15},
+        {"ziel": "eingang", "label": "Zum Haupteingang", "yaw": 0.51, "pitch": -0.04},
+        {"ziel": "sammelplatz", "label": "Zum Sammelplatz", "yaw": -2.38, "pitch": -0.21}
       ]
     },
     {
@@ -129,14 +127,13 @@
       "bild": "bilder/kellerabgang.jpg",
       "beschreibung": "Stahltür zum Keller steht leicht offen, starker Brandgeruch. Der Hausmeister wartet am Geländer.",
       "verbindungen": [
-        {
-          "ziel": "hof",
-          "label": "Zurück in den Hof",
-          "yaw": 3.14,
-          "pitch": -0.1
-        }
+        {"ziel": "hof", "label": "Zurück in den Hof", "yaw": 3.14, "pitch": -0.1},
+        {"ziel": "rueckseite", "label": "Zur Gebäuderückseite", "yaw": 2.53, "pitch": -0.21}
       ]
-    }
+    },
+    {"id": "rueckseite", "name": "Gebäuderückseite", "bild": "bilder/rueckseite.jpg", "beschreibung": "Schmaler Wirtschaftshof hinter dem Gebäude. Ein zweiter Kellerabgang mit Stahltür, Lichtschächte entlang der Wand, Müllcontainer und Paletten am Zaun.", "verbindungen": [{"ziel": "hof", "label": "Zurück in den Hof", "yaw": -1.67, "pitch": -0.3}, {"ziel": "kellerabgang", "label": "Zum Kellerabgang", "yaw": 1.59, "pitch": -0.3}]},
+    {"id": "eingang", "name": "Haupteingang / Treppenraum", "bild": "bilder/eingang.jpg", "beschreibung": "Treppenraum im Erdgeschoss: Tür zum Keller, links ein roter Wandkasten, rechts ein Schaltschrank, Treppe in die Obergeschosse.", "verbindungen": [{"ziel": "hof", "label": "Raus in den Hof", "yaw": -2.87, "pitch": -0.17}]},
+    {"id": "sammelplatz", "name": "Sammelplatz an der Zufahrt", "bild": "bilder/sammelplatz.jpg", "blick": {"yaw": -0.24, "pitch": -0.12}, "beschreibung": "Schiebetor an der Zufahrt mit Sammelplatzschild. Eine Mitarbeiterin in Warnweste wartet.", "verbindungen": [{"ziel": "hof", "label": "Zurück in den Hof", "yaw": 0.29, "pitch": -0.5}]}
   ],
   "bereiche": [
     {
@@ -225,9 +222,18 @@
     {"id": "kellertuer", "punkt": "kellerabgang", "name": "Kellertür", "befund": "Einen Spalt offen, Rauch bis fast zum Boden, Türblatt warm.", "wichtig": true, "yaw": -0.02, "pitch": -0.57, "sichtbarWenn": {"bereich": "keller", "rauchMindestens": 1}},
     {"nurWenn": {"gefahrstoff": "gasflaschen"}, "id": "warnschild", "punkt": "kellerabgang", "name": "Warnschild", "befund": "Warnung: Druckgasflaschen.", "wichtig": true, "yaw": 0.36, "pitch": -0.35},
     {"nurWenn": {"gefahrstoff": "loesemittel"}, "id": "warnschild_lack", "punkt": "kellerabgang", "name": "Warnschild", "befund": "Warnung: entzündbare Flüssigkeiten.", "wichtig": true, "yaw": 0.36, "pitch": -0.35},
-    {"id": "gitterrost", "punkt": "kellerabgang", "name": "Gitterrost", "befund": "Rauch drückt aus dem Lichtschacht.", "wichtig": false, "yaw": -2.65, "pitch": -0.93, "sichtbarWenn": {"bereich": "keller", "rauchMindestens": 1}}
+    {"id": "gitterrost", "punkt": "kellerabgang", "name": "Gitterrost", "befund": "Rauch drückt aus dem Lichtschacht.", "wichtig": false, "yaw": -2.65, "pitch": -0.93, "sichtbarWenn": {"bereich": "keller", "rauchMindestens": 1}},
+    {"id": "zugang2", "punkt": "rueckseite", "name": "Zweiter Kellerzugang", "befund": "Zweiter Kellerzugang, die Tür ist verschlossen.", "wichtig": true, "yaw": 0.0, "pitch": -0.39},
+    {"id": "schaechte_hinten", "punkt": "rueckseite", "name": "Hintere Lichtschächte", "befund": "Rauch auch aus den hinteren Schächten.", "wichtig": true, "yaw": -0.6, "pitch": -0.24, "sichtbarWenn": {"bereich": "keller", "rauchMindestens": 1}},
+    {"id": "feuerwehrplan", "punkt": "eingang", "name": "Feuerwehrplan", "befund": "Keller mit Lager, Werkstatt und Heizraum; ein Treppenabgang außen.", "wichtig": true, "yaw": -0.8, "pitch": -0.01},
+    {"nurWenn": {"gefahrstoff": "gasflaschen"}, "id": "plan_gas", "punkt": "eingang", "name": "Gefahrstoffe im Plan", "befund": "Im Plan eingetragen: Propangasflaschen.", "wichtig": true, "yaw": -0.8, "pitch": -0.44},
+    {"nurWenn": {"gefahrstoff": "loesemittel"}, "id": "plan_lack", "punkt": "eingang", "name": "Gefahrstoffe im Plan", "befund": "Im Plan eingetragen: brennbare Flüssigkeiten.", "wichtig": true, "yaw": -0.8, "pitch": -0.44},
+    {"id": "hauptschalter", "punkt": "eingang", "name": "Hauptschalter", "befund": "Hauptschalter im Eingang, frei zugänglich.", "wichtig": false, "yaw": 0.64, "pitch": 0.02},
+    {"id": "eg_luft", "punkt": "eingang", "name": "Luft im Treppenraum", "befund": "Es riecht nach Rauch, die Sicht ist noch frei.", "wichtig": true, "yaw": 0.0, "pitch": 0.61, "sichtbarWenn": {"alle": [{"bereich": "eg", "rauchMindestens": 1}, {"nicht": {"bereich": "eg", "rauchMindestens": 2}}]}},
+    {"id": "eg_rauch_dicht", "punkt": "eingang", "name": "Luft im Treppenraum", "befund": "Dichter Rauch unter der Decke.", "wichtig": true, "yaw": 0.0, "pitch": 0.61, "sichtbarWenn": {"bereich": "eg", "rauchMindestens": 2}}
   ],
   "personen": [
+    {"id": "mitarbeiterin", "name": "Mitarbeiterin", "art": "zeuge", "status": "sichtbar", "zustand": "unverletzt", "betreubar": true, "marker": {"punkt": "sammelplatz", "yaw": -0.51, "pitch": -0.15}, "aussagen": [{"text": "Der Keller hat hinten das Lager, neben der Treppe die Werkstatt, am Ende des Gangs die Heizung.", "wichtig": true}]},
     {
       "id": "hausmeister",
       "name": "Hausmeister",

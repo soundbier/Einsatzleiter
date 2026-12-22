@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import kb from '../../../data/szenarien/kellerbrand-gewerbe/szenario.json';
 import { auswerten } from '../feedback/auswerten.ts';
 import { pruefeSzenarioRoh } from '../modell/validierung.ts';
-import { befehl, hinweiseAmStandort, starte, type Zustand } from '../sim/index.ts';
+import { befehl, hinweiseAmStandort, personenAmStandort, starte, type Zustand } from '../sim/index.ts';
 import { fest, laufe } from './hilfen.ts';
 import { FZ } from './test-szenario.ts';
 
@@ -113,5 +113,29 @@ describe('Hinweise im Kellerbrand', () => {
     z.bereiche.find((b) => b.id === 'eg')!.rauch = 3;
     z = laufe(z, 1);
     expect(auswerten(z).erkundung.hinweise.uebersehen).not.toContain('Fenster Erdgeschoss');
+  });
+});
+
+describe('Neue Standorte im Kellerbrand', () => {
+  const gehe = (...wege: string[]) => wege.reduce((z, punktId) => befehl(z, { art: 'gehe', punktId }), starte(fest(kb), FZ, { fahrzeuge: ['HLF 20'], modus: 'B' }));
+  const ids = (z: Zustand) => hinweiseAmStandort(z).map((h) => h.id);
+
+  it('Rückseite ist vom Hof und vom Kellerabgang erreichbar', () => {
+    expect(gehe('rueckseite').standort).toBe('rueckseite');
+    expect(gehe('kellerabgang', 'rueckseite').standort).toBe('rueckseite');
+    expect(ids(gehe('rueckseite'))).toEqual(['zugang2', 'schaechte_hinten']);
+  });
+
+  it('im Eingang hängt der Feuerwehrplan, der Rauch folgt der Lage', () => {
+    expect(ids(gehe('eingang'))).toEqual(['feuerwehrplan', 'hauptschalter', 'eg_luft']);
+    expect(fest(kb, { gefahrstoff: 'gasflaschen' }).hinweise!.map((h) => h.id)).toContain('plan_gas');
+    const z = gehe('eingang');
+    z.bereiche.find((b) => b.id === 'eg')!.rauch = 3;
+    expect(ids(z)).toContain('eg_rauch_dicht');
+    expect(ids(z)).not.toContain('eg_luft');
+  });
+
+  it('am Sammelplatz wartet die Mitarbeiterin', () => {
+    expect(personenAmStandort(gehe('sammelplatz')).map((p) => p.id)).toEqual(['mitarbeiterin']);
   });
 });
