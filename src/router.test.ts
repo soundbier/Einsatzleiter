@@ -14,7 +14,7 @@ describe('parseRoute', () => {
     expect(parseRoute('#/gibtsnicht')).toBe('start');
   });
   it('erzeugt passende Links', () => {
-    for (const r of ['start', 'fragen', 'einsatz'] as const) {
+    for (const r of ['start', 'fragen', 'einsatz', 'alarm'] as const) {
       expect(parseRoute(routeHref(r))).toBe(r);
     }
   });

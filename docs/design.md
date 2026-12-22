@@ -18,7 +18,7 @@ Stand: Phase 4 (Ergänzungen gegenüber Phase 0 in Abschnitt 10 und 11). Dieses 
 | 360° | **Photo Sphere Viewer** (`@photo-sphere-viewer/core` + `@photo-sphere-viewer/markers-plugin`) |
 | Tests | Vitest |
 | Routing | Hash-Routing (`#/`, `#/fragen`, `#/einsatz`) – keine Server-Rewrites nötig |
-| Persistenz | `localStorage` (nur Lernstand Fragenmodus) |
+| Persistenz | `localStorage` (Lernstand, Thema, Einsatz-Einstellungen, letzte Einsätze) |
 | Skripte | TypeScript, direkt mit Node ≥ 22.18 ausgeführt (Type-Stripping); Node-Typen als kleine Deklaration `scripts/node.d.ts` statt `@types/node` |
 
 **Begründung 360°-Bibliothek:** Photo Sphere Viewer bringt equirectangulare Anzeige, anklickbare Marker an Yaw/Pitch-Positionen und Panoramawechsel fertig mit; mit reinem Three.js müssten wir genau das selbst bauen.
@@ -111,7 +111,7 @@ Startmenü ──► Alarm ──► Szene (laufender Einsatz) ──► Feedbac
  Modus A/B    Meldebild    Echtzeit-Simulation          „Neuer Einsatz“
 ```
 
-- Szenario-Wahl: Die App wählt zufällig ein Szenario aus `data/szenarien/` (der Spieler soll das Lagebild nicht vorab kennen). Bei einem Szenario ist es immer dieses.
+- Szenario-Wahl: Die App wählt zufällig ein Szenario aus `data/szenarien/` (der Spieler soll das Lagebild nicht vorab kennen), auf Wunsch nur Brand oder Technische Hilfe (Stichwort beginnt mit „TH“). Das zuletzt gespielte kommt nur wieder, wenn es kein anderes passendes gibt.
 - Spielzeit t = 0 ist das Eintreffen des eigenen Fahrzeugs an der Einsatzstelle. Zeit läuft 1:1 zur Echtzeit.
 - Der Spieler ist der Fahrzeugführer des gewählten Fahrzeugs. Er gehört nicht zum Mannschafts-Pool.
 
@@ -405,18 +405,7 @@ Ereignis = { t, art, … }
 
 ### 7.1 Startseite
 
-```
-┌──────────────────────────────────────────────────────────────────┐
-│ Einsatzleiter-Trainer                                            │
-├──────────────────────────────────────────────────────────────────┤
-│   ┌─────────────────────────┐     ┌─────────────────────────┐    │
-│   │      FRAGENMODUS        │     │      EINSATZMODUS       │    │
-│   │ NLBK-Fragenkataloge     │     │ 360°-Planspiel als      │    │
-│   │ Quiz und Karteikarten   │     │ Gruppenführer           │    │
-│   │        [Starten]        │     │        [Starten]        │    │
-│   └─────────────────────────┘     └─────────────────────────┘    │
-└──────────────────────────────────────────────────────────────────┘
-```
+Zwei Karten: links **Einsatz** (gespeicherte Ausrückeordnung, „Alarm auslösen“ startet über `#/alarm` sofort damit, „Einsatz anpassen“ öffnet `#/einsatz`, darunter die letzten drei Einsätze), rechts **Fragen** (Lernstand in vier Stufen: Sitzt = Fach 4–5, Im Aufbau = Fach 2–3, Wiederholen = beantwortet in Fach 1, Neu = nie beantwortet).
 
 ### 7.2 Fragenmodus
 
@@ -442,21 +431,9 @@ Karteikarte (frei): Frage → [Antwort aufdecken] → Musterlösung → [gewusst
 
 ### 7.3 Einsatz – Startmenü und Alarm
 
-```
-┌──────────────────────────────────────────────────────────────────┐
-│ ← Start   Einsatzmodus                                           │
-├──────────────────────────────────────────────────────────────────┤
-│ Eigenes Fahrzeug                                                 │
-│  ( ) MTW 1/8  ( ) ELW 1 1/2  ( ) TSF 1/5  ( ) TSF-W 1/5          │
-│  (•) LF 20 1/8  ( ) HLF 20 1/8  ( ) TLF 3000 1/2                 │
-│                                                                  │
-│ Befehlsmodus                                                     │
-│  (•) A – geführtes Befehlsmenü (Einheit, Auftrag, Mittel, Ziel,  │
-│          Weg)                                                    │
-│  ( ) B – fertige Aktionsknöpfe                                   │
-│                                              [Alarm auslösen]    │
-└──────────────────────────────────────────────────────────────────┘
+**Neuer Einsatz** (`ui/startmenue.ts`): links die Ausrückeordnung mit Vorlagen (Staffel, Gruppe, Löschzug), der Fahrzeugfolge (Platz 1 = eigenes Fahrzeug, umsortierbar), Summe aus Stärke und Löschwasser sowie allen Typen zum Hinzufügen; rechts Einsatzart, Befehlsmodus, Löschwasser und „Alarm auslösen“. Jede Änderung wird unter `elt.einstellungen.v1` gespeichert, beendete Einsätze unter `elt.einsaetze.v1` (höchstens 20).
 
+```
 ┌──────────────────────────────────────────────────────────────────┐
 │                         ALARM                                    │
 │        F2 Y – Zimmerbrand, Menschenleben in Gefahr               │
@@ -571,7 +548,7 @@ Spezifikation: `docs/superpowers/specs/2026-12-19-zufall-und-ausbreitung-design.
 
 Spezifikation: `docs/superpowers/specs/2026-12-19-loeschwasser-design.md`.
 
-- **Schalter im Startmenü** „Wasser realistisch“ (Standard an; in der Simulation `Wahl.wasser`, Standard aus).
+- **Schalter im Startmenü** „Wasservorrat begrenzt“ (Standard an; in der Simulation `Wahl.wasser`, Standard aus).
 - **`fahrzeuge.json`:** `pumpe` je Fahrzeug; `wassertank.liter` (TSF-W 750, LF 20 2000, HLF 20 1600, TLF 3000 3000); `durchfluss` je Strahlrohr in l/min (C-Rohr 130 Angriff / 60 Nachlöschen, B-Rohr 400/200).
 - **Aktion `wasser`:** `"verbrauch"` (Brandbekämpfung, Kühlen) bezieht Wasser aus einer Quelle: Fahrzeug der Einheit, sonst ein versorgtes, sonst das mit dem meisten Wasser; ohne Quelle Absage. `"versorgung"` schließt nach Fertigstellung eine unbegrenzte Versorgung an (Fahrzeug der Einheit, sonst eigenes, sonst erstes mit Pumpe).
 - **Leerer Tank:** Verbrauchsaufträge an diesem Fahrzeug brechen ab („Wasser weg!“), dazu eine Verschlechterung „Löschangriff ohne gesicherte Wasserversorgung abgebrochen“.

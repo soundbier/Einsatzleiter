@@ -3,7 +3,7 @@ import { icon, type IconName } from '../../shared/icons.ts';
 import { auswerten, mmss } from '../feedback/auswerten.ts';
 import type { Ereignis, Zustand } from '../sim/index.ts';
 
-const GRUND: Record<string, string> = { endbedingung: 'Einsatzziel erreicht', zeit: 'Zeit abgelaufen', abbruch: 'abgebrochen' };
+export const GRUND: Record<string, string> = { endbedingung: 'Einsatzziel erreicht', zeit: 'Zeit abgelaufen', abbruch: 'abgebrochen' };
 const STATUS: Record<string, string> = { verborgen: 'nicht gefunden', sichtbar: 'nicht gerettet', gefunden: 'gefunden', gerettet: 'gerettet', uebergeben: 'übergeben' };
 const KUERZEL: Record<string, string> = { befehl: 'B', rueckmeldung: 'R', verschlechterung: 'V', meldung: 'M', eintreffen: 'E' };
 
