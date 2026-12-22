@@ -4,7 +4,10 @@ import { zeigeFragenmodus } from './fragen/ui.ts';
 import { parseRoute, routeHref, type Route } from './router.ts';
 import katalog from '../data/fragen.csv?raw';
 import { pruefeFragen } from './fragen/validierung.ts';
-import { FAHRZEUGE, ladeSzenarien } from './einsatz/ui/daten.ts';
+import { mmss } from './einsatz/feedback/auswerten.ts';
+import { GRUND } from './einsatz/ui/feedback.ts';
+import { ART_NAMEN, WAEHLBARE_TYPEN } from './einsatz/ui/startmenue.ts';
+import { ladeEinstellungen, ladeVerlauf } from './einsatz/vorbereitung.ts';
 import { fachVon, ladeLernstand } from './fragen/lernstand.ts';
 import { icon } from './shared/icons.ts';
 import { esc } from './shared/html.ts';
@@ -22,58 +25,58 @@ function kopf(titel?: string): string {
   return `<header class="kopf">${links}<span class="kopf-rechts">${themaKnopf()}</span></header>`;
 }
 
-const anzahl = (n: number, eins: string, mehr: string) => `${n} ${n === 1 ? eins : mehr}`;
+const tag = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit' });
+
+function verlaufHtml(): string {
+  const verlauf = ladeVerlauf(localStorage).slice(0, 3);
+  if (!verlauf.length) return '<p class="verlauf-leer">Noch kein Einsatz gefahren. Hier stehen später deine letzten Ergebnisse.</p>';
+  return `<ul class="verlauf">${verlauf.map((v) => {
+    const ton = v.grund === 'endbedingung' ? 'gut' : v.grund === 'zeit' ? 'warn' : 'aus';
+    const datum = new Date(v.am);
+    return `<li>
+      <span class="verlauf-text"><b>${esc(v.titel)}</b><small>${Number.isNaN(datum.getTime()) ? '' : `${tag.format(datum)} · `}${mmss(v.dauer)} min · ${v.gerettet}/${v.betroffene} gerettet</small></span>
+      <span class="verlauf-ton ${ton}">${GRUND[v.grund]}</span>
+    </li>`;
+  }).join('')}</ul>`;
+}
 
 function startseite(): string {
   const { fragen } = pruefeFragen(katalog);
-  const lehrgaenge = [...new Set(fragen.map((q) => q.lehrgang))];
-  const szenarien = ladeSzenarien();
-  const fahrzeuge = FAHRZEUGE.fahrzeuge.filter((f) => f.eigenesFahrzeugWaehlbar).length;
   const lernstand = ladeLernstand(localStorage);
-  const faecher = [1, 2, 3, 4, 5].map((n) => fragen.filter((q) => fachVon(lernstand, q.id) === n).length);
-  const bearbeitet = fragen.filter((q) => lernstand[q.id]).length;
-  const sicher = faecher[3] + faecher[4];
-  const balken = faecher
-    .map((n, i) => (n ? `<span class="fach-${i + 1}" style="flex:${n}" title="Fach ${i + 1}: ${anzahl(n, 'Frage', 'Fragen')}"></span>` : ''))
-    .join('');
+  const bearbeitet = fragen.filter((q) => lernstand[q.id]);
+  const neu = fragen.length - bearbeitet.length;
+  const imFach = (...f: number[]) => bearbeitet.filter((q) => f.includes(fachVon(lernstand, q.id))).length;
+  const stufen = [
+    { klasse: 'sitzt', name: 'Sitzt', n: imFach(4, 5) },
+    { klasse: 'lernt', name: 'Im Aufbau', n: imFach(2, 3) },
+    { klasse: 'wackelt', name: 'Wiederholen', n: imFach(1) },
+    { klasse: 'neu', name: 'Neu', n: neu },
+  ];
+  const e = ladeEinstellungen(localStorage, WAEHLBARE_TYPEN);
   return `${kopf()}
   <main class="start">
-    <section class="start-intro">
-      <p class="start-kicker">Übung für Gruppenführer</p>
-      <h2>Wissen festigen, Einsätze durchspielen.</h2>
-      <p class="start-text">Fragen aus den Lernunterlagen GF I und GF II im Karteikasten, dazu ein 360°-Planspiel, in dem du erkundest, Befehle gibst und hinterher eine Auswertung bekommst.</p>
-    </section>
-    <div class="modi">
-      <a class="modus-karte" href="${routeHref('fragen')}">
-        <span class="modus-icon">${icon('buch', 24)}</span>
-        <h3>Fragenmodus</h3>
-        <p>Quiz und Karteikarten nach dem Leitner-Prinzip. Falsch beantwortete Fragen kommen öfter dran.</p>
-        <dl class="modus-zahlen">
-          <div><dt>Fragen</dt><dd>${fragen.length}</dd></div>
-          <div><dt>Lehrgänge</dt><dd class="text">${esc(lehrgaenge.join(' · '))}</dd></div>
-          <div><dt>Bearbeitet</dt><dd>${bearbeitet}</dd></div>
-        </dl>
-        <span class="knopf">Fragen üben ${icon('pfeil')}</span>
-      </a>
-      <a class="modus-karte" href="${routeHref('einsatz')}">
-        <span class="modus-icon rot">${icon('alarm', 24)}</span>
-        <h3>Einsatzmodus</h3>
-        <p>360°-Planspiel als Gruppenführer: Lage erkunden, Personen ansprechen, Trupps einsetzen, nachalarmieren.</p>
-        <dl class="modus-zahlen">
-          <div><dt>Szenarien</dt><dd>${szenarien.length}</dd></div>
-          <div><dt>Fahrzeugtypen</dt><dd>${fahrzeuge}</dd></div>
-          <div><dt>Befehlsmodi</dt><dd>2</dd></div>
-        </dl>
-        <span class="knopf">Einsatz starten ${icon('pfeil')}</span>
-      </a>
-    </div>
-    <section class="lernstand">
-      <div class="lernstand-kopf">
-        <h3>Dein Lernstand</h3>
-        <span>${bearbeitet ? `${sicher} von ${fragen.length} Fragen sitzen (Fach 4–5)` : 'Noch keine Frage beantwortet'}</span>
+    <section class="modus-karte einsatz" aria-labelledby="start-einsatz">
+      <h2 id="start-einsatz">${icon('alarm', 20)}Einsatz</h2>
+      <p>360°-Planspiel als Gruppenführer: Lage erkunden, Befehle geben, Auswertung bekommen.</p>
+      <dl class="start-wahl">
+        <div><dt>Du rückst aus mit</dt><dd>${esc(e.fahrzeuge.join(' · '))}</dd></div>
+        <div><dt>Einsatzart</dt><dd>${ART_NAMEN[e.art]}</dd></div>
+        <div><dt>Befehle</dt><dd>${e.modus === 'A' ? 'Selbst formulieren' : 'Fertige Befehle'}</dd></div>
+      </dl>
+      <div class="start-knoepfe">
+        <a class="knopf gross" data-aktion="alarm" href="${routeHref('alarm')}">${icon('alarm')}Alarm auslösen</a>
+        <a class="knopf gross leise" href="${routeHref('einsatz')}">Einsatz anpassen</a>
       </div>
-      <div class="faecher-balken">${balken}</div>
-      <ol class="faecher-legende">${faecher.map((n, i) => `<li><i class="fach-${i + 1}"></i>Fach ${i + 1}<b>${n}</b></li>`).join('')}</ol>
+      <h3>Letzte Einsätze</h3>
+      ${verlaufHtml()}
+    </section>
+    <section class="modus-karte" aria-labelledby="start-fragen">
+      <h2 id="start-fragen">${icon('buch', 20)}Fragen</h2>
+      <p>${fragen.length} Fragen aus GF I und GF II. Was du falsch beantwortest, kommt öfter dran.</p>
+      <p class="lernstand-zahl"><b>${stufen[0].n}</b> von ${fragen.length} sitzen</p>
+      <div class="lernstand-balken" aria-hidden="true">${stufen.map((s) => (s.n ? `<span class="${s.klasse}" style="flex:${s.n}"></span>` : '')).join('')}</div>
+      <ul class="lernstand-legende">${stufen.map((s) => `<li><i class="${s.klasse}"></i>${s.name}<b>${s.n}</b></li>`).join('')}</ul>
+      <div class="start-knoepfe"><a class="knopf gross" href="${routeHref('fragen')}">${bearbeitet.length ? 'Weiter üben' : 'Fragen üben'} ${icon('pfeil')}</a></div>
     </section>
   </main>`;
 }
@@ -91,7 +94,8 @@ function mitKopf(titel: string, inhalt: (ziel: HTMLElement) => (() => void) | vo
 const SEITEN: Record<Route, (ziel: HTMLElement) => (() => void) | void> = {
   start: (ziel) => void (ziel.innerHTML = startseite()),
   fragen: mitKopf('Fragenmodus', zeigeFragenmodus),
-  einsatz: mitKopf('Einsatzmodus', zeigeEinsatzmodus),
+  einsatz: mitKopf('Einsatzmodus', (z) => zeigeEinsatzmodus(z)),
+  alarm: mitKopf('Einsatzmodus', (z) => zeigeEinsatzmodus(z, true)),
 };
 
 let aufraeumen: (() => void) | void;

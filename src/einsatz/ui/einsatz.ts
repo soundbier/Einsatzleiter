@@ -4,14 +4,16 @@ import { pruefe } from '../modell/bedingungen.ts';
 import { aufloesen, type WuerfelErgebnis } from '../modell/aufloesen.ts';
 import {
   befehl, befehlssatz, betreuerOptionen, einheitName, fahrzeugName, istBeendet, istFrei, mitgliedName, personenAmStandort, hinweiseAmStandort, restAlarmierung, schritt, setzeDenkpause,
-  STAFFEL_S, standardTrupps, starte, ZEUGEN_JE_BETREUER,
-  type Befehl, type EinheitWahl, type Ereignis, type Modus, type Zustand,
+  standardTrupps, starte, ZEUGEN_JE_BETREUER,
+  type Befehl, type EinheitWahl, type Ereignis, type Zustand,
 } from '../sim/index.ts';
 import { lage } from '../sim/zustand.ts';
 import { wasserAnzeige } from '../sim/wasser.ts';
-import { mmss } from '../feedback/auswerten.ts';
+import { auswerten, mmss } from '../feedback/auswerten.ts';
 import { bildUrl, FAHRZEUGE, ladeSzenarien } from './daten.ts';
 import { feedbackHtml } from './feedback.ts';
+import { WAEHLBARE_TYPEN, zeigeStartmenue } from './startmenue.ts';
+import { ladeEinstellungen, ladeVerlauf, merkeEinsatz, speichereEinstellungen, zieheSzenario } from '../vorbereitung.ts';
 import type { Panorama } from './panorama.ts';
 import { erstelleDraufsicht } from './draufsicht.ts';
 import { szeneMarker, type SzeneMarker } from './szene-marker.ts';
@@ -40,35 +42,8 @@ const kartenKopf = (ic: IconName, titel: string, meta = '') =>
 const option = (wert: string, text: string, gewaehlt: string, aus = false) =>
   `<option value="${esc(wert)}" ${wert === gewaehlt ? 'selected' : ''} ${aus ? 'disabled' : ''}>${esc(text)}</option>`;
 
-/** Zählerzeilen je wählbarem Fahrzeugtyp, Reihenfolge und Gesamtstärke. */
-function ausrueckeordnungHtml(wahl: string[]): string {
-  const typen = FAHRZEUGE.fahrzeuge.filter((f) => f.eigenesFahrzeugWaehlbar);
-  const zeilen = typen.map((f) => {
-    const n = wahl.filter((t) => t === f.typ).length;
-    return `<div class="fz-zeile${n ? ' aktiv' : ''}">
-      <span class="fz-typ">${esc(f.typ)}</span>
-      <small title="Besatzung">${f.besatzung.fuehrer}/${f.besatzung.mannschaft}</small>
-      <span class="zaehler">
-        <button type="button" data-typ="${esc(f.typ)}" data-schritt="-" aria-label="${esc(f.typ)} entfernen" ${n ? '' : 'disabled'}>−</button>
-        <output>${n}</output>
-        <button type="button" data-typ="${esc(f.typ)}" data-schritt="+" aria-label="${esc(f.typ)} hinzufügen">+</button>
-      </span>
-    </div>`;
-  }).join('');
-  let fuehrer = 0;
-  let mannschaft = 0;
-  for (const t of wahl) {
-    const b = FAHRZEUGE.fahrzeuge.find((f) => f.typ === t)!.besatzung;
-    fuehrer += b.fuehrer;
-    mannschaft += b.mannschaft;
-  }
-  const folge = wahl.map((t, i) => `${i + 1}. ${esc(t)}${i === 0 ? ' (du)' : ` +${mmss(i * STAFFEL_S)}`}`).join(' · ');
-  return `<div class="fz-liste">${zeilen}</div>
-    <p class="fz-folge${wahl.length ? '' : ' fehlt'}">${wahl.length ? `${folge}<span>Stärke ${fuehrer}/${mannschaft} = ${fuehrer + mannschaft}</span>` : 'Mindestens ein Fahrzeug wählen.'}</p>`;
-}
-
-/** Baut den Einsatzmodus in `ziel` auf; gibt eine Aufräumfunktion zurück (stoppt die Uhr). */
-export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
+/** Baut den Einsatzmodus in `ziel` auf; `sofort` überspringt das Startmenü. Gibt eine Aufräumfunktion zurück (stoppt die Uhr). */
+export function zeigeEinsatzmodus(ziel: HTMLElement, sofort = false): () => void {
   const szenarien = ladeSzenarien();
   /** zuletzt gespieltes Rohszenario, für „Gleiche Lage nochmal“ */
   let letztesRoh: unknown;
@@ -85,9 +60,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
     szeneAbbauen = undefined;
   };
 
-  let wahlFahrzeuge: string[] = ['LF 20'];
-  let wahlModus: Modus = 'A';
-  let wahlWasser = true;
+  let wahl = ladeEinstellungen(localStorage, WAEHLBARE_TYPEN);
 
   // ---------- Startmenü ----------
   function startmenue(): void {
@@ -96,59 +69,20 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
       ziel.innerHTML = `<main class="platzhalter"><span class="modus-icon">${icon('warnung', 20)}</span><p class="platzhalter-titel">Kein gültiges Szenario gefunden.</p><a class="knopf leise" href="#/">Startseite</a></main>`;
       return;
     }
-    ziel.innerHTML = `<main class="einsatz-start"><div class="einsatz-karte">
-      <div class="einsatz-karte-kopf"><span class="modus-icon rot">${icon('alarm', 20)}</span><div><h2>Neuer Einsatz</h2><p>Stell deine Ausrückeordnung zusammen und wähle, wie du Befehle gibst. Das Szenario wird zufällig gezogen.</p></div></div>
-      <div class="einsatz-spalten">
-        <section class="einsatz-spalte">
-          <h3>${icon('fahrzeug')}Eigene Ausrückeordnung</h3>
-          <div data-ausrueckeordnung></div>
-        </section>
-        <section class="einsatz-spalte">
-          <h3>${icon('befehl')}Befehlsmodus</h3>
-          <div class="wahl">
-            <label><input type="radio" name="modus" value="A" ${wahlModus === 'A' ? 'checked' : ''} /><span><b>Geführtes Befehlsmenü</b><small>Einheit, Auftrag, Mittel, Ziel, Weg selbst zusammenstellen – wird auf Vollständigkeit geprüft</small></span></label>
-            <label><input type="radio" name="modus" value="B" ${wahlModus === 'B' ? 'checked' : ''} /><span><b>Fertige Aktionsknöpfe</b><small>Vorformulierte Befehle per Klick – zum Kennenlernen des Szenarios</small></span></label>
-          </div>
-          <h3>${icon('tropfen')}Löschwasser</h3>
-          <div class="wahl eins">
-            <label><input type="checkbox" name="wasser" ${wahlWasser ? 'checked' : ''} /><span><b>Wasser realistisch</b><small>Tankinhalt nach Norm, ein C-Rohr verbraucht 130 l/min – ohne Wasserversorgung geht das Wasser aus, ein TSF hat keinen Tank</small></span></label>
-          </div>
-        </section>
-      </div>
-      <div class="einsatz-fuss"><button type="button" class="knopf gross breit" data-aktion="alarm">${icon('alarm')}Alarm auslösen</button></div>
-    </div></main>`;
-    const bereich = ziel.querySelector<HTMLElement>('[data-ausrueckeordnung]')!;
-    const alarmKnopf = ziel.querySelector<HTMLButtonElement>('[data-aktion="alarm"]')!;
-    const zeichne = () => {
-      bereich.innerHTML = ausrueckeordnungHtml(wahlFahrzeuge);
-      alarmKnopf.disabled = !wahlFahrzeuge.length;
-    };
-    bereich.addEventListener('click', (e) => {
-      const k = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-typ]');
-      if (!k) return;
-      const typ = k.dataset.typ!;
-      if (k.dataset.schritt === '+') wahlFahrzeuge.push(typ);
-      else {
-        const i = wahlFahrzeuge.lastIndexOf(typ);
-        if (i >= 0) wahlFahrzeuge.splice(i, 1);
-      }
-      zeichne();
-    });
-    zeichne();
-    alarmKnopf.addEventListener('click', () => {
-      if (!wahlFahrzeuge.length) return;
-      wahlModus = ziel.querySelector<HTMLInputElement>('input[name="modus"]:checked')!.value as Modus;
-      wahlWasser = ziel.querySelector<HTMLInputElement>('input[name="wasser"]')!.checked;
-      alarm(szenarien[Math.floor(Math.random() * szenarien.length)]);
-    });
+    zeigeStartmenue(ziel, szenarien, wahl, (e) => {
+      wahl = { ...e, fahrzeuge: [...e.fahrzeuge] };
+      if (wahl.fahrzeuge.length) speichereEinstellungen(localStorage, wahl);
+    }, neuerAlarm);
   }
+
+  const neuerAlarm = () => alarm(zieheSzenario(szenarien, wahl.art, ladeVerlauf(localStorage)[0]?.szenarioId));
 
   // ---------- Alarm ----------
   /** Löst das Rohszenario auf (`festWerte`: gleiche Lage wie zuvor) und zeigt die Alarmierung. */
   function alarm(roh: unknown, festWerte?: WuerfelErgebnis): void {
     const { szenario: s, ergebnis, ausgangslage } = aufloesen(roh, { fest: festWerte });
     letztesRoh = roh;
-    const mit = [...restAlarmierung(s.kraefte.alarmiert, wahlFahrzeuge).map((a) => a.typ), ...s.kraefte.rettungsdienst.map((r) => r.typ)];
+    const mit = [...restAlarmierung(s.kraefte.alarmiert, wahl.fahrzeuge).map((a) => a.typ), ...s.kraefte.rettungsdienst.map((r) => r.typ)];
     ziel.innerHTML = `<main class="alarm">
       <div class="alarm-karte">
         <p class="alarm-titel">${icon('alarm')}Alarmierung</p>
@@ -161,7 +95,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
         <button type="button" class="knopf gross breit" data-aktion="ausruecken">${icon('fahrzeug')}Ausrücken</button>
       </div>
     </main>`;
-    ziel.querySelector('[data-aktion="ausruecken"]')!.addEventListener('click', () => szene(starte(s, FAHRZEUGE, { fahrzeuge: [...wahlFahrzeuge], modus: wahlModus, wasser: wahlWasser }, { ergebnis, ausgangslage })));
+    ziel.querySelector('[data-aktion="ausruecken"]')!.addEventListener('click', () => szene(starte(s, FAHRZEUGE, { fahrzeuge: [...wahl.fahrzeuge], modus: wahl.modus, wasser: wahl.wasser }, { ergebnis, ausgangslage })));
   }
 
   // ---------- Szene ----------
@@ -516,6 +450,12 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
     function zeichne(alles = false): void {
       if (istBeendet(z)) {
         stoppe();
+        const f = auswerten(z);
+        const betroffene = f.personen.filter((p) => p.art !== 'zeuge');
+        merkeEinsatz(localStorage, {
+          szenarioId: z.szenario.id, titel: f.titel, am: new Date().toISOString(), grund: f.grund ?? 'abbruch', dauer: f.dauer,
+          gerettet: betroffene.filter((p) => p.gerettetUm !== null).length, betroffene: betroffene.length,
+        });
         ziel.innerHTML = feedbackHtml(z);
         ziel.querySelector('[data-aktion="neu"]')!.addEventListener('click', startmenue);
         ziel.querySelector('[data-aktion="nochmal"]')!.addEventListener('click', () => alarm(letztesRoh, z.wurf.ergebnis));
@@ -623,6 +563,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
     }, TAKT_MS);
   }
 
-  startmenue();
+  if (sofort && szenarien.length) neuerAlarm();
+  else startmenue();
   return stoppe;
 }
