@@ -27,7 +27,8 @@ function markerKonfig(m: SzeneMarker, url: (pfad: string) => string): MarkerConf
     case 'hinweis':
       return { id: m.id, position, html: `<button type="button" class="pano-hinweis${m.untersucht ? ' untersucht' : ''}" data-marker="${esc(m.id)}" aria-label="${esc(m.name)} untersuchen">${icon('auge')}${esc(m.name)}</button>`, anchor: 'center center', data: m };
     case 'overlay':
-      return { id: m.id, position, imageLayer: url(m.bild), size: { width: m.breite, height: m.hoehe }, tooltip: esc(m.text), data: m };
+      // Flammen immer vor dem Rauch zeichnen, sonst entscheidet die Tiefensortierung je nach Blickrichtung.
+      return { id: m.id, position, zIndex: m.overlayArt === 'feuer' ? 2 : 1, imageLayer: url(m.bild), size: { width: m.breite, height: m.hoehe }, tooltip: esc(m.text), data: m };
   }
 }
 
