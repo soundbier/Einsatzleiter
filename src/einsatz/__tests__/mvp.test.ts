@@ -21,7 +21,7 @@ describe('MVP-Szenario: Durchspiel von Alarm bis Feedback', () => {
     z = laufe(z, 240); // DLK ab 420 s
     z = befehl(z, { art: 'aktion', aktionId: 'mr_3og' });
     z = befehl(z, { art: 'aktion', aktionId: 'lueftung' });
-    expect(z.auftraege.at(-1)!.einheit).toEqual(['f1-WTF']); // Sicherungstrupp stellt den Lüfter
+    expect(z.auftraege.at(-1)!.einheit).toEqual(['f1-WTF', 'f1-WTM']); // Sicherungstrupp stellt den Lüfter
     z = laufe(z, 300);
     for (const p of ['kind', 'mutter', 'fenster']) z = befehl(z, { art: 'uebergabe', personId: p });
     z = laufe(z, 1);

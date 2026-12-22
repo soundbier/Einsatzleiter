@@ -96,7 +96,7 @@ describe('Sicherungstrupp', () => {
     z = befehl(z, { art: 'aktion', aktionId: 'loeschen' });
     z = laufe(z, 30);
     z = befehl(z, { art: 'aktion', aktionId: 'lueften' });
-    expect(z.auftraege.at(-1)!.einheit).toEqual(['f1-WTF']);
+    expect(z.auftraege.at(-1)!.einheit).toEqual(['f1-WTF', 'f1-WTM']);
   });
   it('kann nicht zurückgezogen werden, solange ein Innenangriff läuft', () => {
     let z = befehl(neu(mitInnenangriff()), { art: 'sicherungstrupp', einheit: WT, mittel: ['pa'] });

@@ -57,7 +57,7 @@ describe('Mannschafts-Pool', () => {
     z = befehl(z, { art: 'auftrag', einheit: { art: 'trupp', fahrzeug: 'f1', trupp: 'wassertrupp' }, auftrag: 'Brandbekämpfung', ziel: 'Raum', mittel: ['pa', 'c-rohr'] });
     expect(z.mittel.pa.gebunden).toBe(4);
     z = befehl(z, { art: 'auftrag', einheit: { art: 'personen', ids: ['f1-STF', 'f1-STM'] }, auftrag: 'Lüftung', ziel: 'Raum', mittel: ['luefter'] });
-    expect(letzte(z, 'rueckmeldung')).toMatchObject({ text: expect.stringContaining('eine Person') });
+    expect(letzte(z, 'rueckmeldung')).toMatchObject({ text: expect.stringContaining('Erst Feuer aus') }); // Trupp ist zulässig
   });
 });
 

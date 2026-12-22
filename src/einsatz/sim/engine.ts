@@ -90,9 +90,10 @@ function fuehreAus(z: Zustand, modus: 'A' | 'B', aktion: Aktion, ids: string[], 
   const weg = aktion.wege.find((w) => w.id === wegId)!;
   const nein = (antwort: string) => abgelehnt(z, modus, name, aktion.auftrag, mittel, aktion.ziel, weg.label, fehlend, antwort);
 
-  const soll = aktion.einheit === 'trupp' ? 2 : 1;
-  if (modus === 'B' && ids.length < soll) return nein('Keine freie Einheit verfügbar.');
-  if (ids.length !== soll) return nein(`Für diesen Auftrag wird ${soll === 2 ? 'ein Trupp (2 Personen)' : 'eine Person'} benötigt.`);
+  // Truppweises Vorgehen ist die Regel; bei `einheit: 'person'` genügt notfalls auch eine Person
+  const min = aktion.einheit === 'trupp' ? 2 : 1;
+  if (modus === 'B' && ids.length < min) return nein('Keine freie Einheit verfügbar.');
+  if (ids.length < min || ids.length > 2) return nein('Für diesen Auftrag wird ein Trupp (2 Personen) benötigt.');
   const mitglieder = ids.map((id) => z.mannschaft.find((m) => m.id === id));
   if (mitglieder.some((m) => !m)) return nein('Einheit ist nicht vor Ort.');
   const verfuegbar = aktion.amEingang ? istFreiAmEingang : istFrei;
@@ -167,10 +168,16 @@ function befehlB(z: Zustand, aktionId: string, wegId?: string): void {
   const kandidaten = freie(z).filter((m) => !reserviert.includes(m.id));
   let ids: string[];
   if (aktion.einheit === 'person') {
+    // Trupp, falls einer frei ist (am Eingang zuerst der Sicherungstrupp), sonst eine Person
     const sicherung = aktion.amEingang ? z.mannschaft.filter((m) => m.sicherung && istFreiAmEingang(m)) : [];
-    ids = [...sicherung, ...kandidaten].slice(0, 1).map((m) => m.id);
-  }
-  else {
+    const std = ['schlauchtrupp', 'wassertrupp', 'angriffstrupp']
+      .map((t) => standardTrupps(z).find((x) => x.trupp === t && x.frei && !x.ids.some((id) => reserviert.includes(id))))
+      .find(Boolean);
+    const paar = kandidaten.filter((m) => m.rolle !== 'Ma').slice(0, 2);
+    if (sicherung.length >= 2) ids = sicherung.slice(0, 2).map((m) => m.id);
+    else if (std) ids = std.ids;
+    else ids = (paar.length === 2 ? paar : [...sicherung, ...kandidaten].slice(0, 1)).map((m) => m.id);
+  } else {
     const std = standardTrupps(z).find((t) => t.trupp === aktion.standardEinheit && t.frei);
     ids = std ? std.ids : kandidaten.slice(0, 2).map((m) => m.id);
   }
