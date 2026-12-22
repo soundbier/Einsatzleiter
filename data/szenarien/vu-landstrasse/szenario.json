@@ -1,0 +1,1298 @@
+{
+  "schemaVersion": 1,
+  "id": "vu-landstrasse",
+  "titel": "Verkehrsunfall, Person eingeklemmt",
+  "wuerfel": [
+    {
+      "id": "patient",
+      "werte": [
+        {
+          "id": "stabil",
+          "texte": {
+            "PATIENT": "Der Fahrer ist ansprechbar, atmet ruhig und klagt über starke Schmerzen im Bein."
+          }
+        },
+        {
+          "id": "kritisch",
+          "beschreibung": "Der Fahrer ist in kritischem Zustand.",
+          "texte": {
+            "PATIENT": "Der Fahrer ist blass, kaltschweißig, atmet flach und antwortet kaum."
+          }
+        }
+      ]
+    },
+    {
+      "id": "antrieb",
+      "werte": [
+        {
+          "id": "verbrenner",
+          "texte": {
+            "ANTRIEB": "Benziner, Batterie im Motorraum."
+          }
+        },
+        {
+          "id": "elektro",
+          "beschreibung": "Das Unfallfahrzeug ist ein Elektroauto.",
+          "texte": {
+            "ANTRIEB": "Elektroauto (Kennzeichen mit „E“, orange Hochvoltleitungen im Frontbereich)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "brand",
+      "werte": [
+        {
+          "id": "nein",
+          "gewicht": 3,
+          "texte": {
+            "MOTORRAUM": ""
+          }
+        },
+        {
+          "id": "entstehung",
+          "beschreibung": "Entstehungsbrand im Motorraum.",
+          "texte": {
+            "MOTORRAUM": " Aus dem Motorraum steigt Rauch auf."
+          }
+        }
+      ]
+    },
+    {
+      "id": "rtw",
+      "werte": [
+        {
+          "id": "normal",
+          "gewicht": 3
+        },
+        {
+          "id": "spaet",
+          "beschreibung": "Der Rettungsdienst ist verspätet."
+        }
+      ]
+    }
+  ],
+  "alarm": {
+    "stichwort": "TH Y – Verkehrsunfall, Person eingeklemmt",
+    "meldebild": "PKW gegen Baum, eine Person eingeklemmt",
+    "adresse": "Landstraße L 12, km 4,5"
+  },
+  "maxSpielzeit": 3600,
+  "zustaende": [
+    "unverletzt",
+    "leicht",
+    "schwer",
+    "kritisch"
+  ],
+  "punkte": [
+    {
+      "id": "anfahrt",
+      "name": "Anfahrt",
+      "bild": "bilder/anfahrt.jpg",
+      "beschreibung": "Landstraße in der Dämmerung, Verkehr fährt ungebremst vorbei. Ein PKW steht frontal am Baum.{MOTORRAUM} Ein Mann winkt.",
+      "verbindungen": [
+        {
+          "ziel": "fahrerseite",
+          "label": "Zur Fahrerseite",
+          "yaw": 0.0,
+          "pitch": -0.15
+        },
+        {
+          "ziel": "beifahrerseite",
+          "label": "Zur Beifahrerseite",
+          "yaw": 0.5,
+          "pitch": -0.15
+        }
+      ],
+      "start": true,
+      "blick": {
+        "yaw": 0,
+        "pitch": 0
+      }
+    },
+    {
+      "id": "fahrerseite",
+      "name": "Fahrerseite",
+      "bild": "bilder/fahrerseite.jpg",
+      "beschreibung": "Die Fahrertür ist tief eingedrückt, der Fahrer ist im Fußraum eingeklemmt. {PATIENT}",
+      "verbindungen": [
+        {
+          "ziel": "anfahrt",
+          "label": "Zurück zur Anfahrt",
+          "yaw": 3.1,
+          "pitch": -0.15
+        },
+        {
+          "ziel": "beifahrerseite",
+          "label": "Um das Fahrzeug herum",
+          "yaw": -1.5,
+          "pitch": -0.15
+        }
+      ]
+    },
+    {
+      "id": "beifahrerseite",
+      "name": "Beifahrerseite",
+      "bild": "bilder/beifahrerseite.jpg",
+      "beschreibung": "Die Beifahrertür steht offen, der Sitz ist leer. Auf der Rückbank ein leerer Kindersitz.",
+      "verbindungen": [
+        {
+          "ziel": "anfahrt",
+          "label": "Zurück zur Anfahrt",
+          "yaw": 3.1,
+          "pitch": -0.15
+        },
+        {
+          "ziel": "fahrerseite",
+          "label": "Zur Fahrerseite",
+          "yaw": -1.5,
+          "pitch": -0.15
+        },
+        {
+          "ziel": "graben",
+          "label": "In den Straßengraben",
+          "yaw": 1.55,
+          "pitch": -0.15
+        }
+      ]
+    },
+    {
+      "id": "graben",
+      "name": "Straßengraben",
+      "bild": "bilder/graben.jpg",
+      "beschreibung": "Tiefer Graben neben der Fahrbahn. Eine Frau liegt im hohen Gras und hält sich den Arm.",
+      "verbindungen": [
+        {
+          "ziel": "beifahrerseite",
+          "label": "Zurück zum Fahrzeug",
+          "yaw": 3.1,
+          "pitch": -0.15
+        }
+      ]
+    }
+  ],
+  "bereiche": [
+    {
+      "id": "pkw",
+      "name": "Unfallfahrzeug",
+      "feuer": 0,
+      "rauch": {
+        "$je": "brand",
+        "nein": 0,
+        "entstehung": 1
+      },
+      "gelueftet": false
+    }
+  ],
+  "overlays": [
+    {
+      "punkt": "anfahrt",
+      "art": "rauch",
+      "text": "Rauch aus dem Motorraum",
+      "bild": "overlays/rauch.png",
+      "breite": 390,
+      "hoehe": 292,
+      "yaw": 0.0,
+      "pitch": 0.15,
+      "sichtbarWenn": {
+        "bereich": "pkw",
+        "rauchMindestens": 1
+      }
+    },
+    {
+      "punkt": "anfahrt",
+      "art": "feuer",
+      "text": "Flammen aus dem Motorraum",
+      "bild": "overlays/feuer.png",
+      "breite": 150,
+      "hoehe": 170,
+      "yaw": 0.0,
+      "pitch": 0.0,
+      "sichtbarWenn": {
+        "bereich": "pkw",
+        "feuerMindestens": 1
+      }
+    },
+    {
+      "punkt": "fahrerseite",
+      "art": "rauch",
+      "text": "Rauch aus dem Motorraum",
+      "bild": "overlays/rauch.png",
+      "breite": 390,
+      "hoehe": 292,
+      "yaw": 0.45,
+      "pitch": 0.15,
+      "sichtbarWenn": {
+        "bereich": "pkw",
+        "rauchMindestens": 1
+      }
+    },
+    {
+      "punkt": "fahrerseite",
+      "art": "feuer",
+      "text": "Flammen aus dem Motorraum",
+      "bild": "overlays/feuer.png",
+      "breite": 150,
+      "hoehe": 170,
+      "yaw": 0.45,
+      "pitch": 0.0,
+      "sichtbarWenn": {
+        "bereich": "pkw",
+        "feuerMindestens": 1
+      }
+    },
+    {
+      "punkt": "beifahrerseite",
+      "art": "rauch",
+      "text": "Rauch aus dem Motorraum",
+      "bild": "overlays/rauch.png",
+      "breite": 390,
+      "hoehe": 292,
+      "yaw": -0.45,
+      "pitch": 0.15,
+      "sichtbarWenn": {
+        "bereich": "pkw",
+        "rauchMindestens": 1
+      }
+    },
+    {
+      "punkt": "beifahrerseite",
+      "art": "feuer",
+      "text": "Flammen aus dem Motorraum",
+      "bild": "overlays/feuer.png",
+      "breite": 150,
+      "hoehe": 170,
+      "yaw": -0.45,
+      "pitch": 0.0,
+      "sichtbarWenn": {
+        "bereich": "pkw",
+        "feuerMindestens": 1
+      }
+    }
+  ],
+  "personen": [
+    {
+      "id": "ersthelfer",
+      "name": "Ersthelfer",
+      "art": "zeuge",
+      "status": "sichtbar",
+      "zustand": "unverletzt",
+      "betreubar": true,
+      "marker": {
+        "punkt": "anfahrt",
+        "yaw": -0.6,
+        "pitch": -0.1
+      },
+      "aussagen": [
+        {
+          "text": "Da saßen zwei drin! Die Frau ist ausgestiegen und weggetaumelt.",
+          "wichtig": true
+        },
+        {
+          "text": "Ich habe die Zündung nicht angefasst.",
+          "wichtig": true
+        },
+        {
+          "text": "Ich wollte eigentlich nur nach Hause.",
+          "wichtig": false
+        }
+      ]
+    },
+    {
+      "id": "fahrer",
+      "name": "Fahrer (eingeklemmt)",
+      "art": "betroffener",
+      "status": "sichtbar",
+      "zustand": "schwer",
+      "betreubar": true,
+      "marker": {
+        "punkt": "fahrerseite",
+        "yaw": -0.1,
+        "pitch": 0.02
+      },
+      "markerNachRettung": {
+        "punkt": "anfahrt",
+        "yaw": -1.1,
+        "pitch": -0.2
+      },
+      "aussagen": [
+        {
+          "text": "Mein Bein … ich komme nicht raus.",
+          "wichtig": true
+        }
+      ]
+    },
+    {
+      "id": "beifahrer",
+      "name": "Beifahrerin",
+      "art": "betroffener",
+      "status": "sichtbar",
+      "zustand": "leicht",
+      "betreubar": true,
+      "marker": {
+        "punkt": "graben",
+        "yaw": 0.0,
+        "pitch": -0.22
+      },
+      "markerNachRettung": {
+        "punkt": "anfahrt",
+        "yaw": -1.4,
+        "pitch": -0.2
+      },
+      "aussagen": [
+        {
+          "text": "Wo ist mein Mann? Unser Kind ist zum Glück nicht dabei.",
+          "wichtig": true
+        }
+      ]
+    }
+  ],
+  "hinweise": [
+    {
+      "id": "verkehr",
+      "punkt": "anfahrt",
+      "yaw": 1.6,
+      "pitch": -0.3,
+      "name": "Fahrbahn",
+      "befund": "Unübersichtliche Kurve, kein Warndreieck aufgestellt.",
+      "wichtig": true
+    },
+    {
+      "id": "lache",
+      "punkt": "fahrerseite",
+      "yaw": 0.3,
+      "pitch": -0.3,
+      "name": "Flüssigkeit unter dem Fahrzeug",
+      "befund": "Kühlwasser und Öl laufen Richtung Graben.",
+      "wichtig": true
+    },
+    {
+      "id": "antrieb",
+      "punkt": "fahrerseite",
+      "yaw": 0.55,
+      "pitch": -0.05,
+      "name": "Fahrzeugfront",
+      "befund": "{ANTRIEB}",
+      "wichtig": true
+    },
+    {
+      "id": "airbag",
+      "punkt": "beifahrerseite",
+      "yaw": 0.0,
+      "pitch": 0.0,
+      "name": "Airbags",
+      "befund": "Frontairbags ausgelöst, Seitenairbags und Gurtstraffer teilweise noch scharf.",
+      "wichtig": true
+    },
+    {
+      "id": "kindersitz",
+      "punkt": "beifahrerseite",
+      "yaw": 0.25,
+      "pitch": 0.05,
+      "name": "Kindersitz",
+      "befund": "Leer, keine Kindersachen im Fahrzeug.",
+      "wichtig": false
+    },
+    {
+      "id": "schleifspur",
+      "punkt": "beifahrerseite",
+      "yaw": 1.55,
+      "pitch": -0.12,
+      "name": "Spuren im Gras",
+      "befund": "Niedergedrücktes Gras führt in den Graben.",
+      "wichtig": true
+    }
+  ],
+  "aktionen": [
+    {
+      "id": "absichern",
+      "auftrag": "Verkehrsabsicherung",
+      "ziel": "Landstraße",
+      "einheit": "trupp",
+      "standardEinheit": "wassertrupp",
+      "mittel": {
+        "erforderlich": [
+          "verkehrssicherung"
+        ],
+        "optionen": [
+          "verkehrssicherung"
+        ]
+      },
+      "wege": [
+        {
+          "id": "direkt",
+          "label": "direkt",
+          "dauer": 90
+        }
+      ],
+      "standardWeg": "direkt",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [
+        {
+          "meldung": "Einsatzstelle gegen den fließenden Verkehr abgesichert."
+        }
+      ],
+      "rueckmeldung": "Einsatzstelle gegen den fließenden Verkehr abgesichert.",
+      "nachEnde": "frei",
+      "knopf": "Einsatzstelle absichern"
+    },
+    {
+      "id": "brandschutz",
+      "auftrag": "Brandschutz sicherstellen",
+      "ziel": "Unfallfahrzeug",
+      "einheit": "trupp",
+      "standardEinheit": "schlauchtrupp",
+      "mittel": {
+        "erforderlich": [
+          "c-rohr"
+        ],
+        "optionen": [
+          "c-rohr"
+        ]
+      },
+      "wege": [
+        {
+          "id": "direkt",
+          "label": "direkt",
+          "dauer": 90
+        }
+      ],
+      "standardWeg": "direkt",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [
+        {
+          "meldung": "Brandschutz steht: C-Rohr und Pulverlöscher am Fahrzeug."
+        }
+      ],
+      "rueckmeldung": "Brandschutz steht: C-Rohr und Pulverlöscher am Fahrzeug.",
+      "nachEnde": "gebunden",
+      "knopf": "Brandschutz sicherstellen"
+    },
+    {
+      "id": "loeschen",
+      "auftrag": "Brandbekämpfung",
+      "ziel": "Motorraum",
+      "einheit": "trupp",
+      "standardEinheit": "schlauchtrupp",
+      "mittel": {
+        "erforderlich": [
+          "c-rohr"
+        ],
+        "optionen": [
+          "c-rohr",
+          "pa"
+        ]
+      },
+      "wege": [
+        {
+          "id": "direkt",
+          "label": "direkt",
+          "dauer": 90
+        }
+      ],
+      "standardWeg": "direkt",
+      "voraussetzung": {
+        "eine": [
+          {
+            "bereich": "pkw",
+            "rauchMindestens": 1
+          },
+          {
+            "bereich": "pkw",
+            "feuerMindestens": 1
+          }
+        ]
+      },
+      "rueckmeldungWennNicht": "Am Fahrzeug brennt nichts.",
+      "wirkungen": [
+        {
+          "bereich": "pkw",
+          "feuer": 0
+        },
+        {
+          "bereich": "pkw",
+          "rauch": 0
+        },
+        {
+          "meldung": "Motorraum abgelöscht."
+        }
+      ],
+      "rueckmeldung": "Feuer im Motorraum gelöscht.",
+      "nachEnde": "frei",
+      "knopf": "Motorraum löschen",
+      "wasser": "verbrauch"
+    },
+    {
+      "id": "umfeld",
+      "auftrag": "Umfeld absuchen",
+      "ziel": "Umgebung der Unfallstelle",
+      "einheit": "trupp",
+      "standardEinheit": "schlauchtrupp",
+      "mittel": {
+        "erforderlich": [],
+        "optionen": [
+          "wbk"
+        ]
+      },
+      "wege": [
+        {
+          "id": "direkt",
+          "label": "direkt",
+          "dauer": 120
+        }
+      ],
+      "standardWeg": "direkt",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [
+        {
+          "person": "beifahrer",
+          "status": "gefunden"
+        }
+      ],
+      "rueckmeldung": "Verletzte Beifahrerin im Straßengraben gefunden!",
+      "nachEnde": "frei",
+      "knopf": "Umfeld absuchen"
+    },
+    {
+      "id": "rettung_beifahrer",
+      "auftrag": "Menschenrettung",
+      "ziel": "Straßengraben",
+      "einheit": "trupp",
+      "standardEinheit": "schlauchtrupp",
+      "mittel": {
+        "erforderlich": [],
+        "optionen": []
+      },
+      "wege": [
+        {
+          "id": "direkt",
+          "label": "direkt",
+          "dauer": 120
+        }
+      ],
+      "standardWeg": "direkt",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [
+        {
+          "person": "beifahrer",
+          "status": "gerettet"
+        }
+      ],
+      "rueckmeldung": "Beifahrerin aus dem Graben gerettet.",
+      "nachEnde": "frei",
+      "knopf": "Beifahrerin aus dem Graben retten"
+    },
+    {
+      "id": "unterbauen",
+      "auftrag": "Fahrzeug sichern",
+      "ziel": "Unfallfahrzeug",
+      "einheit": "trupp",
+      "standardEinheit": "angriffstrupp",
+      "mittel": {
+        "erforderlich": [
+          "unterbaumaterial"
+        ],
+        "optionen": [
+          "unterbaumaterial"
+        ]
+      },
+      "wege": [
+        {
+          "id": "direkt",
+          "label": "direkt",
+          "dauer": 120
+        }
+      ],
+      "standardWeg": "direkt",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [
+        {
+          "meldung": "Fahrzeug unterbaut und gegen Bewegung gesichert."
+        }
+      ],
+      "rueckmeldung": "Fahrzeug unterbaut und gegen Bewegung gesichert.",
+      "nachEnde": "frei",
+      "knopf": "Fahrzeug unterbauen"
+    },
+    {
+      "id": "batterie",
+      "auftrag": "Batterie abklemmen",
+      "ziel": {
+        "$je": "antrieb",
+        "verbrenner": "Starterbatterie",
+        "elektro": "Zündung und Hochvolt-Trennstelle"
+      },
+      "einheit": "person",
+      "mittel": {
+        "erforderlich": [],
+        "optionen": []
+      },
+      "wege": [
+        {
+          "id": "direkt",
+          "label": "direkt",
+          "dauer": 60
+        }
+      ],
+      "standardWeg": "direkt",
+      "voraussetzung": {
+        "aktionErledigt": "unterbauen"
+      },
+      "rueckmeldungWennNicht": "Erst das Fahrzeug sichern!",
+      "wirkungen": [
+        {
+          "meldung": {
+            "$je": "antrieb",
+            "verbrenner": "Batterie abgeklemmt.",
+            "elektro": "Zündung aus, Hochvoltsystem an der Trennstelle deaktiviert."
+          }
+        }
+      ],
+      "rueckmeldung": {
+        "$je": "antrieb",
+        "verbrenner": "Batterie abgeklemmt.",
+        "elektro": "Zündung aus, Hochvoltsystem an der Trennstelle deaktiviert."
+      },
+      "nachEnde": "frei",
+      "knopf": "Fahrzeug stromlos schalten"
+    },
+    {
+      "id": "erstoeffnung",
+      "auftrag": "Zugang zum Patienten",
+      "ziel": "Unfallfahrzeug",
+      "einheit": "trupp",
+      "standardEinheit": "angriffstrupp",
+      "mittel": {
+        "erforderlich": [],
+        "optionen": []
+      },
+      "wege": [
+        {
+          "id": "direkt",
+          "label": "direkt",
+          "dauer": 90
+        }
+      ],
+      "standardWeg": "direkt",
+      "voraussetzung": {
+        "aktionErledigt": "unterbauen"
+      },
+      "rueckmeldungWennNicht": "Erst das Fahrzeug sichern!",
+      "wirkungen": [
+        {
+          "meldung": "Zugang zum Fahrer geschaffen, Glasmanagement durchgeführt."
+        }
+      ],
+      "rueckmeldung": "Zugang zum Fahrer geschaffen, Glasmanagement durchgeführt.",
+      "nachEnde": "frei",
+      "knopf": "Zugang zum Patienten schaffen"
+    },
+    {
+      "id": "rettung",
+      "auftrag": "Technische Rettung",
+      "ziel": "Fahrer im PKW",
+      "einheit": "trupp",
+      "standardEinheit": "angriffstrupp",
+      "mittel": {
+        "erforderlich": [
+          "rettungssatz"
+        ],
+        "optionen": [
+          "rettungssatz"
+        ]
+      },
+      "wege": [
+        {
+          "id": "tuer",
+          "label": "sofortige Rettung über die Fahrertür",
+          "dauer": 300
+        },
+        {
+          "id": "dach",
+          "label": "schonende Rettung mit abgenommenem Dach",
+          "dauer": 480,
+          "knopf": "Schonende Rettung über das Dach"
+        }
+      ],
+      "standardWeg": "tuer",
+      "voraussetzung": {
+        "alle": [
+          {
+            "aktionErledigt": "unterbauen"
+          },
+          {
+            "aktionErledigt": "erstoeffnung"
+          }
+        ]
+      },
+      "rueckmeldungWennNicht": "Erst das Fahrzeug sichern und Zugang zum Patienten schaffen!",
+      "wirkungen": [
+        {
+          "person": "fahrer",
+          "status": "gerettet"
+        }
+      ],
+      "rueckmeldung": "Fahrer befreit und aus dem Fahrzeug gerettet.",
+      "nachEnde": "frei",
+      "knopf": "Sofortige Rettung über die Fahrertür"
+    },
+    {
+      "id": "betriebsstoffe",
+      "auftrag": "Betriebsstoffe binden",
+      "ziel": "Fahrbahn",
+      "einheit": "person",
+      "mittel": {
+        "erforderlich": [
+          "oelbindemittel"
+        ],
+        "optionen": [
+          "oelbindemittel"
+        ]
+      },
+      "wege": [
+        {
+          "id": "direkt",
+          "label": "direkt",
+          "dauer": 120
+        }
+      ],
+      "standardWeg": "direkt",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [
+        {
+          "meldung": "Auslaufende Betriebsstoffe gebunden."
+        }
+      ],
+      "rueckmeldung": "Auslaufende Betriebsstoffe gebunden.",
+      "nachEnde": "frei",
+      "knopf": "Betriebsstoffe binden"
+    },
+    {
+      "id": "ausleuchten",
+      "auftrag": "Ausleuchten",
+      "ziel": "Einsatzstelle",
+      "einheit": "person",
+      "mittel": {
+        "erforderlich": [
+          "stromerzeuger"
+        ],
+        "optionen": [
+          "stromerzeuger"
+        ]
+      },
+      "wege": [
+        {
+          "id": "direkt",
+          "label": "direkt",
+          "dauer": 120
+        }
+      ],
+      "standardWeg": "direkt",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [
+        {
+          "meldung": "Einsatzstelle ausgeleuchtet."
+        }
+      ],
+      "rueckmeldung": "Einsatzstelle ausgeleuchtet.",
+      "nachEnde": "frei",
+      "knopf": "Einsatzstelle ausleuchten"
+    }
+  ],
+  "regeln": [
+    {
+      "id": "r_absichern",
+      "wenn": {
+        "nicht": {
+          "aktionErledigt": "absichern"
+        }
+      },
+      "nachSekunden": 180,
+      "wirkungen": [
+        {
+          "meldung": "Beinahe-Unfall: Ein Fahrzeug rast durch die ungesicherte Einsatzstelle!"
+        }
+      ],
+      "grund": "Beinahe-Unfall: Ein Fahrzeug rast durch die ungesicherte Einsatzstelle!"
+    },
+    {
+      "id": "r_brandschutz",
+      "wenn": {
+        "nicht": {
+          "aktionLaeuft": "brandschutz"
+        }
+      },
+      "nachSekunden": 300,
+      "wirkungen": [
+        {
+          "meldung": "Brandschutz an der Unfallstelle ist nicht sichergestellt."
+        }
+      ],
+      "grund": "Brandschutz an der Unfallstelle ist nicht sichergestellt."
+    },
+    {
+      "id": "r_fahrzeugbrand",
+      "wenn": {
+        "alle": [
+          {
+            "bereich": "pkw",
+            "rauchMindestens": 1
+          },
+          {
+            "nicht": {
+              "aktionLaeuft": "brandschutz"
+            }
+          },
+          {
+            "nicht": {
+              "aktionLaeuft": "loeschen"
+            }
+          }
+        ]
+      },
+      "nachSekunden": 300,
+      "wirkungen": [
+        {
+          "bereich": "pkw",
+          "feuer": 2
+        },
+        {
+          "bereich": "pkw",
+          "rauch": 3
+        },
+        {
+          "meldung": "Flammen schlagen aus dem Motorraum!"
+        }
+      ],
+      "grund": "Aus dem Entstehungsbrand wird ein Fahrzeugbrand!"
+    },
+    {
+      "id": "r_brand_fahrer",
+      "wenn": {
+        "alle": [
+          {
+            "bereich": "pkw",
+            "feuerMindestens": 1
+          },
+          {
+            "nicht": {
+              "person": "fahrer",
+              "status": "gerettet"
+            }
+          }
+        ]
+      },
+      "nachSekunden": 60,
+      "wirkungen": [
+        {
+          "person": "fahrer",
+          "zustandStufe": 1
+        }
+      ],
+      "grund": "Feuer und Rauch erreichen den eingeklemmten Fahrer."
+    },
+    {
+      "id": "r_fahrer_allein",
+      "wenn": {
+        "alle": [
+          {
+            "nicht": {
+              "person": "fahrer",
+              "betreut": true
+            }
+          },
+          {
+            "nicht": {
+              "person": "fahrer",
+              "status": "gerettet"
+            }
+          }
+        ]
+      },
+      "nachSekunden": 240,
+      "wirkungen": [
+        {
+          "person": "fahrer",
+          "zustandStufe": 1
+        }
+      ],
+      "grund": "Der Fahrer wird nicht betreut – Zustand verschlechtert sich.",
+      "nurWenn": {
+        "patient": "stabil"
+      }
+    },
+    {
+      "id": "r_fahrer_kritisch",
+      "wenn": {
+        "nicht": {
+          "person": "fahrer",
+          "status": "gerettet"
+        }
+      },
+      "nachSekunden": 480,
+      "wirkungen": [
+        {
+          "person": "fahrer",
+          "zustand": "kritisch"
+        }
+      ],
+      "grund": "Kritischer Patient nicht rechtzeitig befreit.",
+      "nurWenn": {
+        "patient": "kritisch"
+      }
+    },
+    {
+      "id": "r_fahrer_zeit",
+      "wenn": {
+        "nicht": {
+          "person": "fahrer",
+          "status": "gerettet"
+        }
+      },
+      "nachSekunden": 1500,
+      "wirkungen": [
+        {
+          "person": "fahrer",
+          "zustand": "kritisch"
+        }
+      ],
+      "grund": "Fahrer nach 25 min noch eingeklemmt."
+    },
+    {
+      "id": "r_beifahrer",
+      "wenn": {
+        "alle": [
+          {
+            "nicht": {
+              "person": "beifahrer",
+              "betreut": true
+            }
+          },
+          {
+            "nicht": {
+              "person": "beifahrer",
+              "status": "gerettet"
+            }
+          }
+        ]
+      },
+      "nachSekunden": 480,
+      "wirkungen": [
+        {
+          "person": "beifahrer",
+          "zustandStufe": 1
+        }
+      ],
+      "grund": "Die Verletzte im Graben wurde nicht versorgt – sie kühlt aus."
+    },
+    {
+      "id": "r_airbag",
+      "wenn": {
+        "alle": [
+          {
+            "aktionLaeuft": "rettung"
+          },
+          {
+            "nicht": {
+              "aktionErledigt": "batterie"
+            }
+          }
+        ]
+      },
+      "nachSekunden": 1,
+      "wirkungen": [
+        {
+          "meldung": "Rettung ohne abgeklemmte Batterie – Airbag-Gefahr!"
+        }
+      ],
+      "grund": "Rettung ohne abgeklemmte Batterie – Airbag-Gefahr!"
+    }
+  ],
+  "kraefte": {
+    "alarmiert": [],
+    "nachalarm": {
+      "standard": 900,
+      "je": {
+        "HLF 20": 600,
+        "LF 20": 600
+      }
+    },
+    "rettungsdienst": [
+      {
+        "id": "rtw1",
+        "typ": "RTW",
+        "eintreffen": {
+          "$je": "rtw",
+          "normal": 300,
+          "spaet": 540
+        },
+        "kapazitaet": 1
+      },
+      {
+        "id": "rtw2",
+        "typ": "RTW",
+        "eintreffen": {
+          "$je": "rtw",
+          "normal": 420,
+          "spaet": 660
+        },
+        "kapazitaet": 1
+      }
+    ],
+    "rettungsdienstNachalarm": {
+      "eintreffen": 600,
+      "kapazitaet": 1
+    }
+  },
+  "ende": {
+    "alle": [
+      {
+        "alleBetroffenen": "uebergeben"
+      },
+      {
+        "bereich": "pkw",
+        "feuerHoechstens": 0
+      },
+      {
+        "bereich": "pkw",
+        "rauchHoechstens": 0
+      }
+    ]
+  },
+  "lageplan": {
+    "flaechen": [
+      {
+        "x": -60,
+        "y": -40,
+        "breite": 220,
+        "hoehe": 140,
+        "art": "rasen"
+      },
+      {
+        "x": -60,
+        "y": 28,
+        "breite": 220,
+        "hoehe": 16,
+        "art": "strasse",
+        "text": "L 12"
+      },
+      {
+        "x": 30,
+        "y": 11,
+        "breite": 45,
+        "hoehe": 5,
+        "art": "weg"
+      }
+    ],
+    "beschriftungen": [
+      {
+        "text": "Graben",
+        "ort": [
+          38,
+          10
+        ]
+      }
+    ],
+    "waende": [],
+    "objekte": [
+      {
+        "art": "auto",
+        "ort": [
+          60,
+          25
+        ],
+        "dreh": -25,
+        "farbe": "#3c5a8c"
+      },
+      {
+        "art": "baum",
+        "ort": [
+          65,
+          21
+        ]
+      },
+      {
+        "art": "baum",
+        "ort": [
+          10,
+          49
+        ]
+      },
+      {
+        "art": "baum",
+        "ort": [
+          30,
+          49
+        ]
+      },
+      {
+        "art": "baum",
+        "ort": [
+          80,
+          49
+        ]
+      },
+      {
+        "art": "baum",
+        "ort": [
+          15,
+          6
+        ]
+      },
+      {
+        "art": "baum",
+        "ort": [
+          82,
+          6
+        ]
+      }
+    ],
+    "effekte": [
+      {
+        "art": "rauch",
+        "ort": [
+          62,
+          24
+        ],
+        "sichtbarWenn": {
+          "bereich": "pkw",
+          "rauchMindestens": 1
+        }
+      },
+      {
+        "art": "feuer",
+        "ort": [
+          62,
+          24
+        ],
+        "sichtbarWenn": {
+          "bereich": "pkw",
+          "feuerMindestens": 1
+        }
+      }
+    ],
+    "punkte": {
+      "anfahrt": [
+        40,
+        34
+      ],
+      "fahrerseite": [
+        58,
+        30
+      ],
+      "beifahrerseite": [
+        57,
+        20
+      ],
+      "graben": [
+        50,
+        13
+      ]
+    },
+    "stellplaetze": [
+      [
+        24,
+        36
+      ],
+      [
+        6,
+        36
+      ],
+      [
+        90,
+        40
+      ],
+      [
+        -10,
+        36
+      ],
+      [
+        108,
+        40
+      ]
+    ],
+    "wege": {
+      "absichern": [
+        [
+          8,
+          32
+        ]
+      ],
+      "brandschutz": [
+        [
+          52,
+          31
+        ]
+      ],
+      "loeschen": [
+        [
+          62,
+          29
+        ]
+      ],
+      "umfeld": [
+        [
+          45,
+          18
+        ],
+        [
+          50,
+          13
+        ]
+      ],
+      "rettung_beifahrer": [
+        [
+          45,
+          18
+        ],
+        [
+          50,
+          13
+        ]
+      ],
+      "unterbauen": [
+        [
+          57,
+          29
+        ]
+      ],
+      "batterie": [
+        [
+          64,
+          27
+        ]
+      ],
+      "erstoeffnung": [
+        [
+          57,
+          29
+        ]
+      ],
+      "rettung": [
+        [
+          58,
+          29
+        ]
+      ],
+      "betriebsstoffe": [
+        [
+          56,
+          33
+        ]
+      ],
+      "ausleuchten": [
+        [
+          48,
+          30
+        ]
+      ]
+    }
+  }
+}

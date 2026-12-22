@@ -20,7 +20,7 @@ Drittes Szenario `vu-landstrasse` als erster Einsatz mit technischer Hilfeleistu
 |---|---|---|---|
 | ersthelfer | Zeuge | sichtbar | „Da saßen zwei drin“ |
 | fahrer | Betroffener | sichtbar | eingeklemmt |
-| beifahrer | Betroffener | verborgen | im Graben; durch Erkundung oder Aktion „Umfeld absuchen“ |
+| beifahrer | Betroffener | sichtbar (nur im Graben) | durch Erkundung oder Aktion „Umfeld absuchen“; Rettung mit `rettung_beifahrer` |
 
 ## Aktionen
 | ID | Auftrag | Mittel | Voraussetzung |
@@ -31,7 +31,7 @@ Drittes Szenario `vu-landstrasse` als erster Einsatz mit technischer Hilfeleistu
 | unterbauen | Fahrzeug sichern | unterbaumaterial | – |
 | batterie | Batterie abklemmen | – | unterbauen |
 | erstoeffnung | Zugang zum Patienten | – | unterbauen |
-| betreuung_innen | Patient im Fahrzeug betreuen | – | erstoeffnung |
+| rettung_beifahrer | Menschenrettung | – | – |
 | rettung | Technische Rettung (Wege: Tür, Dach) | rettungssatz | unterbauen, erstoeffnung |
 | betriebsstoffe | Betriebsstoffe binden | oelbindemittel | – |
 | ausleuchten | Einsatzstelle ausleuchten | stromerzeuger | – |
@@ -69,3 +69,5 @@ Rettungsdienst: 2 RTW (ein zweiter Verletzter). Notarzt entfällt, da nicht im M
 
 ## Prüfung
 `npm run pruefen`, `npm test` mit neuem Test `vu.test.ts`: Standardablauf erreicht das Ende, Rettung ohne Unterbauen wird abgelehnt, Würfelwert `entstehung` eskaliert ohne Brandschutz.
+
+Die Betreuung des Patienten läuft über den vorhandenen Betreuungsbefehl.
