@@ -120,6 +120,74 @@
       ]
     }
   ],
+  "lageplan": {
+    "flaechen": [
+      {"x": -60, "y": -40, "breite": 220, "hoehe": 140, "art": "rasen"},
+      {"x": 0, "y": -40, "breite": 10, "hoehe": 81, "art": "strasse"},
+      {"x": 78, "y": -40, "breite": 9, "hoehe": 81, "art": "weg"},
+      {"x": -60, "y": 36, "breite": 220, "hoehe": 5, "art": "weg"},
+      {"x": -60, "y": 41, "breite": 220, "hoehe": 15, "art": "strasse", "text": "Wohnstraße"},
+      {"x": -60, "y": 56, "breite": 220, "hoehe": 30, "art": "weg"},
+      {"x": 27, "y": 15, "breite": 46, "hoehe": 21, "art": "gebaeude", "text": "Mehrfamilienhaus"}
+    ],
+    "waende": [[[46, 15], [46, 25]], [[46, 29], [46, 36]], [[54, 15], [54, 25]], [[54, 29], [54, 36]], [[27, 25], [40, 25]], [[36, 15], [36, 22]], [[60, 25], [73, 25]], [[64, 15], [64, 22]]],
+    "objekte": [
+      {"art": "tuer", "ort": [50, 36]},
+      {"art": "tuer", "ort": [50, 15]},
+      {"art": "auto", "ort": [1, 43], "farbe": "#3f4a5a"},
+      {"art": "auto", "ort": [88, 54.5], "farbe": "#2f6db5"},
+      {"art": "auto", "ort": [20, 54.5], "farbe": "#8b8f96"},
+      {"art": "auto", "ort": [38, 54.5], "farbe": "#b8a98a"},
+      {"art": "auto", "ort": [65, 54.5], "farbe": "#356b46"},
+      {"art": "auto", "ort": [94, 43], "farbe": "#9ca3af"},
+      {"art": "busch", "ort": [29, 37]},
+      {"art": "busch", "ort": [42, 37.5]},
+      {"art": "busch", "ort": [58, 37.5]},
+      {"art": "busch", "ort": [72, 37]},
+      {"art": "baum", "ort": [17, 27]},
+      {"art": "baum", "ort": [17, 8]},
+      {"art": "baum", "ort": [92, 28]},
+      {"art": "baum", "ort": [92, 7]},
+      {"art": "baum", "ort": [30, 4]},
+      {"art": "baum", "ort": [68, 4]},
+      {"art": "container", "ort": [21, 33]},
+      {"art": "hydrant", "ort": {"$je": "hydrant", "ok": [20, 40], "zugeparkt": [5, 18]}},
+      {"art": "auto", "ort": [5, 24], "dreh": 90, "farbe": "#8b3a3a"}
+    ],
+    "effekte": [
+      {"art": "rauch", "ort": [34, 35], "sichtbarWenn": {"bereich": "whg", "rauchMindestens": 1}},
+      {"art": "feuer", "ort": [34, 36], "sichtbarWenn": {"bereich": "whg", "feuerMindestens": 1}},
+      {"art": "rauch", "ort": [34, 16], "sichtbarWenn": {"bereich": "whg", "rauchMindestens": 2}},
+      {"art": "rauch", "ort": [66, 35], "sichtbarWenn": {"bereich": "whg_nachbar", "rauchMindestens": 1}},
+      {"art": "feuer", "ort": [66, 36], "sichtbarWenn": {"bereich": "whg_nachbar", "feuerMindestens": 1}},
+      {"art": "rauch", "ort": [40, 32], "sichtbarWenn": {"bereich": "whg_darueber", "rauchMindestens": 1}},
+      {"art": "feuer", "ort": [40, 35], "sichtbarWenn": {"bereich": "whg_darueber", "feuerMindestens": 2}},
+      {"art": "rauch", "ort": [50, 36], "sichtbarWenn": {"bereich": "treppenraum", "rauchMindestens": 3}}
+    ],
+    "punkte": {
+      "vorne": [43, 40],
+      "eingang": [50, 38],
+      "treppenraum": [50, 31],
+      "rueckseite": [50, 8]
+    },
+    "stellplaetze": [[31, 48.5], [53, 48.5], [75, 48.5], [10, 48.5], [95, 50]],
+    "wege": {
+      "wasser_hydrant": {"$je": "hydrant", "ok": [[20, 41]], "zugeparkt": [[11, 45], [7, 19]]},
+      "mr_whg/treppenraum": [[50, 40], [50, 27], [34, 20]],
+      "mr_whg/steckleiter": [[34, 40], [34, 36], [34, 24]],
+      "mr_whg/dlk": [[82.5, 40], [82.5, 11], [34, 11], [34, 20]],
+      "rauchschutz": [[50, 40], [47, 27]],
+      "brand_whg/treppenraum": [[50, 40], [50, 27], [38, 27]],
+      "brand_whg/steckleiter": [[34, 40], [34, 36], [36, 30]],
+      "lueftung": [[53, 39]],
+      "mr_3og/dlk": [[82.5, 40], [82.5, 11], [64, 11], [64, 20]],
+      "mr_3og/treppenraum": [[50, 40], [50, 27], [68, 20]],
+      "brand_nachbar": [[50, 40], [50, 27], [62, 31]],
+      "brand_darueber": [[50, 40], [50, 27], [42, 20]],
+      "mr_darueber/treppenraum": [[50, 40], [50, 27], [31, 30]],
+      "mr_darueber/dlk": [[41, 40], [41, 30]]
+    }
+  },
   "alarm": {
     "stichwort": "F2 Y – Zimmerbrand, Menschenleben in Gefahr",
     "meldebild": "Rauch aus Fenster 2. OG, Anruferin meldet Bewohner vermisst{DLK_HINWEIS}",

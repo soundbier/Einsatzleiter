@@ -91,6 +91,79 @@
       ]
     }
   ],
+  "lageplan": {
+    "flaechen": [
+      {"x": -60, "y": -40, "breite": 220, "hoehe": 140, "art": "weg"},
+      {"x": -60, "y": -40, "breite": 67, "hoehe": 96, "art": "rasen"},
+      {"x": 93, "y": -40, "breite": 67, "hoehe": 96, "art": "rasen"},
+      {"x": -60, "y": 58, "breite": 220, "hoehe": 30, "art": "strasse", "text": "Straße"},
+      {"x": 17.1, "y": 11.0, "breite": 61.4, "hoehe": 32.3, "art": "gebaeude", "dach": "flach", "umriss": [[17.1, 11.0], [78.5, 11.0], [78.5, 43.3], [62.8, 43.3], [62.8, 26.8], [17.1, 26.8]]}
+    ],
+    "waende": [[[45.4, 13.4], [50.6, 13.4]], [[54.3, 13.4], [62.8, 13.4]], [[45.4, 13.4], [45.4, 20.1]], [[45.4, 23.6], [45.4, 26.8]], [[62.8, 13.4], [62.8, 26.8]], [[36.0, 20.1], [45.4, 20.1]], [[36.0, 23.6], [45.4, 23.6]], [[36.0, 20.1], [36.0, 23.6]]],
+    "linien": [
+      {"art": "zaun", "punkte": [[28.9, 55.1], [10.0, 55.1], [10.0, 0.0], [90.3, 0.0], [90.3, 55.1], [59.6, 55.1]]},
+      {"art": "vordach", "punkte": [[18.7, 26.8], [18.7, 29.3], [43.5, 29.3], [43.5, 26.8]]}
+    ],
+    "beschriftungen": [
+      {"text": "Flügel A – Lager/Garagen", "ort": [31.3, 16.9]},
+      {"text": "Flügel B", "ort": [70.6, 33.9]},
+      {"text": "Foyer / TH", "ort": [53.7, 21.7]},
+      {"text": "Hof / Zufahrt", "ort": [37.6, 43.3]}
+    ],
+    "objekte": [
+      {"art": "treppe", "ort": [59.9, 19.5], "breite": 5.4, "hoehe": 6.7, "innen": true},
+      {"art": "wandhydrant", "ort": [46.1, 16.8], "innen": true},
+      {"art": "schrank", "ort": [57.2, 14.0], "innen": true},
+      {"art": "tuer", "ort": [52.4, 13.4], "innen": true},
+      {"art": "tor", "ort": [21.0, 26.8], "breite": 3.7, "hoehe": 0.9},
+      {"art": "tor", "ort": [25.8, 26.8], "breite": 3.8, "hoehe": 0.9},
+      {"art": "tor", "ort": [30.7, 26.8], "breite": 3.8, "hoehe": 0.9},
+      {"art": "tor", "ort": [35.6, 26.8], "breite": 3.8, "hoehe": 0.9},
+      {"art": "tor", "ort": [40.5, 26.8], "breite": 3.8, "hoehe": 0.9},
+      {"art": "tuer", "ort": [52.1, 26.8]},
+      {"art": "treppe", "ort": [45.9, 8.8], "breite": 5.5, "hoehe": 4.3},
+      {"art": "treppe", "ort": [19.9, 9.0], "breite": 5.5, "hoehe": 3.9, "dreh": 90},
+      {"art": "container", "ort": [12.8, 4.5]},
+      {"art": "container", "ort": [12.8, 7.8]},
+      {"art": "container", "ort": [12.8, 11.1]},
+      {"art": "auto", "ort": [22.4, 34.0], "dreh": 90, "farbe": "#d8dee9"},
+      {"art": "auto", "ort": [26.7, 34.0], "dreh": 90, "farbe": "#d8dee9"},
+      {"art": "auto", "ort": [31.0, 34.0], "dreh": 90, "farbe": "#d8dee9"},
+      {"art": "schacht", "ort": [62.0, 30.7], "dreh": 90},
+      {"art": "schacht", "ort": [62.0, 37.0], "dreh": 90},
+      {"art": "schacht", "ort": [59.6, 10.4]},
+      {"art": "hydrant", "ort": [26.5, 52.4]},
+      {"art": "sammelplatz", "ort": [62.4, 56.9]}
+    ],
+    "effekte": [
+      {"art": "rauch", "ort": [45.8, 8.3], "sichtbarWenn": {"bereich": "keller", "rauchMindestens": 1}},
+      {"art": "rauch", "ort": [61.6, 30.7], "sichtbarWenn": {"bereich": "keller", "rauchMindestens": 1}},
+      {"art": "rauch", "ort": [61.6, 37.0], "sichtbarWenn": {"bereich": "keller", "rauchMindestens": 1}},
+      {"art": "rauch", "ort": [59.6, 9.8], "sichtbarWenn": {"bereich": "keller", "rauchMindestens": 2}},
+      {"art": "rauch", "ort": [52.1, 27.6], "sichtbarWenn": {"bereich": "eg", "rauchMindestens": 2}},
+      {"art": "rauch", "ort": [71.4, 43.7], "sichtbarWenn": {"bereich": "eg", "rauchMindestens": 2}}
+    ],
+    "punkte": {
+      "hof": [37.6, 40.9],
+      "eingang": [53.7, 24.4],
+      "kellerabgang": [41.5, 5.5],
+      "rueckseite": [28.9, 4.7],
+      "sammelplatz": [58.0, 55.9]
+    },
+    "stellplaetze": [[51.7, 48.8], [72.2, 48.8], [36.8, 47.2], [17.1, 48.0], [84.0, 48.0]],
+    "keller": {
+      "aktionen": ["mr_keller", "brand_keller", "kuehlen"],
+      "raeume": [{"text": "Zugang", "x": 43.1, "y": 11.0, "breite": 5.5, "hoehe": 5.9}, {"text": "Werkstatt", "x": 48.6, "y": 11.0, "breite": 14.2, "hoehe": 5.9}, {"text": "Nutzung unbekannt", "x": 17.1, "y": 11.0, "breite": 26.0, "hoehe": 5.9}, {"text": "Kellergang", "x": 17.1, "y": 16.9, "breite": 56.7, "hoehe": 4.0}, {"text": "Lager", "x": 17.1, "y": 20.9, "breite": 45.7, "hoehe": 5.9}, {"text": "Heizung", "x": 73.8, "y": 11.0, "breite": 4.7, "hoehe": 15.8}]
+    },
+    "wege": {
+      "wasser_hof": [[26.5, 52.4]],
+      "mr_keller": [[15.9, 32.3], [15.9, 4.7], [45.8, 4.7], [45.8, 18.9], [26.5, 18.9], [26.5, 23.8]],
+      "brand_keller": [[15.9, 32.3], [15.9, 4.7], [45.8, 4.7], [45.8, 18.9], [39.9, 18.9], [39.9, 23.8]],
+      "kuehlen": [[15.9, 32.3], [15.9, 4.7], [45.8, 4.7], [45.8, 14.0], [55.7, 14.0]],
+      "brand_eg": [[52.1, 30.7], [52.1, 24.4], [40.7, 21.9]],
+      "lueftung_eg": [[49.4, 29.5]]
+    }
+  },
   "alarm": {
     "stichwort": "F2 – Kellerbrand, unklare Lage",
     "meldebild": "Dichter Rauch aus Lichtschächten, Hausmeister vor Ort",

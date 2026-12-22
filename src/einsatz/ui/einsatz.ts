@@ -13,6 +13,7 @@ import { mmss } from '../feedback/auswerten.ts';
 import { bildUrl, FAHRZEUGE, ladeSzenarien } from './daten.ts';
 import { feedbackHtml } from './feedback.ts';
 import type { Panorama } from './panorama.ts';
+import { erstelleDraufsicht } from './draufsicht.ts';
 import { szeneMarker, type SzeneMarker } from './szene-marker.ts';
 
 const TAKT_MS = 250;
@@ -191,6 +192,8 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
       <section class="pano-bereich" aria-label="Erkundung">
         <div class="pano" data-pano tabindex="-1"></div>
         <p class="pano-hilfe"><span><kbd>Ziehen</kbd> umsehen</span><span><kbd>Wegmarke</kbd> Punkt wechseln</span><span><kbd>Person</kbd> ansprechen</span><span><kbd>Auge</kbd> untersuchen</span></p>
+        ${start.szenario.lageplan ? `<div class="draufsicht" data-draufsicht hidden></div>
+        <button type="button" class="knopf leise klein ansicht" data-aktion="ansicht" aria-pressed="false">Draufsicht</button>` : ''}
         <div class="popup" data-popup hidden></div>
         <details class="lagetext"><summary>${icon('auge')}Lagebeschreibung</summary><div data-lagetext></div></details>
       </section>
@@ -244,6 +247,8 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
     };
     document.addEventListener('keydown', beiTaste);
     szeneAbbauen = () => document.removeEventListener('keydown', beiTaste);
+
+    const karte = start.szenario.lageplan ? erstelleDraufsicht(teil('draufsicht'), start) : undefined;
 
     const tue = (b: Befehl) => {
       z = befehl(z, b);
@@ -482,6 +487,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
 
     function zeichneUhr(): void {
       teil('uhr').textContent = mmss(z.zeit);
+      karte?.(z);
       const k = wurzel.querySelector<HTMLElement>('[data-aktion="denkpause"]')!;
       const pause = z.denkpause.aktiv ? 'an' : 'aus';
       if (k.dataset.zustand !== pause) {
@@ -557,7 +563,12 @@ export function zeigeEinsatzmodus(ziel: HTMLElement): () => void {
       if (!el || istBeendet(z)) return;
       const d = el.dataset;
       if (d.popupZu !== undefined) schliessePopup();
-      else if (d.gehe) tue({ art: 'gehe', punktId: d.gehe });
+      else if (d.aktion === 'ansicht') {
+        const k = teil('draufsicht');
+        k.hidden = !k.hidden;
+        el.textContent = k.hidden ? 'Draufsicht' : '360°-Ansicht';
+        el.setAttribute('aria-pressed', String(!k.hidden));
+      } else if (d.gehe) tue({ art: 'gehe', punktId: d.gehe });
       else if (d.ansprechen) tue({ art: 'ansprechen', personId: d.ansprechen });
       else if (d.untersuchen) tue({ art: 'untersuchen', hinweisId: d.untersuchen });
       else if (d.betreuung) {

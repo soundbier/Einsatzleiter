@@ -196,7 +196,43 @@ export interface Kraefte {
   rettungsdienstNachalarm: { eintreffen: number; kapazitaet: number };
 }
 
+export type Ort = [number, number];
+
+/** Lageplan für die Draufsicht; Koordinaten im Raster 100 × 60. */
+export interface Lageplan {
+  flaechen: { x: number; y: number; breite: number; hoehe: number; art: 'rasen' | 'strasse' | 'weg' | 'gebaeude'; text?: string;
+    /** Gebäude: Umriss, falls nicht rechteckig */
+    umriss?: Ort[];
+    dach?: 'ziegel' | 'flach';
+  }[];
+  linien?: { art: 'zaun' | 'vordach'; punkte: Ort[] }[];
+  beschriftungen?: { text: string; ort: Ort }[];
+  /** Untergeschoss, per Umschalter sichtbar; `aktionen` führen dorthin */
+  keller?: { aktionen: string[]; raeume: { x: number; y: number; breite: number; hoehe: number; text: string }[] };
+  /** Innenwände des Gebäudes als Linien [von, nach] */
+  waende: [Ort, Ort][];
+  objekte: {
+    art: 'auto' | 'baum' | 'busch' | 'container' | 'hydrant' | 'schacht' | 'tuer' | 'treppe' | 'tor' | 'schrank' | 'wandhydrant' | 'sammelplatz';
+    ort: Ort;
+    dreh?: number;
+    farbe?: string;
+    breite?: number;
+    hoehe?: number;
+    /** liegt unter dem Dach */
+    innen?: boolean;
+  }[];
+  /** Von außen sichtbarer Rauch und Flammen */
+  effekte: { art: 'rauch' | 'feuer'; ort: Ort; sichtbarWenn?: Bedingung }[];
+  /** Standort je Erkundungspunkt-ID */
+  punkte: Record<string, Ort>;
+  /** Stellplätze in Reihenfolge der Fahrzeuge */
+  stellplaetze: Ort[];
+  /** Laufweg je „Aktion/Weg“ oder Aktions-ID (ohne Stellplatz), letzter Punkt = Einsatzstelle */
+  wege: Record<string, Ort[]>;
+}
+
 export interface Szenario {
+  lageplan?: Lageplan;
   schemaVersion: 1;
   id: string;
   titel: string;
