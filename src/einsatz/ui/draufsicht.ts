@@ -6,7 +6,7 @@ import { einheitName, fahrzeugName } from '../sim/mannschaft.ts';
 import { lage, personMarker, type Zustand } from '../sim/zustand.ts';
 
 /** Laufgeschwindigkeit in Planeinheiten je Sekunde */
-const TEMPO = 2;
+const TEMPO = 4;
 
 export interface Figur {
   id: string;
@@ -15,6 +15,8 @@ export interface Figur {
   ort: Ort;
   /** im Gebäude: Position nur angenommen */
   innen: boolean;
+  /** im Untergeschoss */
+  keller?: boolean;
   laeuft?: boolean;
   /** Anteil des Auftrags, 0–1 */
   fortschritt?: number;
@@ -44,7 +46,19 @@ function bis(weg: Ort[], strecke: number): Ort[] {
   return weg;
 }
 
-const istInnen = (plan: Lageplan, [x, y]: Ort) => plan.flaechen.some((f) => f.art === 'gebaeude' && x > f.x && x < f.x + f.breite && y > f.y && y < f.y + f.hoehe);
+const umriss = (f: Lageplan['flaechen'][number]): Ort[] => f.umriss ?? [[f.x, f.y], [f.x + f.breite, f.y], [f.x + f.breite, f.y + f.hoehe], [f.x, f.y + f.hoehe]];
+
+/** Punkt im Vieleck (Strahlverfahren) */
+function imVieleck(ecken: Ort[], [x, y]: Ort): boolean {
+  let drin = false;
+  ecken.forEach(([x1, y1], i) => {
+    const [x2, y2] = ecken[(i + 1) % ecken.length];
+    if (y1 > y !== y2 > y && x < x1 + ((y - y1) / (y2 - y1)) * (x2 - x1)) drin = !drin;
+  });
+  return drin;
+}
+
+const istInnen = (plan: Lageplan, ort: Ort) => plan.flaechen.some((f) => f.art === 'gebaeude' && imVieleck(umriss(f), ort));
 
 /** Einheiten, Personen und verlegte Schläuche zum aktuellen Zeitpunkt. */
 function szene(z: Zustand): { figuren: Figur[]; schlaeuche: Schlauch[] } {
@@ -82,6 +96,7 @@ function szene(z: Zustand): { figuren: Figur[]; schlaeuche: Schlauch[] } {
         laeuft: strecke > 0 && (hin ? strecke < gesamt : true),
         fortschritt: a.status === 'laeuft' ? Math.min(1, (z.zeit - a.start) / Math.max(a.ende - a.start, 1)) : undefined,
         pa: 'pa' in a.mittel,
+        keller: !!plan.keller?.aktionen.includes(a.aktionId) && istInnen(plan, teil.at(-1)!),
       }));
     }
   }
@@ -109,10 +124,12 @@ export const figuren = (z: Zustand): Figur[] => szene(z).figuren;
 const rechteck = (x: number, y: number, b: number, h: number, fill: string, mehr = '') => `<rect x="${x}" y="${y}" width="${b}" height="${h}" fill="${fill}" ${mehr}/>`;
 const kreis = (x: number, y: number, r: number, fill: string, mehr = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${mehr}/>`;
 
+const vieleck = (ecken: Ort[], fill: string, mehr = '') => `<polygon points="${ecken.join(' ')}" fill="${fill}" ${mehr}/>`;
+
 function flaeche(f: Lageplan['flaechen'][number]): string {
   const { x, y, breite: b, hoehe: h } = f;
   if (f.art === 'gebaeude') {
-    return rechteck(x + 1.6, y + 1.8, b, h, '#000', 'opacity=".35" rx=".6"') + rechteck(x, y, b, h, 'url(#ds-boden)');
+    return vieleck(umriss(f), '#000', 'opacity=".35" transform="translate(1.4 1.6)"') + vieleck(umriss(f), 'url(#ds-boden)');
   }
   let s = rechteck(x, y, b, h, `url(#ds-${f.art})`);
   if (f.art === 'strasse' && b > h) s += `<line x1="${x}" y1="${y + h / 2}" x2="${x + b}" y2="${y + h / 2}" stroke="#d9dee6" stroke-width=".35" stroke-dasharray="3 2.5" opacity=".55"/>`;
@@ -140,17 +157,39 @@ function objekt(o: Lageplan['objekte'][number]): string {
       return g(rechteck(-3, -1, 6, 2, '#1a1d23', 'stroke="#8a919c" stroke-width=".3"') + [-2, -1, 0, 1, 2].map((i) => rechteck(i - 0.12, -1, 0.24, 2, '#8a919c')).join(''));
     case 'tuer':
       return g(rechteck(-1.8, -0.55, 3.6, 1.1, '#8b5a2b', 'stroke="#3f2a14" stroke-width=".25"'));
+    case 'treppe': {
+      const [b, h] = [o.breite ?? 5, o.hoehe ?? 4];
+      return g(rechteck(-b / 2, -h / 2, b, h, '#b4bac2', 'stroke="#3a3f47" stroke-width=".25"')
+        + Array.from({ length: 5 }, (_, i) => rechteck(-b / 2, -h / 2 + ((i + 1) * h) / 6, b, 0.22, '#3a3f47')).join(''));
+    }
+    case 'tor':
+      return g(rechteck(-(o.breite ?? 4) / 2, -0.7, o.breite ?? 4, 1.4, '#c3c8cf', 'stroke="#3a3f47" stroke-width=".25"') + rechteck(-(o.breite ?? 4) / 2, -0.1, o.breite ?? 4, 0.2, '#6b7280'));
+    case 'schrank':
+      return g(rechteck(-1.6, -0.5, 3.2, 1.2, '#7c8794', 'stroke="#2b3038" stroke-width=".25"') + rechteck(-0.3, -0.3, 0.6, 0.8, '#facc15'));
+    case 'wandhydrant':
+      return g(rechteck(-0.45, -1.5, 0.9, 3, '#dc2626', 'stroke="#7f1d1d" stroke-width=".2"'));
+    case 'sammelplatz':
+      return g(rechteck(-1.8, -1.8, 3.6, 3.6, '#15803d', 'rx=".4" stroke="#fff" stroke-width=".3"') + '<text y=".65" fill="#fff" font-size="1.8">SP</text>');
   }
 }
 
 /** Dach als eigene Ebene: blendet aus, sobald Einheiten im Gebäude sind. */
 function dach(f: Lageplan['flaechen'][number]): string {
   const { x, y, breite: b, hoehe: h } = f;
+  if (f.dach === 'flach') return `<g class="ds-dach">${vieleck(umriss(f), 'url(#ds-flachdach)')}</g>`;
   return `<g class="ds-dach">${rechteck(x, y, b, h, 'url(#ds-dach)')}${rechteck(x, y, b, h / 2, '#fff', 'opacity=".07"')}
     <line x1="${x}" y1="${y + h / 2}" x2="${x + b}" y2="${y + h / 2}" stroke="#2a1512" stroke-width=".5" opacity=".6"/>
     ${[0.18, 0.7].map((a) => rechteck(x + b * a, y + h * 0.18, 4, 3, '#7f8b99', 'stroke="#2b3038" stroke-width=".4"')).join('')}
     ${rechteck(x + b * 0.44, y + h * 0.6, 2.2, 2.2, '#54585f', 'stroke="#22252b" stroke-width=".4"')}</g>`;
 }
+
+function linie(l: NonNullable<Lageplan['linien']>[number]): string {
+  const zug = (farbe: string, breite: number, striche: string) => `<polyline points="${l.punkte.join(' ')}" fill="none" stroke="${farbe}" stroke-width="${breite}" stroke-dasharray="${striche}"/>`;
+  return l.art === 'zaun' ? zug('#20242b', 0.5, 'none') + zug('#c5cbd3', 0.9, '.3 1.4') : zug('#e5e7eb', 0.3, '1.2 .8');
+}
+
+const kellerBild = (plan: Lageplan) => plan.keller!.raeume.map((r) =>
+  `${rechteck(r.x, r.y, r.breite, r.hoehe, '#2c313a', 'stroke="#c9b99b" stroke-width=".5"')}<text class="ds-ortstext"${r.breite < 7 && r.hoehe <= 2 * r.breite ? ' style="font-size:1.1px"' : ''} x="${r.x + r.breite / 2}" y="${r.y + r.hoehe / 2 + 0.6}"${r.hoehe > 2 * r.breite ? ` transform="rotate(-90 ${r.x + r.breite / 2} ${r.y + r.hoehe / 2})"` : ''}>${esc(r.text)}</text>`).join('');
 
 function fahrzeugBild(typ: string): string {
   const rtw = /RTW|NEF/.test(typ);
@@ -214,6 +253,7 @@ const DEFS = `<defs>
   ${muster('weg', '#6f747c', `<path d="M0 3H6M3 0V3M0 0H6M1 3V6" stroke="#5b6068" stroke-width=".18"/>`)}
   ${muster('boden', '#b9a584', `<path d="M0 0H4M0 0V4" stroke="#9d8a6c" stroke-width=".25"/>`, 4)}
   ${muster('dach', '#8c3b2e', `<path d="M0 0H4M0 2H4M1 0V2M3 2V4" stroke="#6b2a20" stroke-width=".3"/>`, 4)}
+  ${muster('flachdach', '#6d727a', `<path d="M0 0V6" stroke="#5a5f67" stroke-width=".5"/>` + kreis(3, 3, 0.15, '#868c95'))}
   <radialGradient id="ds-rauch"><stop offset="0" stop-color="#2b2e33" stop-opacity=".95"/><stop offset=".6" stop-color="#4a4e55" stop-opacity=".7"/><stop offset="1" stop-color="#6b7079" stop-opacity="0"/></radialGradient>
   <radialGradient id="ds-glut"><stop offset="0" stop-color="#ffb347" stop-opacity=".75"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></radialGradient>
   <radialGradient id="ds-vignette" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
@@ -224,14 +264,24 @@ export function erstelleDraufsicht(el: HTMLElement, start: Zustand): (z: Zustand
   const plan = start.szenario.lageplan!;
   const haus = plan.flaechen.filter((f) => f.art === 'gebaeude');
   const boden = plan.flaechen.map(flaeche).join('');
-  const waende = plan.waende.map(([a, b]) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#4a4038" stroke-width=".8" stroke-linecap="square"/>`).join('')
-    + haus.map((f) => rechteck(f.x, f.y, f.breite, f.hoehe, 'none', 'stroke="#e7e0d4" stroke-width="1.2"')).join('');
+  const waende = plan.waende.map(([a, b]) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#4a4038" stroke-width=".8" stroke-linecap="square"/>`).join('');
+  const aussen = haus.map((f) => vieleck(umriss(f), 'none', 'stroke="#e7e0d4" stroke-width="1.2"')).join('');
   const texte = plan.flaechen.filter((f) => f.text).map((f) =>
-    `<text class="ds-ortstext" x="${f.art === 'gebaeude' ? f.x + f.breite / 2 : 50}" y="${f.art === 'gebaeude' ? f.y + 3 : f.y + Math.min(f.hoehe, 60 - f.y) - 1}">${esc(f.text!)}</text>`).join('');
+    `<text class="ds-ortstext" x="${f.art === 'gebaeude' ? f.x + f.breite / 2 : 50}" y="${f.art === 'gebaeude' ? f.y + 3 : Math.min(f.y + f.hoehe, 60) - 0.6}">${esc(f.text!)}</text>`).join('')
+    + (plan.beschriftungen ?? []).map((t) => `<text class="ds-ortstext" x="${t.ort[0]}" y="${t.ort[1]}">${esc(t.text)}</text>`).join('');
   el.innerHTML = `<svg viewBox="0 0 100 60" role="img" aria-label="Draufsicht der Einsatzstelle">${DEFS}
-    ${boden}${waende}<g data-daecher>${haus.map(dach).join('')}</g>${plan.objekte.map(objekt).join('')}${texte}
+    ${boden}${waende}${plan.objekte.filter((o) => o.innen).map(objekt).join('')}<g data-daecher>${haus.map(dach).join('')}</g>
+    <g class="ds-keller">${plan.keller ? kellerBild(plan) : ''}</g>${aussen}${(plan.linien ?? []).map(linie).join('')}${plan.objekte.filter((o) => !o.innen).map(objekt).join('')}<g class="ds-oben">${texte}</g>
     <g data-hier></g><g data-schlaeuche></g><g data-fahrzeuge></g><g data-figuren></g><g data-effekte></g><g data-schilder></g>
-    <rect x="-60" y="-40" width="220" height="140" fill="url(#ds-vignette)" pointer-events="none"/></svg>`;
+    <rect x="-60" y="-40" width="220" height="140" fill="url(#ds-vignette)" pointer-events="none"/></svg>${plan.keller
+      ? '<div class="ds-ebenen" role="group" aria-label="Geschoss"><button type="button" class="knopf leise klein" data-ebene="eg" aria-pressed="true">EG</button><button type="button" class="knopf leise klein" data-ebene="keller" aria-pressed="false">Keller</button></div>'
+      : ''}`;
+  el.addEventListener('click', (ev) => {
+    const k = (ev.target as HTMLElement).closest<HTMLElement>('[data-ebene]');
+    if (!k) return;
+    el.classList.toggle('ds-unten', k.dataset.ebene === 'keller');
+    for (const b of el.querySelectorAll('[data-ebene]')) b.setAttribute('aria-pressed', String(b === k));
+  });
   const svg = el.querySelector('svg')!;
   const teil = (n: string) => svg.querySelector<SVGGElement>(`[data-${n}]`)!;
   const knoten = new Map<string, { figur: SVGGElement; schild: SVGGElement }>();
@@ -290,6 +340,11 @@ export function erstelleDraufsicht(el: HTMLElement, start: Zustand): (z: Zustand
       schilder.push({ x, y: sy, b });
       k.figur.style.transform = k.schild.style.transform = `translate(${x}px, ${y}px)`;
       k.figur.classList.toggle('ds-laeuft', !!f.laeuft);
+      // für die Anzeige des jeweils anderen Geschosses
+      for (const e of [k.figur, k.schild]) {
+        e.classList.toggle('ds-im-keller', !!f.keller);
+        e.classList.toggle('ds-im-eg', !f.keller && f.innen);
+      }
       setze(k.figur, figurBild(f));
       setze(k.schild, schild(f, sy - y));
     }

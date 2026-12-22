@@ -28,4 +28,12 @@ describe('Draufsicht', () => {
     z = schritt(z, 600);
     expect(ort()).toBeUndefined();
   });
+
+  it('führt die Menschenrettung in den Keller', () => {
+    const s = aufloesen(keller, { fest: grundlage(wuerfelVon(keller)) }).szenario;
+    let z = starte(s, fz as FahrzeugDaten, { fahrzeuge: ['LF 20'], modus: 'B' });
+    z = befehl(befehl(z, { art: 'sicherungstrupp' }), { art: 'aktion', aktionId: 'mr_keller' });
+    z = schritt(z, 40);
+    expect(figuren(z).find((f) => f.art === 'trupp')?.keller).toBe(true);
+  });
 });

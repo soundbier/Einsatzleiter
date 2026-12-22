@@ -629,6 +629,13 @@ kbd {
 .ds-schild text { fill: #fff; font-size: 1.6px; }
 .ds-dach { transition: opacity 600ms; }
 .ds-innen .ds-dach { opacity: 0.12; }
+.ds-keller { display: none; }
+.ds-unten .ds-keller { display: inline; }
+.ds-unten .ds-oben { opacity: 0.15; }
+.draufsicht:not(.ds-unten) .ds-im-keller, .ds-unten .ds-im-eg { opacity: 0.45; }
+.ds-ebenen { position: absolute; top: var(--abstand-3); left: var(--abstand-3); display: flex; gap: var(--abstand-1); }
+.ds-ebenen .knopf { background: var(--flaeche); }
+.ds-ebenen [aria-pressed='true'] { border-color: var(--akzent); background: var(--akzent); color: #fff; }
 .ds-figur { transition: transform 250ms linear; }
 .ds-laeuft .ds-mann { animation: ds-gang 0.5s ease-in-out infinite alternate; }
 .ds-laeuft .ds-mann + .ds-mann { animation-delay: -0.5s; }
