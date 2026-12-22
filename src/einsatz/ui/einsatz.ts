@@ -3,12 +3,12 @@ import { icon, type IconName } from '../../shared/icons.ts';
 import { pruefe } from '../modell/bedingungen.ts';
 import { aufloesen, type WuerfelErgebnis } from '../modell/aufloesen.ts';
 import {
-  befehl, befehlssatz, betreuerOptionen, einheitName, fahrzeugName, istBeendet, istFrei, mitgliedName, personenAmStandort, hinweiseAmStandort, restAlarmierung, schritt, setzeDenkpause,
+  befehl, befehlssatz, betreuerOptionen, einheitName, fahrzeugAngabe, fahrzeugName, istBeendet, istFrei, mitgliedName, personenAmStandort, hinweiseAmStandort, restAlarmierung, schritt, setzeDenkpause,
   standardTrupps, starte, ZEUGEN_JE_BETREUER,
   type Befehl, type EinheitWahl, type Ereignis, type Zustand,
 } from '../sim/index.ts';
 import { lage } from '../sim/zustand.ts';
-import { wasserAnzeige } from '../sim/wasser.ts';
+import { pumpenFahrzeuge, wasserAnzeige } from '../sim/wasser.ts';
 import { auswerten, mmss } from '../feedback/auswerten.ts';
 import { bildUrl, FAHRZEUGE, ladeSzenarien } from './daten.ts';
 import { feedbackHtml } from './feedback.ts';
@@ -31,8 +31,11 @@ interface FormA {
   mittel: string[];
   ziel: string;
   weg: string;
+  /** instanzId; Löschangriff von bzw. Wasserleitung zu diesem Fahrzeug */
+  fahrzeug: string;
 }
-const leeresFormular = (): FormA => ({ einheit: '', p1: '', p2: '', auftrag: '', mittel: [], ziel: '', weg: '' });
+const leeresFormular = (): FormA => ({ einheit: '', p1: '', p2: '', auftrag: '', mittel: [], ziel: '', weg: '', fahrzeug: '' });
+const FAHRZEUG_FELD = { verbrauch: 'Löschen von', versorgung: 'Leitung zu' };
 
 /** Überschrift einer Seitenleisten-Karte: Icon, Titel, rechts optionale Kennzahl. */
 const kartenKopf = (ic: IconName, titel: string, meta = '') =>
@@ -101,6 +104,8 @@ export function zeigeEinsatzmodus(ziel: HTMLElement, sofort = false): () => void
   function szene(start: Zustand): void {
     let z = start;
     let form = leeresFormular();
+    /** Modus B: Fahrzeugwahl, gilt für alle folgenden Befehle */
+    const fahrzeugB = { verbrauch: '', versorgung: '' };
     let signatur = '';
     let zuletzt = performance.now();
     /** Person oder Hinweis, deren bzw. dessen Popup offen ist */
@@ -377,6 +382,11 @@ export function zeigeEinsatzmodus(ziel: HTMLElement, sofort = false): () => void
       return [...new Set(passend.flatMap((a) => a.mittel.optionen))];
     }
 
+    const fahrzeugOptionen = (leer: string, gewaehlt: string) => option('', leer, gewaehlt) + pumpenFahrzeuge(z).map((f) => {
+      const wasser = z.wasserModus ? wasserAnzeige(z, f) : '';
+      return option(f.instanzId, fahrzeugName(z, f) + (wasser ? ` (${wasser})` : ''), gewaehlt);
+    }).join('');
+
     function zeichneBefehlA(): void {
       const aktionen = z.szenario.aktionen;
       const sicherung = form.auftrag === SICHERUNG;
@@ -387,9 +397,10 @@ export function zeigeEinsatzmodus(ziel: HTMLElement, sofort = false): () => void
       const aktion = passend.find((a) => a.ziel === form.ziel);
       const freieM = z.mannschaft.filter((m) => m.aufgabe.art === 'frei');
       const personWahl = (feld: 'p1' | 'p2') => `<select data-form="${feld}">${option('', '– Person –', form[feld])}${freieM.map((m) => option(m.id, mitgliedName(z, m.id) + (m.sicherung ? ' – Sicherheitstrupp' : ''), form[feld])).join('')}</select>`;
+      const wasser = (aktion ?? passend.find((a) => a.wasser))?.wasser;
       const e = einheitAusForm();
       const vorschau = e.name && form.auftrag
-        ? befehlssatz(e.name, form.auftrag, form.mittel.map((m) => FAHRZEUGE.mittel[m] ?? m), form.ziel || undefined, aktion?.wege.find((w) => w.id === form.weg)?.label)
+        ? befehlssatz(e.name, form.auftrag, form.mittel.map((m) => FAHRZEUGE.mittel[m] ?? m), form.ziel || undefined, aktion?.wege.find((w) => w.id === form.weg)?.label, fahrzeugAngabe(z, wasser, form.fahrzeug))
         : '';
       teil('befehl').innerHTML = `${kartenKopf('befehl', 'Befehl', 'Modus A')}
         <label><span class="nr">1</span>Einheit <select data-form="einheit">${option('', '– wählen –', form.einheit)}
@@ -400,12 +411,15 @@ export function zeigeEinsatzmodus(ziel: HTMLElement, sofort = false): () => void
         <fieldset><legend><span class="nr">3</span>Mittel</legend>${mittel.length ? mittel.map((m) => `<label class="inline"><input type="checkbox" data-mittel="${m}" ${form.mittel.includes(m) ? 'checked' : ''} />${esc(FAHRZEUGE.mittel[m] ?? m)}</label>`).join('') : `<span class="leise">${form.auftrag ? 'keine Mittel nötig' : 'erst Auftrag wählen'}</span>`}</fieldset>
         <div class="zwei"><label><span class="nr">4</span>Ziel <select data-form="ziel">${option('', 'ohne Angabe', form.ziel)}${ziele.map((ziel) => option(ziel, ziel, form.ziel)).join('')}</select></label>
         <label><span class="nr">5</span>Weg <select data-form="weg">${option('', 'ohne Angabe', form.weg)}${(aktion?.wege ?? []).map((w) => option(w.id, w.label, form.weg)).join('')}</select></label></div>
+        ${wasser ? `<label><span class="nr">6</span>${FAHRZEUG_FELD[wasser]} <select data-form="fahrzeug">${fahrzeugOptionen('ohne Angabe', form.fahrzeug)}</select></label>` : ''}
         <p class="vorschau${vorschau ? ' voll' : ''}">${icon('funk')}${vorschau ? `<span>„${esc(vorschau)}“</span>` : '<span class="leise">Befehlsvorschau – Einheit und Auftrag wählen</span>'}</p>
         <div class="befehl-fuss"><button type="button" class="knopf breit" data-aktion="befehl-a" ${e.wahl && form.auftrag ? '' : 'disabled'}>${icon('befehl')}Befehl geben</button></div>`;
     }
 
     function zeichneBefehlB(): void {
-      teil('befehl').innerHTML = `${kartenKopf('befehl', 'Befehl', 'Modus B')}<div class="knopfliste">
+      const arten = (['verbrauch', 'versorgung'] as const).filter((w) => z.szenario.aktionen.some((a) => a.wasser === w));
+      teil('befehl').innerHTML = `${kartenKopf('befehl', 'Befehl', 'Modus B')}${arten.map((w) =>
+        `<label class="fz-wahl">${FAHRZEUG_FELD[w]} <select data-fahrzeug-b="${w}">${fahrzeugOptionen('automatisch', fahrzeugB[w])}</select></label>`).join('')}<div class="knopfliste">
         ${z.szenario.sicherheitstrupp ? `<button type="button" class="knopf leise" data-aktion="sicherheitstrupp" ${z.sicherheitstrupp ? 'disabled' : ''}>${z.sicherheitstrupp ? `Sicherheitstrupp steht (${esc(z.sicherheitstrupp.name)})` : `Sicherheitstrupp am ${esc(z.szenario.sicherheitstrupp.ziel)} stellen`}</button>` : ''}${z.szenario.aktionen
         .flatMap((a) => a.wege.filter((w) => w.knopf || w.id === a.standardWeg).map((w) =>
           `<button type="button" class="knopf leise" data-aktion-b="${a.id}" data-weg-b="${w.id}">${esc(w.knopf ?? a.knopf)}</button>`)).join('')}</div>`;
@@ -493,12 +507,14 @@ export function zeigeEinsatzmodus(ziel: HTMLElement, sofort = false): () => void
         if (feld === 'mittel') return;
         (form[feld] as string) = el.value;
         if (feld === 'einheit') form.p1 = form.p2 = '';
-        if (feld === 'auftrag') Object.assign(form, { mittel: [], ziel: '', weg: '' });
+        if (feld === 'auftrag') Object.assign(form, { mittel: [], ziel: '', weg: '', fahrzeug: '' });
         if (feld === 'ziel') {
           form.weg = '';
           if (form.auftrag !== SICHERUNG) form.mittel = form.mittel.filter((m) => mittelAuswahl().includes(m));
         }
         zeichneBefehlA();
+      } else if (el.dataset.fahrzeugB) {
+        fahrzeugB[el.dataset.fahrzeugB as keyof typeof fahrzeugB] = el.value;
       } else if (el.dataset.mittel) {
         const m = el.dataset.mittel;
         form.mittel = (el as HTMLInputElement).checked ? [...form.mittel, m] : form.mittel.filter((x) => x !== m);
@@ -525,7 +541,10 @@ export function zeigeEinsatzmodus(ziel: HTMLElement, sofort = false): () => void
       } else if (d.aktion === 'sicherheitstrupp') tue({ art: 'sicherheitstrupp' });
       else if (d.uebergabe) tue({ art: 'uebergabe', personId: d.uebergabe });
       else if (d.zurueck) tue({ art: 'zurueckziehen', mitglied: d.zurueck });
-      else if (d.aktionB) tue({ art: 'aktion', aktionId: d.aktionB, wegId: d.wegB });
+      else if (d.aktionB) {
+        const w = z.szenario.aktionen.find((a) => a.id === d.aktionB)?.wasser;
+        tue({ art: 'aktion', aktionId: d.aktionB, wegId: d.wegB, fahrzeug: (w && fahrzeugB[w]) || undefined });
+      }
       else if (d.aktion === 'denkpause') {
         z = setzeDenkpause(z, !z.denkpause.aktiv);
         zeichne();
@@ -542,7 +561,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement, sofort = false): () => void
         }
         const aktion = z.szenario.aktionen.find((a) => a.auftrag === form.auftrag && a.ziel === form.ziel);
         const weg = aktion?.wege.find((w) => w.id === form.weg)?.label;
-        const b: Befehl = { art: 'auftrag', einheit: e.wahl, auftrag: form.auftrag, mittel: form.mittel, ziel: form.ziel || undefined, weg };
+        const b: Befehl = { art: 'auftrag', einheit: e.wahl, auftrag: form.auftrag, mittel: form.mittel, ziel: form.ziel || undefined, weg, fahrzeug: form.fahrzeug || undefined };
         form = leeresFormular();
         tue(b);
       }

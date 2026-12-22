@@ -83,6 +83,38 @@ describe('Löschwasser realistisch', () => {
   });
 });
 
+describe('Fahrzeugwahl', () => {
+  const zwei = () => mitSicherung(starte(testSzenario(), FZ, { fahrzeuge: ['LF 20', 'HLF 20', 'MTW', 'TSF'], modus: 'B', wasser: true }));
+  // alle Fahrzeuge sofort vor Ort
+  const da = () => laufe(zwei(), 600);
+
+  it('löscht vom gewählten Fahrzeug, nicht aus dem eigenen Tank', () => {
+    let z = da();
+    z = befehl(z, { art: 'aktion', aktionId: 'loeschen', fahrzeug: 'f2' });
+    expect(letzte(z, 'befehl')).toMatchObject({ ausgefuehrt: true, text: expect.stringContaining('vom HLF 20') });
+    z = laufe(z, 10);
+    expect(z.fahrzeuge[0].wasser).toBe(2000);
+    expect(z.fahrzeuge[1].wasser).toBeLessThan(1600);
+  });
+
+  it('legt die Leitung zum gewählten Fahrzeug, danach auch zu einem weiteren', () => {
+    let z = befehl(da(), { art: 'aktion', aktionId: 'versorgung', fahrzeug: 'f2' });
+    z = laufe(z, 61);
+    expect(z.fahrzeuge.map((f) => !!f.versorgt)).toEqual([false, true, false, false]);
+    z = befehl(z, { art: 'aktion', aktionId: 'versorgung', fahrzeug: 'f2' });
+    expect(letzte(z, 'befehl')).toMatchObject({ ausgefuehrt: false });
+    z = laufe(befehl(z, { art: 'aktion', aktionId: 'versorgung', fahrzeug: 'f1' }), 61);
+    expect(z.fahrzeuge[0].versorgt).toBe(true);
+  });
+
+  it('lehnt Fahrzeuge ohne Pumpe oder ohne Wasser ab', () => {
+    let z = befehl(da(), { art: 'aktion', aktionId: 'loeschen', fahrzeug: 'f3' });
+    expect(letzte(z, 'rueckmeldung')).toMatchObject({ text: expect.stringContaining('keine Pumpe') });
+    z = befehl(z, { art: 'aktion', aktionId: 'loeschen', fahrzeug: 'f4' });
+    expect(letzte(z, 'rueckmeldung')).toMatchObject({ text: expect.stringContaining('Kein Löschwasser im TSF') });
+  });
+});
+
 describe('Löschwasser in den Szenarien', () => {
   it('Zimmerbrand mit TSF: erst Wasserversorgung, dann Brandbekämpfung', async () => {
     const { default: mvp } = await import('../../../data/szenarien/zimmerbrand-mfh/szenario.json');

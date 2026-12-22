@@ -818,7 +818,7 @@ kbd {
 .mittel li.aus { border-style: dashed; border-color: var(--rand-ui); background: transparent; }
 .mittel li.aus span, .mittel li.aus b { color: var(--leise); }
 
-/* Befehl Modus A: Schritte 1–5, Vorschau, Befehl geben */
+/* Befehl Modus A: Schritte 1–6, Vorschau, Befehl geben */
 /* Schritt-Zeile: Nummer | Bezeichnung | Auswahl – so bleibt die Auswahl breit genug für Ziel und Weg */
 .befehl label:not(.inline) {
   display: grid; grid-template-columns: var(--abstand-5) var(--breite-schritt) minmax(0, 1fr); align-items: center; gap: var(--abstand-2);
@@ -828,6 +828,8 @@ kbd {
   display: inline-flex; align-items: center; justify-content: center; width: var(--abstand-5); height: var(--abstand-5);
   border-radius: var(--radius-rund); background: var(--flaeche-2); color: var(--text-2); font: var(--gewicht-fett) var(--schrift-xs) var(--mono);
 }
+/* Fahrzeugwahl in Modus B: ohne Schrittnummer */
+.befehl label.fz-wahl { grid-template-columns: var(--breite-schritt) minmax(0, 1fr); }
 .befehl select { width: 100%; min-width: 0; text-overflow: ellipsis; }
 /* Personenwahl („Trupp bilden“, „Einzelperson“) unter der Einheit, bündig mit den Auswahlfeldern */
 .befehl > select { display: block; width: auto; margin: 0 0 var(--abstand-2) calc(var(--abstand-5) + var(--breite-schritt) + 2 * var(--abstand-2)); }

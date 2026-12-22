@@ -1,17 +1,18 @@
 import { pruefe } from '../modell/bedingungen.ts';
 import type { Aktion, Weg } from '../modell/typen.ts';
-import { betreuerOptionen, binde, einheitName, fehlendeMittel, freie, istFrei, istFreiAmEingang, mittelBedarf, mitgliedName, standardTrupps, ZEUGEN_JE_BETREUER } from './mannschaft.ts';
-import { schliesseVersorgungAn, verbraucheWasser, wasserQuelle } from './wasser.ts';
+import { betreuerOptionen, binde, einheitName, fahrzeugName, fehlendeMittel, freie, istFrei, istFreiAmEingang, mittelBedarf, mitgliedName, standardTrupps, ZEUGEN_JE_BETREUER } from './mannschaft.ts';
+import { hatWasser, pumpenFahrzeuge, schliesseVersorgungAn, verbraucheWasser, versorgungsZiel, wasserQuelle } from './wasser.ts';
 import { wende } from './wirkungen.ts';
 import { eintreffen, kopie, lage, merkeHinweise, neueId, personMarker, protokolliere, type EndeGrund, type Zustand } from './zustand.ts';
 
 export type EinheitWahl = { art: 'trupp'; fahrzeug: string; trupp: string } | { art: 'personen'; ids: string[] };
 
 export type Befehl =
+  // `fahrzeug` (instanzId): von wo gelöscht bzw. wohin die Wasserleitung gelegt wird; leer = Einheit wählt selbst
   /** Modus A: geführtes Befehlsschema; leere Felder = „ohne Angabe“ */
-  | { art: 'auftrag'; einheit: EinheitWahl; auftrag: string; mittel: string[]; ziel?: string; weg?: string }
+  | { art: 'auftrag'; einheit: EinheitWahl; auftrag: string; mittel: string[]; ziel?: string; weg?: string; fahrzeug?: string }
   /** Modus B: Aktionsknopf */
-  | { art: 'aktion'; aktionId: string; wegId?: string }
+  | { art: 'aktion'; aktionId: string; wegId?: string; fahrzeug?: string }
   | { art: 'betreuung'; personId: string; mitglied?: string }
   /** Modus A mit Einheit und Mitteln; Modus B ohne Einheit (automatische Wahl) */
   | { art: 'sicherheitstrupp'; einheit?: EinheitWahl; mittel?: string[] }
@@ -63,12 +64,19 @@ function zusatzkraefte(z: Zustand, weg: Weg, ausser: string[]): { ids: string[];
   return { ids, als };
 }
 
+/** „vom LF 20“ bzw. „zum LF 20“ für den Befehlssatz; leer ohne Angabe. */
+export function fahrzeugAngabe(z: Zustand, wasser: Aktion['wasser'], instanzId?: string): string | undefined {
+  const f = wasser && z.fahrzeuge.find((x) => x.instanzId === instanzId);
+  return f ? `${wasser === 'versorgung' ? 'zum' : 'vom'} ${fahrzeugName(z, f)}` : undefined;
+}
+
 /** Befehlssatz für Vorschau und Protokoll. */
-export function befehlssatz(einheit: string, auftrag: string, mittel: string[], ziel?: string, weg?: string): string {
+export function befehlssatz(einheit: string, auftrag: string, mittel: string[], ziel?: string, weg?: string, fahrzeug?: string): string {
   let s = `${einheit}: ${auftrag}`;
   if (mittel.length) s += ` mit ${mittel.length > 1 ? `${mittel.slice(0, -1).join(', ')} und ${mittel.at(-1)}` : mittel[0]}`;
   if (ziel) s += `, Ziel ${ziel}`;
   if (weg) s += `, ${weg}`;
+  if (fahrzeug) s += `, ${fahrzeug}`;
   return `${s} – vor!`;
 }
 
@@ -78,16 +86,17 @@ function einheitIds(z: Zustand, w: EinheitWahl): string[] {
   return t ? t.ids : [];
 }
 
-function abgelehnt(z: Zustand, modus: 'A' | 'B', einheit: string, auftrag: string, mittel: string[], ziel: string | undefined, weg: string | undefined, fehlend: string[], antwort: string) {
-  protokolliere(z, { art: 'befehl', modus, text: befehlssatz(einheit, auftrag, mittelNamen(z, mittel), ziel, weg), einheit, auftrag, mittel, ziel, weg, fehlend, ausgefuehrt: false });
+function abgelehnt(z: Zustand, modus: 'A' | 'B', einheit: string, auftrag: string, mittel: string[], ziel: string | undefined, weg: string | undefined, fehlend: string[], antwort: string, fahrzeug?: string) {
+  protokolliere(z, { art: 'befehl', modus, text: befehlssatz(einheit, auftrag, mittelNamen(z, mittel), ziel, weg, fahrzeug), einheit, auftrag, mittel, ziel, weg, fehlend, ausgefuehrt: false });
   protokolliere(z, { art: 'rueckmeldung', text: `${einheit}: ${antwort}` });
 }
 
 /** Gemeinsame Ausführung einer Szenario-Aktion (Modus A und B). */
-function fuehreAus(z: Zustand, modus: 'A' | 'B', aktion: Aktion, ids: string[], mittel: string[], wegId: string, fehlend: string[]): void {
+function fuehreAus(z: Zustand, modus: 'A' | 'B', aktion: Aktion, ids: string[], mittel: string[], wegId: string, fehlend: string[], fahrzeugId?: string): void {
   const name = ids.length ? einheitName(z, ids) : 'Einheit';
   const weg = aktion.wege.find((w) => w.id === wegId)!;
-  const nein = (antwort: string) => abgelehnt(z, modus, name, aktion.auftrag, mittel, aktion.ziel, weg.label, fehlend, antwort);
+  const angabe = fahrzeugAngabe(z, aktion.wasser, fahrzeugId);
+  const nein = (antwort: string) => abgelehnt(z, modus, name, aktion.auftrag, mittel, aktion.ziel, weg.label, fehlend, antwort, angabe);
 
   // Truppweises Vorgehen ist die Regel; bei `einheit: 'person'` genügt notfalls auch eine Person
   const min = aktion.einheit === 'trupp' ? 2 : 1;
@@ -97,7 +106,11 @@ function fuehreAus(z: Zustand, modus: 'A' | 'B', aktion: Aktion, ids: string[], 
   if (mitglieder.some((m) => !m)) return nein('Einheit ist nicht vor Ort.');
   const verfuegbar = aktion.amEingang ? istFreiAmEingang : istFrei;
   if (mitglieder.some((m) => !verfuegbar(m!))) return nein('Einheit ist bereits gebunden.');
-  if (z.auftraege.some((a) => a.aktionId === aktion.id && a.status !== 'abgebrochen')) return nein('Auftrag läuft bereits oder ist erledigt.');
+  const gewaehlt = aktion.wasser && fahrzeugId ? pumpenFahrzeuge(z).find((f) => f.instanzId === fahrzeugId) : undefined;
+  if (aktion.wasser && fahrzeugId && !gewaehlt) return nein('Rückfrage – dieses Fahrzeug ist nicht vor Ort oder hat keine Pumpe.');
+  const versorgt = aktion.wasser === 'versorgung' ? gewaehlt ?? versorgungsZiel(z, ids) : undefined;
+  // Eine weitere Wasserversorgung ist nur zu einem anderen Fahrzeug sinnvoll
+  if (z.auftraege.some((a) => a.aktionId === aktion.id && a.status !== 'abgebrochen' && (!versorgt || a.fahrzeug === versorgt.instanzId))) return nein('Auftrag läuft bereits oder ist erledigt.');
 
   // Vorab-Teilaufgabe (z. B. Rauchschutzvorhang), nur wenn sie noch aussteht
   const vorabAktion = aktion.vorab && mittel.includes(aktion.vorab.mittel) ? z.szenario.aktionen.find((a) => a.id === aktion.vorab!.aktion) : undefined;
@@ -113,7 +126,8 @@ function fuehreAus(z: Zustand, modus: 'A' | 'B', aktion: Aktion, ids: string[], 
   if (istInnenangriff(aktion, weg) && !z.sicherheitstrupp) return nein(SOFTBLOCK);
   const zusatz = zusatzkraefte(z, weg, ids);
   if ('fehlt' in zusatz) return nein(zusatz.fehlt);
-  const quelle = z.wasserModus && aktion.wasser === 'verbrauch' ? wasserQuelle(z, ids) : undefined;
+  if (z.wasserModus && aktion.wasser === 'verbrauch' && gewaehlt && !hatWasser(gewaehlt)) return nein(`Kein Löschwasser im ${fahrzeugName(z, gewaehlt)} – erst Wasserversorgung dorthin aufbauen!`);
+  const quelle = z.wasserModus && aktion.wasser === 'verbrauch' ? gewaehlt ?? wasserQuelle(z, ids) : undefined;
   if (z.wasserModus && aktion.wasser === 'verbrauch' && !quelle) return nein('Kein Löschwasser – erst Wasserversorgung aufbauen!');
 
   binde(z, gesamt, 1);
@@ -126,9 +140,9 @@ function fuehreAus(z: Zustand, modus: 'A' | 'B', aktion: Aktion, ids: string[], 
   const id = neueId(z, 'a');
   for (const m of mitglieder) m!.aufgabe = { art: 'einsatz', auftragId: id };
   zusatz.ids.forEach((zid, i) => (z.mannschaft.find((m) => m.id === zid)!.aufgabe = { art: 'einsatz', auftragId: id, als: zusatz.als[i] }));
-  z.auftraege.push({ id, aktionId: aktion.id, einheitName: name, einheit: ids, mittel: bedarf, weg: weg.id, start: z.zeit, ende: z.zeit + weg.dauer + (vorab?.dauer ?? 0), status: 'laeuft', quelle: quelle?.instanzId });
+  z.auftraege.push({ id, aktionId: aktion.id, einheitName: name, einheit: ids, mittel: bedarf, weg: weg.id, start: z.zeit, ende: z.zeit + weg.dauer + (vorab?.dauer ?? 0), status: 'laeuft', quelle: quelle?.instanzId, fahrzeug: (gewaehlt ?? versorgt ?? quelle)?.instanzId });
   protokolliere(z, {
-    art: 'befehl', modus, text: befehlssatz(name, aktion.auftrag, mittelNamen(z, mittel), aktion.ziel, weg.label),
+    art: 'befehl', modus, text: befehlssatz(name, aktion.auftrag, mittelNamen(z, mittel), aktion.ziel, weg.label, angabe),
     einheit: name, auftrag: aktion.auftrag, mittel, ziel: aktion.ziel, weg: weg.label, fehlend, ausgefuehrt: true,
   });
   zusatz.ids.forEach((zid, i) => protokolliere(z, { art: 'rueckmeldung', text: `${mitgliedName(z, zid)}: ${zusatz.als[i]} – verstanden.` }));
@@ -152,10 +166,10 @@ function befehlA(z: Zustand, b: Extract<Befehl, { art: 'auftrag' }>): void {
     const namen = mittelNamen(z, ohne);
     return abgelehnt(z, 'A', name, b.auftrag, b.mittel, b.ziel, b.weg, namen.map((n) => `Mittel: ${n}`), `Rückfrage – ohne ${namen.join(', ')} gehe ich da nicht vor.`);
   }
-  fuehreAus(z, 'A', aktion, ids, b.mittel, weg.id, genannt ? [] : ['Weg']);
+  fuehreAus(z, 'A', aktion, ids, b.mittel, weg.id, genannt ? [] : ['Weg'], b.fahrzeug);
 }
 
-function befehlB(z: Zustand, aktionId: string, wegId?: string): void {
+function befehlB(z: Zustand, aktionId: string, wegId?: string, fahrzeug?: string): void {
   const aktion = z.szenario.aktionen.find((a) => a.id === aktionId);
   const weg = aktion?.wege.find((w) => w.id === (wegId ?? aktion.standardWeg));
   if (!aktion || !weg) return;
@@ -180,7 +194,7 @@ function befehlB(z: Zustand, aktionId: string, wegId?: string): void {
     const std = standardTrupps(z).find((t) => t.trupp === aktion.standardEinheit && t.frei);
     ids = std ? std.ids : kandidaten.slice(0, 2).map((m) => m.id);
   }
-  fuehreAus(z, 'B', aktion, ids, erforderlich(aktion, weg), weg.id, []);
+  fuehreAus(z, 'B', aktion, ids, erforderlich(aktion, weg), weg.id, [], fahrzeug);
 }
 
 function stelleSicherheitstrupp(z: Zustand, b: Extract<Befehl, { art: 'sicherheitstrupp' }>): void {
@@ -265,7 +279,7 @@ export function befehl(alt: Zustand, b: Befehl): Zustand {
       befehlA(z, b);
       break;
     case 'aktion':
-      befehlB(z, b.aktionId, b.wegId);
+      befehlB(z, b.aktionId, b.wegId, b.fahrzeug);
       break;
     case 'betreuung': {
       const p = z.personen.find((x) => x.id === b.personId);
