@@ -6,16 +6,16 @@ import { fest, laufe, letzte } from './hilfen.ts';
 import { FZ } from './test-szenario.ts';
 
 const S = fest(mvp);
-const ZIEL_3OG = 'Person 3. OG (Fenster Rückseite)';
+const ZIEL_FENSTER = 'Person 2. OG (Fenster Rückseite)';
 const at: EinheitWahl = { art: 'trupp', fahrzeug: 'f1', trupp: 'angriffstrupp' };
 const neu = (modus: 'A' | 'B' = 'A') => starte(S, FZ, { fahrzeuge: ['HLF 20'], modus });
 const mitSicherung = (z: Zustand) => befehl(z, { art: 'sicherungstrupp', einheit: { art: 'trupp', fahrzeug: 'f1', trupp: 'wassertrupp' }, mittel: ['pa'] });
 const dlkMa = (z: Zustand) => z.mannschaft.find((m) => m.rolle === 'Ma' && z.fahrzeuge.find((f) => f.instanzId === m.fahrzeug)?.typ === 'DLK 23/12');
 
 describe('Wege mit eigenen Mitteln, Voraussetzungen und Zusatzkräften', () => {
-  it('Menschenrettung 3. OG über den Treppenraum mit PA und Fluchthaube – ohne Drehleiter', () => {
+  it('Menschenrettung 2. OG Mitte über den Treppenraum mit PA und Fluchthaube – ohne Drehleiter', () => {
     let z = mitSicherung(neu());
-    z = befehl(z, { art: 'auftrag', einheit: at, auftrag: 'Menschenrettung', mittel: ['pa', 'fluchthaube'], ziel: ZIEL_3OG, weg: 'über den Treppenraum' });
+    z = befehl(z, { art: 'auftrag', einheit: at, auftrag: 'Menschenrettung', mittel: ['pa', 'fluchthaube'], ziel: ZIEL_FENSTER, weg: 'über den Treppenraum' });
     expect(letzte(z, 'befehl')).toMatchObject({ ausgefuehrt: true });
     z = laufe(z, 241);
     expect(z.personen.find((p) => p.id === 'fenster')!.status).toBe('gerettet');
@@ -26,18 +26,18 @@ describe('Wege mit eigenen Mitteln, Voraussetzungen und Zusatzkräften', () => {
 
   it('über den Treppenraum ohne Fluchthaube → Rückfrage', () => {
     let z = mitSicherung(neu());
-    z = befehl(z, { art: 'auftrag', einheit: at, auftrag: 'Menschenrettung', mittel: ['pa'], ziel: ZIEL_3OG, weg: 'über den Treppenraum' });
+    z = befehl(z, { art: 'auftrag', einheit: at, auftrag: 'Menschenrettung', mittel: ['pa'], ziel: ZIEL_FENSTER, weg: 'über den Treppenraum' });
     expect(letzte(z, 'befehl')).toMatchObject({ ausgefuehrt: false, fehlend: ['Mittel: Fluchthaube'] });
   });
 
   it('über den Treppenraum ist Innenangriff → Softblock ohne Sicherungstrupp', () => {
-    const z = befehl(neu(), { art: 'auftrag', einheit: at, auftrag: 'Menschenrettung', mittel: ['pa', 'fluchthaube'], ziel: ZIEL_3OG, weg: 'über den Treppenraum' });
+    const z = befehl(neu(), { art: 'auftrag', einheit: at, auftrag: 'Menschenrettung', mittel: ['pa', 'fluchthaube'], ziel: ZIEL_FENSTER, weg: 'über den Treppenraum' });
     expect(letzte(z, 'rueckmeldung')).toMatchObject({ text: expect.stringContaining('Kein Sicherungstrupp') });
   });
 
   it('über die Drehleiter bindet automatisch den Maschinisten der DLK und gibt ihn danach frei', () => {
     let z = laufe(neu(), 420);
-    z = befehl(z, { art: 'auftrag', einheit: at, auftrag: 'Menschenrettung', mittel: [], ziel: ZIEL_3OG, weg: 'über die Drehleiter an der Gebäuderückseite' });
+    z = befehl(z, { art: 'auftrag', einheit: at, auftrag: 'Menschenrettung', mittel: [], ziel: ZIEL_FENSTER, weg: 'über die Drehleiter an der Gebäuderückseite' });
     const auftrag = z.auftraege.at(-1)!;
     expect(dlkMa(z)!.aufgabe).toEqual({ art: 'einsatz', auftragId: auftrag.id, als: 'Drehleiter bedienen' });
     expect(z.protokoll.some((e) => e.art === 'rueckmeldung' && e.text.includes('Drehleiter bedienen'))).toBe(true);
@@ -51,19 +51,19 @@ describe('Wege mit eigenen Mitteln, Voraussetzungen und Zusatzkräften', () => {
     let z = laufe(neu(), 420);
     const ma = dlkMa(z)!.id;
     z = befehl(z, { art: 'betreuung', personId: 'anruferin', mitglied: ma });
-    z = befehl(z, { art: 'auftrag', einheit: at, auftrag: 'Menschenrettung', mittel: [], ziel: ZIEL_3OG, weg: 'über die Drehleiter an der Gebäuderückseite' });
+    z = befehl(z, { art: 'auftrag', einheit: at, auftrag: 'Menschenrettung', mittel: [], ziel: ZIEL_FENSTER, weg: 'über die Drehleiter an der Gebäuderückseite' });
     expect(letzte(z, 'befehl')).toMatchObject({ ausgefuehrt: false });
     expect(letzte(z, 'rueckmeldung')).toMatchObject({ text: expect.stringContaining('Maschinist (DLK 23/12) ist nicht frei') });
   });
 
   it('Drehleiter-Weg vor Eintreffen der DLK → Absage mit Grund', () => {
-    const z = befehl(neu(), { art: 'auftrag', einheit: at, auftrag: 'Menschenrettung', mittel: [], ziel: ZIEL_3OG, weg: 'über die Drehleiter an der Gebäuderückseite' });
+    const z = befehl(neu(), { art: 'auftrag', einheit: at, auftrag: 'Menschenrettung', mittel: [], ziel: ZIEL_FENSTER, weg: 'über die Drehleiter an der Gebäuderückseite' });
     expect(letzte(z, 'rueckmeldung')).toMatchObject({ text: expect.stringContaining('Ohne Drehleiter') });
   });
 
   it('ohne Weg wählt die Einheit einen machbaren Weg (Treppenraum, solange keine DLK da ist)', () => {
     let z = mitSicherung(neu());
-    z = befehl(z, { art: 'auftrag', einheit: at, auftrag: 'Menschenrettung', mittel: ['pa', 'fluchthaube'], ziel: ZIEL_3OG });
+    z = befehl(z, { art: 'auftrag', einheit: at, auftrag: 'Menschenrettung', mittel: ['pa', 'fluchthaube'], ziel: ZIEL_FENSTER });
     expect(letzte(z, 'befehl')).toMatchObject({ ausgefuehrt: true, fehlend: ['Weg'] });
     expect(z.auftraege.at(-1)!.weg).toBe('treppenraum');
   });

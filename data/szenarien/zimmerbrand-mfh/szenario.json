@@ -180,8 +180,8 @@
       "brand_whg/treppenraum": [[50, 40], [50, 27], [38, 27]],
       "brand_whg/steckleiter": [[34, 40], [34, 36], [36, 30]],
       "lueftung": [[53, 39]],
-      "mr_3og/dlk": [[82.5, 40], [82.5, 11], [64, 11], [64, 20]],
-      "mr_3og/treppenraum": [[50, 40], [50, 27], [68, 20]],
+      "mr_3og/dlk": [[82.5, 40], [82.5, 11], [58, 11], [58, 20]],
+      "mr_3og/treppenraum": [[50, 40], [50, 27], [58, 20]],
       "brand_nachbar": [[50, 40], [50, 27], [62, 31]],
       "brand_darueber": [[50, 40], [50, 27], [42, 20]],
       "mr_darueber/treppenraum": [[50, 40], [50, 27], [31, 30]],
@@ -210,7 +210,7 @@
         "yaw": 0,
         "pitch": 0.25
       },
-      "beschreibung": "Mehrfamilienhaus mit Erdgeschoss und drei Obergeschossen, acht Wohnungen. Aus einem Fenster im 2. OG links quillt dunkler Rauch.{NACHBAR_LAGE} Vor dem Haus winkt eine aufgeregte Frau. {HYDRANT_LAGE} Die Straße ist eng, beidseitig zugeparkt.",
+      "beschreibung": "Mehrfamilienhaus mit Erdgeschoss und drei Obergeschossen, neun Wohnungen. Aus einem Fenster im 2. OG links quillt dunkler Rauch.{NACHBAR_LAGE} Vor dem Haus winkt eine aufgeregte Frau. {HYDRANT_LAGE} Die Straße ist eng, beidseitig zugeparkt.",
       "verbindungen": [
         {
           "ziel": "eingang",
@@ -230,7 +230,7 @@
       "id": "eingang",
       "name": "Hauseingang",
       "bild": "bilder/eingang.jpg",
-      "beschreibung": "Haustür steht offen, Klingeltableau mit acht Parteien. Im Hausflur riecht es deutlich nach Brandrauch. Ein älterer Nachbar steht rechts neben dem Eingang.",
+      "beschreibung": "Haustür steht offen, Klingeltableau mit neun Parteien. Im Hausflur riecht es deutlich nach Brandrauch. Ein älterer Nachbar steht rechts neben dem Eingang.",
       "verbindungen": [
         {
           "ziel": "vorne",
@@ -477,7 +477,7 @@
           "wichtig": true
         },
         {
-          "text": "Oben im 3. OG rechts wohnt noch ein älterer Herr, der ist nicht gut zu Fuß.",
+          "text": "Im 2. OG in der Mitte wohnt noch ein älterer Herr, der ist nicht gut zu Fuß.",
           "wichtig": true
         },
         {
@@ -559,7 +559,7 @@
     },
     {
       "id": "fenster",
-      "name": "Älterer Herr am Fenster 3. OG",
+      "name": "Älterer Herr am Fenster 2. OG",
       "art": "betroffener",
       "status": "sichtbar",
       "zustand": "leicht",
@@ -730,7 +730,7 @@
             "zwei": "Angriffstrupp: Frau und Kind über die Drehleiter gerettet und am Boden.",
             "eins": "Angriffstrupp: Kind über die Drehleiter gerettet und am Boden."
           },
-          "knopf": "Menschenrettung Wohnung 2. OG über Drehleiter"
+          "knopf": "Menschenrettung Wohnung 2. OG links über Drehleiter"
         }
       ],
       "standardWeg": "treppenraum",
@@ -915,7 +915,7 @@
     {
       "id": "mr_3og",
       "auftrag": "Menschenrettung",
-      "ziel": "Person 3. OG (Fenster Rückseite)",
+      "ziel": "Person 2. OG (Fenster Rückseite)",
       "einheit": "trupp",
       "standardEinheit": "angriffstrupp",
       "mittel": {
@@ -933,7 +933,7 @@
           "voraussetzung": {
             "fahrzeugVorOrt": "DLK 23/12"
           },
-          "rueckmeldungWennNicht": "Ohne Drehleiter kommen wir an das Fenster im 3. OG nicht heran.",
+          "rueckmeldungWennNicht": "Ohne Drehleiter vor Ort geht das nicht.",
           "zusatzkraefte": [
             {
               "fahrzeug": "DLK 23/12",
@@ -941,7 +941,7 @@
               "aufgabe": "Drehleiter bedienen"
             }
           ],
-          "knopf": "Menschenrettung 3. OG über Drehleiter"
+          "knopf": "Menschenrettung 2. OG Mitte über Drehleiter"
         },
         {
           "id": "treppenraum",
@@ -954,11 +954,11 @@
           "innenangriff": true,
           "markerNachRettung": {
             "punkt": "vorne",
-            "yaw": -1.25,
-            "pitch": -0.1
+            "yaw": -1.13,
+            "pitch": -0.77
           },
-          "rueckmeldung": "Trupp: Person aus dem 3. OG mit Fluchthaube über den Treppenraum ins Freie gebracht.",
-          "knopf": "Menschenrettung 3. OG über Treppenraum (Fluchthaube)"
+          "rueckmeldung": "Trupp: Person aus dem 2. OG mit Fluchthaube über den Treppenraum ins Freie gebracht.",
+          "knopf": "Menschenrettung 2. OG Mitte über Treppenraum (Fluchthaube)"
         }
       ],
       "standardWeg": "dlk",
@@ -970,9 +970,9 @@
           "status": "gerettet"
         }
       ],
-      "rueckmeldung": "Drehleiter: Person vom Fenster 3. OG gerettet und am Boden.",
+      "rueckmeldung": "Drehleiter: Person vom Fenster 2. OG gerettet und am Boden.",
       "nachEnde": "frei",
-      "knopf": "Menschenrettung 3. OG über Drehleiter"
+      "knopf": "Menschenrettung 2. OG Mitte über Drehleiter"
     },
     {
       "id": "brand_nachbar",
@@ -1220,7 +1220,7 @@
           "zustandStufe": 1
         }
       ],
-      "grund": "Verrauchter Treppenraum – Rauch zieht in die Wohnung im 3. OG."
+      "grund": "Verrauchter Treppenraum – Rauch zieht in die Wohnung 2. OG Mitte."
     },
     {
       "id": "r_fenster_zeit",
@@ -1237,7 +1237,7 @@
           "zustand": "schwer"
         }
       ],
-      "grund": "Person am Fenster 3. OG nach 15 min noch nicht gerettet."
+      "grund": "Person am Fenster 2. OG nach 15 min noch nicht gerettet."
     },
     {
       "id": "r_feuer",

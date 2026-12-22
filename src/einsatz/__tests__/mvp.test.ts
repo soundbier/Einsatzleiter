@@ -56,7 +56,7 @@ describe('MVP-Szenario: Durchspiel von Alarm bis Feedback', () => {
     z = laufe(z, 230);
     z = befehl(z, { art: 'auftrag', einheit: trupp('schlauchtrupp'), auftrag: 'Brandbekämpfung', mittel: ['pa', 'c-rohr'], ziel: 'Wohnung 2. OG links', weg: 'über den Treppenraum' });
     z = laufe(z, 180); // DLK ab 420 s
-    z = befehl(z, { art: 'auftrag', einheit: person('f1-ATF', 'f1-ATM'), auftrag: 'Menschenrettung', mittel: [], ziel: 'Person 3. OG (Fenster Rückseite)', weg: 'über die Drehleiter an der Gebäuderückseite' });
+    z = befehl(z, { art: 'auftrag', einheit: person('f1-ATF', 'f1-ATM'), auftrag: 'Menschenrettung', mittel: [], ziel: 'Person 2. OG (Fenster Rückseite)', weg: 'über die Drehleiter an der Gebäuderückseite' });
     z = befehl(z, { art: 'auftrag', einheit: person('f1-WTM'), auftrag: 'Überdrucklüftung', mittel: ['luefter'], ziel: 'Treppenraum und Wohnung 2. OG', weg: 'am Hauseingang' });
     z = laufe(z, 310);
     for (const p of ['kind', 'mutter', 'fenster']) z = befehl(z, { art: 'uebergabe', personId: p });
@@ -68,7 +68,7 @@ describe('MVP-Szenario: Durchspiel von Alarm bis Feedback', () => {
     expect(f.unvollstaendig).toEqual([expect.objectContaining({ fehlend: ['Weg'], ausgefuehrt: true })]);
     expect(f.denkpausen).toMatchObject({ anzahl: 1, gesamt: 20 });
     expect(f.erkundung.besucht).toEqual(['Gebäudevorderseite', 'Gebäuderückseite']);
-    expect(f.erkundung.wichtigeAussagen.gehoert).toBe(3); // Anruferin: Vermisste, Fundort, 3. OG
+    expect(f.erkundung.wichtigeAussagen.gehoert).toBe(3); // Anruferin: Vermisste, Fundort, 2. OG Mitte
     // Rauchschutz stand vor dem Vorgehen → Treppenraum bleibt rauchfrei, keine Rauch-Verschlechterung
     expect(f.verschlechterungen.map((v) => v.grund)).not.toContain('Wohnungstür ohne Rauchschutz offen – Rauch dringt in den Treppenraum.');
   });
@@ -141,10 +141,10 @@ describe('MVP-Szenario: Durchspiel von Alarm bis Feedback', () => {
     expect(z.protokoll.some((e) => e.art === 'meldung' && e.text.includes('ruft'))).toBe(false);
   });
 
-  it('der ältere Herr wohnt im 3. OG rechts – kein Widerspruch zur Wohnung darüber', () => {
+  it('der ältere Herr wohnt im 2. OG Mitte – kein Widerspruch zu den Wohnungen daneben', () => {
     {
       const texte = fest(mvp).personen.find((p) => p.id === 'anruferin')!.aussagen.map((a) => a.text).join(' ');
-      expect(texte).toContain('3. OG rechts');
+      expect(texte).toContain('2. OG in der Mitte');
     }
   });
 
