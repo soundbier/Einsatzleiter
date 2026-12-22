@@ -93,6 +93,8 @@ export interface Punkt {
   /** Ersetzt Bild (und Beschreibung), solange `wenn` gilt; der erste Treffer zählt. Gleiche Kameraposition wie `bild`. */
   varianten?: { wenn: Bedingung; bild: string; beschreibung?: string }[];
   start?: boolean;
+  /** Zählt im Feedback nicht als versäumt, wenn er nicht besucht wurde */
+  optional?: boolean;
   blick?: Blick;
   verbindungen: ({ ziel: string; label: string } & Blick)[];
 }
