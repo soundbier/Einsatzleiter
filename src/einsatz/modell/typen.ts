@@ -240,6 +240,19 @@ export interface Kraefte {
 
 export type Ort = [number, number];
 
+/** Sichtbare Tätigkeit in der Draufsicht */
+export interface Arbeit {
+  art: 'loeschen' | 'kuehlen' | 'riegel' | 'bereit' | 'suchen' | 'retten' | 'raeumen' | 'hydrant' | 'absichern' | 'lueften' | 'licht' | 'binden' | 'unterbauen' | 'rauchschutz' | 'posten' | 'schneiden' | 'glas' | 'saegen' | 'strom' | 'funk';
+  /** worauf die Tätigkeit gerichtet ist (Brandherd, Patient …) */
+  ziel?: Ort;
+  /** Leitkegel, Unterbau, Absperrband bzw. Suchweg ab Ende des Laufwegs */
+  orte?: Ort[];
+  /** angelegte Leiter [Fuß, Kopf]; bei Zusatzkräften mit Drehleiter beginnt sie am Fahrzeug */
+  leiter?: [Ort, Ort];
+  /** ersetzt die Beschriftung am Trupp */
+  text?: string;
+}
+
 /** Lageplan für die Draufsicht; Koordinaten im Raster 100 × 60. */
 export interface Lageplan {
   flaechen: { x: number; y: number; breite: number; hoehe: number; art: 'rasen' | 'strasse' | 'weg' | 'gebaeude'; text?: string;
@@ -254,7 +267,7 @@ export interface Lageplan {
   /** Innenwände des Gebäudes als Linien [von, nach] */
   waende: [Ort, Ort][];
   objekte: {
-    art: 'auto' | 'baum' | 'busch' | 'container' | 'hydrant' | 'schacht' | 'tuer' | 'treppe' | 'tor' | 'schrank' | 'wandhydrant' | 'sammelplatz';
+    art: 'auto' | 'baum' | 'busch' | 'container' | 'hydrant' | 'schacht' | 'tuer' | 'treppe' | 'tor' | 'schrank' | 'wandhydrant' | 'sammelplatz' | 'stamm' | 'stammteile';
     ort: Ort;
     dreh?: number;
     farbe?: string;
@@ -262,6 +275,7 @@ export interface Lageplan {
     hoehe?: number;
     /** liegt unter dem Dach */
     innen?: boolean;
+    sichtbarWenn?: Bedingung;
   }[];
   /** Von außen sichtbarer Rauch und Flammen */
   effekte: { art: 'rauch' | 'feuer'; ort: Ort; sichtbarWenn?: Bedingung }[];
@@ -271,6 +285,10 @@ export interface Lageplan {
   stellplaetze: Ort[];
   /** Laufweg je „Aktion/Weg“ oder Aktions-ID (ohne Stellplatz), letzter Punkt = Einsatzstelle */
   wege: Record<string, Ort[]>;
+  /** Tätigkeit je „Aktion/Weg“ oder Aktions-ID */
+  arbeiten?: Record<string, Arbeit>;
+  /** Stellplätze des Rettungsdienstes (Standard: unterer Rand) */
+  rettungsmittel?: Ort[];
 }
 
 export interface Szenario {

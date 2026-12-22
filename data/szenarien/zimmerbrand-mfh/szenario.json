@@ -750,7 +750,7 @@
           27
         ],
         [
-          42,
+          44,
           20
         ]
       ],
@@ -778,6 +778,191 @@
           30
         ]
       ]
+    },
+    "arbeiten": {
+      "wasser_hydrant": {
+        "art": "hydrant"
+      },
+      "mr_whg": {
+        "art": "suchen",
+        "ziel": [
+          29,
+          20
+        ],
+        "orte": [
+          [
+            29,
+            20
+          ]
+        ],
+        "text": "sucht vermisste Person"
+      },
+      "mr_whg/steckleiter": {
+        "art": "suchen",
+        "ziel": [
+          29,
+          24
+        ],
+        "orte": [
+          [
+            34,
+            18
+          ],
+          [
+            29,
+            18
+          ]
+        ],
+        "leiter": [
+          [
+            34,
+            40
+          ],
+          [
+            34,
+            35
+          ]
+        ],
+        "text": "sucht vermisste Person"
+      },
+      "rauchschutz": {
+        "art": "rauchschutz",
+        "ziel": [
+          46,
+          27
+        ]
+      },
+      "brand_whg": {
+        "art": "loeschen",
+        "ziel": [
+          32,
+          31
+        ]
+      },
+      "brand_whg/steckleiter": {
+        "art": "loeschen",
+        "ziel": [
+          30,
+          28
+        ],
+        "leiter": [
+          [
+            34,
+            40
+          ],
+          [
+            34,
+            35
+          ]
+        ]
+      },
+      "lueftung": {
+        "art": "lueften",
+        "ziel": [
+          50.5,
+          36
+        ]
+      },
+      "mr_3og/treppenraum": {
+        "art": "retten",
+        "text": "rettet Person"
+      },
+      "mr_3og/steckleiter": {
+        "art": "retten",
+        "leiter": [
+          [
+            58,
+            11
+          ],
+          [
+            58,
+            16
+          ]
+        ],
+        "text": "rettet über Steckleiter"
+      },
+      "brand_nachbar": {
+        "art": "loeschen",
+        "ziel": [
+          68,
+          31
+        ]
+      },
+      "brand_darueber": {
+        "art": "loeschen",
+        "ziel": [
+          38.5,
+          19
+        ]
+      },
+      "mr_darueber/treppenraum": {
+        "art": "retten",
+        "text": "rettet Person"
+      },
+      "mr_darueber/dlk": {
+        "art": "retten",
+        "leiter": [
+          [
+            41,
+            48
+          ],
+          [
+            41,
+            35
+          ]
+        ],
+        "text": "rettet über Drehleiter"
+      },
+      "suche_treppenraum": {
+        "art": "suchen",
+        "ziel": [
+          50,
+          20
+        ],
+        "orte": [
+          [
+            50,
+            17
+          ]
+        ],
+        "text": "sucht Treppenraum ab"
+      },
+      "suche_2og_rechts": {
+        "art": "suchen",
+        "ziel": [
+          70,
+          31
+        ],
+        "orte": [
+          [
+            70,
+            31
+          ],
+          [
+            70,
+            27
+          ]
+        ],
+        "text": "sucht Wohnung ab"
+      },
+      "suche_3og": {
+        "art": "suchen",
+        "ziel": [
+          34,
+          20
+        ],
+        "orte": [
+          [
+            38,
+            17
+          ],
+          [
+            38,
+            23
+          ]
+        ],
+        "text": "sucht Wohnung ab"
+      }
     }
   },
   "sicherheitstrupp": {

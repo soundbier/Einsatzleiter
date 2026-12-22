@@ -1,12 +1,15 @@
 // Draufsicht in Spieloptik. Positionen der Einheiten werden aus den Aufträgen abgeleitet (reine Anzeige, die Simulation kennt keine Orte).
 import { esc } from '../../shared/html.ts';
 import { pruefe } from '../modell/bedingungen.ts';
-import type { Lageplan, Ort } from '../modell/typen.ts';
-import { einheitName, fahrzeugName } from '../sim/mannschaft.ts';
+import type { Arbeit, Lageplan, Ort } from '../modell/typen.ts';
+import { einheitName, fahrzeugName, mitgliedName } from '../sim/mannschaft.ts';
 import { lage, personMarker, type Zustand } from '../sim/zustand.ts';
+import { ARBEIT_DEFS, arbeitBild, dingBild, kreis, leiterBild, rechteck, TAT, type Ding } from './arbeiten.ts';
 
 /** Laufgeschwindigkeit in Planeinheiten je Sekunde */
 const TEMPO = 4;
+/** … beim Absuchen */
+const SUCHTEMPO = 1.5;
 
 export interface Figur {
   id: string;
@@ -22,6 +25,17 @@ export interface Figur {
   fortschritt?: number;
   /** unter Pressluftatmer */
   pa?: boolean;
+  /** was die Einheit gerade tut, z. B. „löscht“ */
+  tat?: string;
+  /** gesetzt, solange die Einheit an der Einsatzstelle arbeitet */
+  arbeit?: Arbeit;
+  haelt?: boolean;
+  /** löscht ein Feuer ohne eigenen Effekt auf der Karte (im Gebäude) */
+  brennt?: boolean;
+  /** führt eine gerettete Person mit */
+  traegt?: boolean;
+  /** Person wird betreut */
+  betreut?: boolean;
 }
 
 export interface Schlauch {
@@ -46,6 +60,13 @@ function bis(weg: Ort[], strecke: number): Ort[] {
   return weg;
 }
 
+/** Liegt `p` an der bereits abgelaufenen Strecke? */
+const passiert = (weg: Ort[], p: Ort) => weg.slice(1).some((b, i) => {
+  const a = weg[i];
+  const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / (abstand(a, b) ** 2 || 1)));
+  return abstand(p, [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]) < 1.6;
+});
+
 const umriss = (f: Lageplan['flaechen'][number]): Ort[] => f.umriss ?? [[f.x, f.y], [f.x + f.breite, f.y], [f.x + f.breite, f.y + f.hoehe], [f.x, f.y + f.hoehe]];
 
 /** Punkt im Vieleck (Strahlverfahren) */
@@ -60,16 +81,33 @@ function imVieleck(ecken: Ort[], [x, y]: Ort): boolean {
 
 const istInnen = (plan: Lageplan, ort: Ort) => plan.flaechen.some((f) => f.art === 'gebaeude' && imVieleck(umriss(f), ort));
 
-/** Einheiten, Personen und verlegte Schläuche zum aktuellen Zeitpunkt. */
-function szene(z: Zustand): { figuren: Figur[]; schlaeuche: Schlauch[] } {
+interface Szene {
+  figuren: Figur[];
+  schlaeuche: Schlauch[];
+  dinge: Ding[];
+  leitern: { von: Ort; bis: Ort; drehleiter: boolean }[];
+  /** Löschfortschritt je Bereich, 0–1 */
+  geloescht: Record<string, number>;
+}
+
+/** Bereich, dessen Feuer oder Rauch ein Effekt zeigt */
+const bereichVon = (e: Lageplan['effekte'][number]) => (e.sichtbarWenn && 'bereich' in e.sichtbarWenn ? e.sichtbarWenn.bereich : undefined);
+
+/** Einheiten, Personen, Schläuche und Aufbauten zum aktuellen Zeitpunkt. */
+export function szene(z: Zustand): Szene {
   const plan = z.szenario.lageplan;
-  if (!plan) return { figuren: [], schlaeuche: [] };
+  if (!plan) return { figuren: [], schlaeuche: [], dinge: [], leitern: [], geloescht: {} };
   const stellplatz = (fz: string): Ort => plan.stellplaetze[z.fahrzeuge.findIndex((f) => f.instanzId === fz) % plan.stellplaetze.length];
   const figur = (id: string, text: string, art: Figur['art'], ort: Ort, mehr: Partial<Figur> = {}): Figur => ({ id, text, art, ort, innen: istInnen(plan, ort), ...mehr });
 
   // je Einheit zählt nur der jüngste Auftrag
   const trupps = new Map<string, Figur>();
   const schlaeuche: Schlauch[] = [];
+  const dinge = new Map<string, Ding>();
+  const leitern: Szene['leitern'] = [];
+  const geloescht: Record<string, number> = {};
+  /** Personen, die gerade herausgebracht werden */
+  const unterwegs = new Set<string>();
   for (const a of z.auftraege) {
     if (!a.einheit.length) continue;
     const id = a.einheit.join('+');
@@ -81,7 +119,9 @@ function szene(z: Zustand): { figuren: Figur[]; schlaeuche: Schlauch[] } {
     const weg = [stellplatz(z.mannschaft.find((m) => m.id === a.einheit[0])!.fahrzeug), ...ziel];
     const gesamt = laenge(weg);
     const aktion = z.szenario.aktionen.find((x) => x.id === a.aktionId)!;
-    const rettung = aktion.wirkungen.some((w) => 'status' in w && w.status === 'gerettet');
+    const arbeit = plan.arbeiten?.[`${a.aktionId}/${a.weg}`] ?? plan.arbeiten?.[a.aktionId];
+    const gerettete = aktion.wirkungen.flatMap((w) => ('status' in w && w.status === 'gerettet' ? [w.person] : []));
+    const rettung = gerettete.length > 0;
     // Hinweg; Rückweg nach Auftragsende (Rettung: schon vor Ende, damit sie mit der Person draußen ankommen)
     const zurueckAb = rettung ? Math.max(a.ende - gesamt / TEMPO, (a.start + a.ende) / 2) : a.status === 'erledigt' ? a.ende : Infinity;
     const tempo = rettung ? gesamt / Math.max(a.ende - zurueckAb, 1) : TEMPO;
@@ -92,39 +132,73 @@ function szene(z: Zustand): { figuren: Figur[]; schlaeuche: Schlauch[] } {
     const ab = a.fahrzeug ? stellplatz(a.fahrzeug) : weg[0];
     const leitung = (w: Ort[]): Ort[] => [ab, ...w.slice(1)];
     if (aktion.wasser === 'versorgung') schlaeuche.push({ weg: leitung(a.status === 'erledigt' ? weg : teil), art: 'versorgung' });
-    else if (aktion.wasser === 'verbrauch' && a.status !== 'erledigt') schlaeuche.push({ weg: leitung(teil), art: 'angriff' });
+    else if ((aktion.wasser === 'verbrauch' || a.mittel['c-rohr']) && a.status !== 'erledigt') schlaeuche.push({ weg: leitung(teil), art: 'angriff' });
+    const da = hin && strecke >= gesamt;
+    const anteil = Math.min(1, (z.zeit - a.start) / Math.max(a.ende - a.start, 1));
+    let ort = teil.at(-1)!;
+    if (arbeit) {
+      const steht = a.status === 'erledigt' || a.status === 'haelt';
+      const orte = (arbeit.orte ?? []).filter((o, i, alle) => steht || (arbeit.art === 'absichern' ? passiert(teil, o) : da && anteil >= (i + 1) / (alle.length + 1)));
+      if (steht || da || orte.length) dinge.set(`${a.aktionId}/${a.weg}`, { arbeit, bei: weg.at(-1)!, anteil: steht ? 1 : anteil, orte });
+      if (arbeit.art === 'loeschen' && (da || !hin)) for (const w of aktion.wirkungen) if ('feuer' in w && w.feuer === 0) geloescht[w.bereich] = anteil;
+      if (arbeit.leiter && a.status !== 'erledigt') {
+        const dl = aktion.wege.find((w) => w.id === a.weg)?.zusatzkraefte?.map((k) => z.fahrzeuge.find((f) => f.vorOrt && f.typ === k.fahrzeug)).find((f) => f);
+        const [fuss, kopf] = arbeit.leiter;
+        if (dl || passiert(teil, fuss)) leitern.push({ von: dl ? stellplatz(dl.instanzId) : fuss, bis: kopf, drehleiter: !!dl });
+      }
+      // Suchweg auf und ab, am Ende wieder am Ausgangspunkt
+      if (da && arbeit.art === 'suchen' && arbeit.orte && a.status === 'laeuft') {
+        const spur = [ort, ...arbeit.orte];
+        const l = laenge(spur);
+        const ankunft = a.start + gesamt / TEMPO;
+        const dauer = Math.min(zurueckAb, a.ende) - ankunft;
+        const runden = Math.max(1, Math.round((dauer * SUCHTEMPO) / (2 * l)));
+        const phase = (((z.zeit - ankunft) / Math.max(dauer, 1)) * runden) % 1;
+        ort = bis(spur, l * (1 - Math.abs(1 - 2 * phase))).at(-1)!;
+      }
+    }
+    const traegt = !hin && a.status === 'laeuft' && gerettete.some((p) => z.personen.find((x) => x.id === p)!.gerettetUm === null);
+    if (traegt) for (const p of gerettete) unterwegs.add(p);
+    const verb = arbeit && (arbeit.text ?? TAT[arbeit.art]);
+    const tat = traegt ? 'bringt Person in Sicherheit' : !hin ? 'kommt zurück'
+      : arbeit?.art === 'absichern' ? verb : !da ? 'geht vor' : a.status === 'haelt' && arbeit?.art === 'loeschen' ? 'löscht nach' : verb;
     if (strecke <= 0 && a.status === 'erledigt') trupps.delete(id);
     else {
-      trupps.set(id, figur(id, einheitName(z, a.einheit), 'trupp', teil.at(-1)!, {
+      trupps.set(id, figur(id, einheitName(z, a.einheit), 'trupp', ort, {
+        tat,
+        traegt,
+        arbeit: da ? arbeit : undefined,
+        haelt: a.status === 'haelt',
+        brennt: aktion.wirkungen.some((w) => 'feuer' in w && w.feuer === 0 && z.bereiche.some((b) => b.id === w.bereich && b.feuer > 0)
+          && !plan.effekte.some((e) => e.art === 'feuer' && bereichVon(e) === w.bereich && arbeit?.ziel && abstand(e.ort, arbeit.ziel) < 4)),
+
         laeuft: strecke > 0 && (hin ? strecke < gesamt : true),
-        fortschritt: a.status === 'laeuft' ? Math.min(1, (z.zeit - a.start) / Math.max(a.ende - a.start, 1)) : undefined,
+        fortschritt: a.status === 'laeuft' ? anteil : undefined,
         pa: 'pa' in a.mittel,
-        keller: !!plan.keller?.aktionen.includes(a.aktionId) && istInnen(plan, teil.at(-1)!),
+        keller: !!plan.keller?.aktionen.includes(a.aktionId) && istInnen(plan, ort),
       }));
     }
   }
 
   const aus = [...trupps.values()];
   if (z.sicherheitstrupp && !z.sicherheitstrupp.ids.some((i) => z.mannschaft.find((m) => m.id === i)?.aufgabe.art === 'einsatz')) {
-    aus.push(figur('sicherung', `Sicherung: ${z.sicherheitstrupp.name}`, 'sicherung', plan.punkte[z.szenario.sicherheitstrupp!.punkt], { pa: true }));
+    aus.push(figur('sicherung', `Sicherung: ${z.sicherheitstrupp.name}`, 'sicherung', plan.punkte[z.szenario.sicherheitstrupp!.punkt], { pa: true, tat: 'steht bereit' }));
   }
   for (const p of z.szenario.personen) {
     const st = z.personen.find((x) => x.id === p.id)!;
     const punkt = personMarker(st, p)?.punkt;
     // nur, was der Gruppenführer schon weiß: gerettet oder am besuchten Standort gesehen
-    if (!punkt || !st.aktiv || st.status === 'verborgen' || st.status === 'uebergeben') continue;
+    if (!punkt || !st.aktiv || st.status === 'verborgen' || st.status === 'uebergeben' || unterwegs.has(p.id)) continue;
     if (st.status !== 'gerettet' && !z.besucht.includes(punkt)) continue;
-    aus.push(figur(p.id, p.name, 'person', plan.punkte[punkt]));
+    const betreuer = z.mannschaft.find((m) => m.aufgabe.art === 'betreuung' && m.aufgabe.personIds.includes(p.id));
+    aus.push(figur(p.id, p.name, 'person', plan.punkte[punkt], { betreut: !!betreuer, tat: betreuer && `${mitgliedName(z, betreuer.id)} betreut` }));
   }
-  return { figuren: aus, schlaeuche };
+  return { figuren: aus, schlaeuche, dinge: [...dinge.values()], leitern, geloescht };
 }
 
 export const figuren = (z: Zustand): Figur[] => szene(z).figuren;
 
 // ---------- Zeichnen ----------
-
-const rechteck = (x: number, y: number, b: number, h: number, fill: string, mehr = '') => `<rect x="${x}" y="${y}" width="${b}" height="${h}" fill="${fill}" ${mehr}/>`;
-const kreis = (x: number, y: number, r: number, fill: string, mehr = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${mehr}/>`;
 
 const vieleck = (ecken: Ort[], fill: string, mehr = '') => `<polygon points="${ecken.join(' ')}" fill="${fill}" ${mehr}/>`;
 
@@ -170,6 +244,14 @@ function objekt(o: Lageplan['objekte'][number]): string {
       return g(rechteck(-1.6, -0.5, 3.2, 1.2, '#7c8794', 'stroke="#2b3038" stroke-width=".25"') + rechteck(-0.3, -0.3, 0.6, 0.8, '#facc15'));
     case 'wandhydrant':
       return g(rechteck(-0.45, -1.5, 0.9, 3, '#dc2626', 'stroke="#7f1d1d" stroke-width=".2"'));
+    case 'stamm': {
+      // umgestürzter Baum: Stamm mit Krone am Ende
+      const l = o.breite ?? 20;
+      return g(rechteck(-l / 2, -0.4, l, 2, '#000', 'opacity=".35"') + rechteck(-l / 2, -0.9, l, 1.8, '#6b4a2b', 'rx=".6" stroke="#2f1f10" stroke-width=".25"')
+        + kreis(-l / 2, 0, 1.6, '#4a3320') + [[0, 0, 3.4], [2.4, -2.4, 2.6], [2.6, 2.3, 2.7], [4.6, 0, 2.6]].map(([dx, dy, r], i) => kreis(l / 2 - 1 + dx, dy, r, ['#24512f', '#2f6a3b', '#2a5d35', '#3d8049'][i], 'opacity=".92"')).join(''));
+    }
+    case 'stammteile':
+      return g([[-3, 0.2, 8], [0, -0.6, -12], [2.8, 0.5, 20], [-1.4, 2.4, 4], [1.6, 2.6, -8]].map(([x, y, w]) => `<g transform="translate(${x} ${y}) rotate(${w})">${rechteck(-1.2, -0.8, 2.4, 1.6, '#6b4a2b', 'rx=".3" stroke="#2f1f10" stroke-width=".2"')}${rechteck(0.9, -0.7, 0.4, 1.4, '#d8b483')}</g>`).join(''));
     case 'sammelplatz':
       return g(rechteck(-1.8, -1.8, 3.6, 3.6, '#15803d', 'rx=".4" stroke="#fff" stroke-width=".3"') + '<text y=".65" fill="#fff" font-size="1.8">SP</text>');
   }
@@ -224,32 +306,60 @@ function figurBild(f: Figur): string {
   const ring = `<ellipse rx="${f.art === 'person' ? 2.1 : 3.3}" ry="2.2" fill="none" stroke="${FARBE[f.art]}" stroke-width=".3" opacity=".9"/>`;
   if (f.art === 'person') {
     return schatten + ring + kreis(0, 0, 2.2, 'none', `class="ds-puls" stroke="${FARBE.person}" stroke-width=".3"`)
-      + `<ellipse rx="1.3" ry=".9" cy=".3" fill="#16a34a" stroke="#05070b" stroke-width=".2"/>${kreis(0, -0.2, 0.75, '#f1c9a5', 'stroke="#05070b" stroke-width=".18"')}`;
+      + `<ellipse rx="1.3" ry=".9" cy=".3" fill="#16a34a" stroke="#05070b" stroke-width=".2"/>${kreis(0, -0.2, 0.75, '#f1c9a5', 'stroke="#05070b" stroke-width=".18"')}${f.betreut ? mann(2.6, '#e9f542', false) : ''}`;
   }
   const helm = f.art === 'sicherung' ? '#60a5fa' : '#e9f542';
-  return schatten + ring + mann(-1.35, helm, !!f.pa) + mann(1.35, helm, !!f.pa);
+  // gerettete Person liegt zwischen den beiden
+  const trage = f.traegt ? rechteck(-1, -2.6, 2, 5, '#f97316', 'rx=".5" stroke="#05070b" stroke-width=".2"') + `<ellipse cy=".5" rx=".7" ry="1.6" fill="#16a34a"/>${kreis(0, -1.5, 0.65, '#f1c9a5', 'stroke="#05070b" stroke-width=".18"')}` : '';
+  const seite = f.traegt ? 2.1 : 1.35;
+  return schatten + ring + trage + mann(-seite, helm, !!f.pa) + mann(seite, helm, !!f.pa);
 }
 
-const schildBreite = (text: string) => text.length * 0.92 + 2;
+const schildBreite = (f: Figur) => Math.max(f.text.length * 0.92, (f.tat?.length ?? 0) * 0.76) + 2;
+const schildHoehe = (f: Figur) => (f.tat ? 4.4 : 2.5);
 
-function schild(f: Figur, y: number): string {
-  const b = schildBreite(f.text);
-  return `<g class="ds-schild" transform="translate(0 ${y})"><rect x="${-b / 2}" y="-1.6" width="${b}" height="2.5" rx=".6" stroke="${FARBE[f.art]}"/>
-    <text y=".2">${esc(f.text)}</text>
-    ${f.fortschritt === undefined ? '' : rechteck(-b / 2, 1.1, b, 0.55, '#0b0e14') + rechteck(-b / 2, 1.1, b * f.fortschritt, 0.55, FARBE[f.art])}</g>`;
+function schild(f: Figur, x: number, y: number): string {
+  const b = schildBreite(f);
+  const h = schildHoehe(f);
+  return `<g class="ds-schild" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect x="${-b / 2}" y="-1.6" width="${b}" height="${h}" rx=".6" stroke="${FARBE[f.art]}"/>
+    <text y=".2">${esc(f.text)}</text>${f.tat ? `<text class="ds-tat" y="2.1" style="fill:${FARBE[f.art]}">${esc(f.tat)}</text>` : ''}
+    ${f.fortschritt === undefined ? '' : rechteck(-b / 2, h - 1.4, b, 0.55, '#0b0e14') + rechteck(-b / 2, h - 1.4, b * f.fortschritt, 0.55, FARBE[f.art])}</g>`;
+}
+
+interface Kasten {
+  x: number;
+  y: number;
+  b: number;
+  h: number;
+}
+const ueberlappung = (a: Kasten, b: Kasten) => Math.max(0, Math.min(a.x + a.b, b.x + b.b) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+
+/** Platz fürs Schild rund um die Figur: im Bild, möglichst ohne andere Schilder, Figuren und Einsatzstellen zu verdecken. */
+function schildPlatz([x, y]: Ort, b: number, h: number, schilder: Kasten[], frei: Kasten[]): Kasten {
+  let beste: Kasten | undefined;
+  let kosten = Infinity;
+  const oben = y - 3.6 - h;
+  for (const [i, [mx, ky]] of ([[x, oben], [x, y + 2.8], [x - b / 2, oben], [x + b / 2, oben], [x - b / 2, y + 2.8], [x + b / 2, y + 2.8], [x + b / 2 + 4, y - h / 2], [x - b / 2 - 4, y - h / 2],
+    [x, oben - 5], [x, y + 7.8], [x, oben - 10], [x, y + 12.8]] as Ort[]).entries()) {
+    const k = { x: Math.max(0.5, Math.min(99.5 - b, mx - b / 2)), y: Math.max(0.5, Math.min(59.5 - h, ky)), b, h };
+    const wert = i * 0.6 + schilder.reduce((s, o) => s + 4 * ueberlappung(k, o), 0) + frei.reduce((s, o) => s + ueberlappung(k, o), 0);
+    if (wert < kosten) [beste, kosten] = [k, wert];
+  }
+  return beste!;
 }
 
 function effekt(e: Lageplan['effekte'][number]): string {
-  const [x, y] = e.ort;
+  // Lage und Größe setzt die Karte je nach Feuer- und Rauchstufe
   if (e.art === 'feuer') {
-    return `<g transform="translate(${x} ${y})">${kreis(0, 0, 6, 'url(#ds-glut)')}${[-2, 0, 2].map((dx, i) =>
+    return `<g class="ds-effekt">${kreis(0, 0, 6, 'url(#ds-glut)')}${[-2, 0, 2].map((dx, i) =>
       `<g transform="translate(${dx} 0)"><path class="ds-flamme" style="animation-delay:${-i * 0.17}s" d="M0-2.6C1.4-1 1.7.2 1 1.2 .4 2-.4 2-1 1.2-1.7.2-.9-.8 0-2.6Z" fill="#f97316"/><path class="ds-flamme" d="M0-.9C.8 0 .8.7.4 1.2-.1 1.6-.7 1.2-.6.5Z" fill="#fde047"/></g>`).join('')}</g>`;
   }
-  return `<g transform="translate(${x} ${y})">${[0, 1, 2, 3, 4].map((i) => kreis((i % 2) - 0.5, 0, 2.6, 'url(#ds-rauch)', `class="ds-qualm" style="animation-delay:${-i * 0.8}s"`)).join('')}</g>`;
+  return `<g class="ds-effekt">${[0, 1, 2, 3, 4].map((i) => kreis((i % 2) - 0.5, 0, 2.6, 'url(#ds-rauch)', `class="ds-qualm" style="animation-delay:${-i * 0.8}s"`)).join('')}</g>`;
 }
 
 const muster = (id: string, grund: string, inhalt: string, g = 6) => `<pattern id="ds-${id}" width="${g}" height="${g}" patternUnits="userSpaceOnUse">${rechteck(0, 0, g, g, grund)}${inhalt}</pattern>`;
 const DEFS = `<defs>
+  ${ARBEIT_DEFS}
   ${muster('strasse', '#3a3f47', kreis(1, 2, 0.18, '#4b515b') + kreis(4, 4.5, 0.22, '#30343b') + kreis(5, 1, 0.12, '#565d68'))}
   ${muster('rasen', '#3f6b3a', `<path d="M1 2l.3-.9.3.9M4 5l.3-.9.3.9M5 1.6l.2-.6.2.6" stroke="#5c8f4c" stroke-width=".2" fill="none"/>` + kreis(2.5, 4, 0.5, '#365e33'))}
   ${muster('weg', '#6f747c', `<path d="M0 3H6M3 0V3M0 0H6M1 3V6" stroke="#5b6068" stroke-width=".18"/>`)}
@@ -273,8 +383,8 @@ export function erstelleDraufsicht(el: HTMLElement, start: Zustand): (z: Zustand
     + (plan.beschriftungen ?? []).map((t) => `<text class="ds-ortstext" x="${t.ort[0]}" y="${t.ort[1]}">${esc(t.text)}</text>`).join('');
   el.innerHTML = `<svg viewBox="0 0 100 60" role="img" aria-label="Draufsicht der Einsatzstelle">${DEFS}
     ${boden}${waende}${plan.objekte.filter((o) => o.innen).map(objekt).join('')}<g data-daecher>${haus.map(dach).join('')}</g>
-    <g class="ds-keller">${plan.keller ? kellerBild(plan) : ''}</g>${aussen}${(plan.linien ?? []).map(linie).join('')}${plan.objekte.filter((o) => !o.innen).map(objekt).join('')}<g class="ds-oben">${texte}</g>
-    <g data-hier></g><g data-schlaeuche></g><g data-fahrzeuge></g><g data-figuren></g><g data-effekte></g><g data-schilder></g>
+    <g class="ds-keller">${plan.keller ? kellerBild(plan) : ''}</g>${aussen}${(plan.linien ?? []).map(linie).join('')}${plan.objekte.filter((o) => !o.innen && !o.sichtbarWenn).map(objekt).join('')}<g data-wechsel></g><g class="ds-oben">${texte}</g>
+    <g data-hier></g><g data-dinge></g><g data-schlaeuche></g><g data-fahrzeuge></g><g data-leitern></g><g data-figuren></g><g data-effekte></g><g data-arbeit></g><g data-schilder></g>
     <rect x="-60" y="-40" width="220" height="140" fill="url(#ds-vignette)" pointer-events="none"/></svg>${plan.keller
       ? '<div class="ds-ebenen" role="group" aria-label="Geschoss"><button type="button" class="knopf leise klein" data-ebene="eg" aria-pressed="true">EG</button><button type="button" class="knopf leise klein" data-ebene="keller" aria-pressed="false">Keller</button></div>'
       : ''}`;
@@ -300,14 +410,26 @@ export function erstelleDraufsicht(el: HTMLElement, start: Zustand): (z: Zustand
       if (!f.vorOrt) return '';
       const [x, y] = plan.stellplaetze[i % plan.stellplaetze.length];
       return `<g transform="translate(${x} ${y})">${fahrzeugBild(f.typ)}<g class="ds-schild" transform="translate(0 6)"><rect x="-5.5" y="-1.6" width="11" height="2.3" rx=".6" stroke="#ef4444"/><text y="0">${esc(fahrzeugName(z, f))}</text></g></g>`;
-    }).join('') + z.externe.filter((e) => e.vorOrt).map((e, i) => `<g transform="translate(${88 - i * 13} 57)">${fahrzeugBild(e.typ)}</g>`).join(''));
+    }).join('') + z.externe.filter((e) => e.vorOrt).map((e, i) => {
+      const [x, y] = plan.rettungsmittel?.[i] ?? [88 - i * 13, 57];
+      return `<g transform="translate(${x} ${y})">${fahrzeugBild(e.typ)}</g>`;
+    }).join(''));
 
     const l = lage(z);
-    setze(teil('effekte'), plan.effekte.filter((e) => !e.sichtbarWenn || pruefe(e.sichtbarWenn, l)).map(effekt).join(''));
+    const s = szene(z);
+    const effekte = plan.effekte.filter((e) => !e.sichtbarWenn || pruefe(e.sichtbarWenn, l));
+    setze(teil('effekte'), effekte.map(effekt).join(''));
+    effekte.forEach((e, i) => {
+      const b = z.bereiche.find((x) => x.id === bereichVon(e));
+      const gross = (b ? 0.55 + 0.2 * b[e.art] : 1) * (e.art === 'feuer' && b ? 1 - 0.65 * (s.geloescht[b.id] ?? 0) : 1);
+      (teil('effekte').children[i] as SVGGElement).style.transform = `translate(${e.ort[0]}px, ${e.ort[1]}px) scale(${gross.toFixed(2)})`;
+    });
+    setze(teil('wechsel'), plan.objekte.filter((o) => o.sichtbarWenn && pruefe(o.sichtbarWenn, l)).map(objekt).join(''));
+    setze(teil('dinge'), s.dinge.map(dingBild).join(''));
+    setze(teil('leitern'), s.leitern.map((x) => leiterBild([x.von, x.bis], x.drehleiter)).join(''));
     const [hx, hy] = plan.punkte[z.standort];
     setze(teil('hier'), `<g transform="translate(${hx} ${hy})">${kreis(0, 0, 2.6, 'none', 'class="ds-hier"')}${kreis(0, 0, 0.6, '#fff')}</g>`);
 
-    const s = szene(z);
     setze(teil('schlaeuche'), s.schlaeuche.map((h) => {
       // Schlauch leicht geschlängelt und neben dem Laufweg
       const punkte = h.weg.map(([x, y]) => `${(x + (h.art === 'angriff' ? 0.8 : -0.8)).toFixed(1)},${(y + 0.9).toFixed(1)}`).join(' ');
@@ -317,9 +439,17 @@ export function erstelleDraufsicht(el: HTMLElement, start: Zustand): (z: Zustand
 
     svg.classList.toggle('ds-innen', s.figuren.some((f) => f.art === 'trupp' && f.innen));
     const da = new Set<string>();
+    // Figuren nebeneinander, damit keine die andere verdeckt
     const orte: Ort[] = [];
-    const schilder: { x: number; y: number; b: number }[] = [];
     for (const f of s.figuren) {
+      let [x] = f.ort;
+      while (orte.some(([ox, oy]) => Math.abs(ox - x) < 5 && Math.abs(oy - f.ort[1]) < 3)) x += 5.5;
+      orte.push([x, f.ort[1]]);
+    }
+    const freiHalten: Kasten[] = [...orte, ...s.figuren.flatMap((f) => [...(f.arbeit?.ziel ? [f.arbeit.ziel] : []), ...(f.arbeit?.leiter ?? [])])].map(([x, y]) => ({ x: x - 3, y: y - 2.2, b: 6, h: 4.4 }));
+    const schilder: Kasten[] = [];
+    const arbeiten: string[] = [];
+    for (const [i, f] of s.figuren.entries()) {
       da.add(f.id);
       let k = knoten.get(f.id);
       if (!k) {
@@ -330,16 +460,11 @@ export function erstelleDraufsicht(el: HTMLElement, start: Zustand): (z: Zustand
         teil('schilder').append(k.schild);
         knoten.set(f.id, k);
       }
-      // Figuren nebeneinander, Schilder übereinander, bis nichts mehr überlappt
-      let [x] = f.ort;
-      const y = f.ort[1];
-      while (orte.some(([ox, oy]) => Math.abs(ox - x) < 5 && Math.abs(oy - y) < 3)) x += 5.5;
-      orte.push([x, y]);
-      const b = schildBreite(f.text);
-      // zuerst über, sonst unter der Figur, erst dann weiter oben
-      const frei = (py: number) => !schilder.some((o) => Math.abs(o.x - x) < (o.b + b) / 2 && Math.abs(o.y - py) < 3.2);
-      const sy = [y - 4.6, y + 4.4, y - 7.9, y + 7.7, y - 11.2].find(frei) ?? y - 4.6;
-      schilder.push({ x, y: sy, b });
+      const [x, y] = orte[i];
+      const b = schildBreite(f);
+      const platz = schildPlatz([x, y], b, schildHoehe(f), schilder, freiHalten);
+      schilder.push(platz);
+      if (f.arbeit) arbeiten.push(`<g class="${f.keller ? 'ds-im-keller' : f.innen ? 'ds-im-eg' : ''}">${arbeitBild(f.arbeit, [x, y], f.fortschritt ?? 1, !!f.haelt, !!f.brennt)}</g>`);
       k.figur.style.transform = k.schild.style.transform = `translate(${x}px, ${y}px)`;
       k.figur.classList.toggle('ds-laeuft', !!f.laeuft);
       // für die Anzeige des jeweils anderen Geschosses
@@ -348,8 +473,9 @@ export function erstelleDraufsicht(el: HTMLElement, start: Zustand): (z: Zustand
         e.classList.toggle('ds-im-eg', !f.keller && f.innen);
       }
       setze(k.figur, figurBild(f));
-      setze(k.schild, schild(f, sy - y));
+      setze(k.schild, schild(f, platz.x + b / 2 - x, platz.y + 1.6 - y));
     }
+    setze(teil('arbeit'), arbeiten.join(''));
     for (const [id, k] of knoten) if (!da.has(id)) {
       k.figur.remove();
       k.schild.remove();
