@@ -95,6 +95,7 @@ export type Ereignis = { t: number } & (
   | { art: 'denkpause'; an: boolean }
   | { art: 'erkundung'; punktId: string }
   | { art: 'ansprechen'; personId: string }
+  | { art: 'untersuchen'; hinweisId: string }
   | { art: 'ende'; grund: EndeGrund }
 );
 
@@ -110,6 +111,8 @@ export interface Zustand {
   denkpausen: { von: number; bis: number }[];
   standort: string;
   besucht: string[];
+  /** ids der untersuchten Hinweise */
+  untersucht: string[];
   fahrzeuge: FahrzeugInstanz[];
   mannschaft: Mitglied[];
   mittel: Record<string, { gesamt: number; gebunden: number }>;
@@ -213,6 +216,7 @@ export function starte(szenario: Szenario, fz: FahrzeugDaten, wahl: Wahl, wurf: 
     denkpausen: [],
     standort: start.id,
     besucht: [start.id],
+    untersucht: [],
     fahrzeuge: [],
     mannschaft: [],
     mittel: {},

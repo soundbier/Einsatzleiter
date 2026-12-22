@@ -118,6 +118,15 @@ export interface Person {
   aussagen: { text: string; wichtig: boolean }[];
 }
 
+/** Anklickbares Detail an einem Standort; `befund` erscheint beim Untersuchen. */
+export interface Hinweis extends Marker {
+  id: string;
+  name: string;
+  befund: string;
+  wichtig: boolean;
+  sichtbarWenn?: Bedingung;
+}
+
 /** Kraft, die bei einem Weg automatisch mitgebunden wird (z. B. Maschinist der Drehleiter). */
 export interface Zusatzkraft {
   fahrzeug: string;
@@ -198,6 +207,7 @@ export interface Szenario {
   bereiche: Bereich[];
   overlays: Overlay[];
   personen: Person[];
+  hinweise?: Hinweis[];
   aktionen: Aktion[];
   regeln: Regel[];
   kraefte: Kraefte;

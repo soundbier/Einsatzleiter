@@ -299,6 +299,21 @@ export function pruefeSzenario(d: unknown, fz: FahrzeugDaten, dateien?: Set<stri
     if (o.sichtbarWenn !== null) pruefeBedingung(p, o.sichtbarWenn, `${pf}.sichtbarWenn`, r);
   });
 
+  // Hinweise
+  if (d.hinweise !== undefined) {
+    p.eindeutig(p.liste(d, 'hinweise', '').map((h, i) => {
+      const pf = `hinweise[${i}]`;
+      if (!p.obj(h, pf)) return undefined;
+      p.ref(h.punkt, r.punkte, `${pf}.punkt`, 'Punkt');
+      p.str(h, 'name', pf);
+      p.str(h, 'befund', pf);
+      p.bool(h, 'wichtig', pf);
+      pruefeBlick(p, h, pf);
+      if (h.sichtbarWenn !== undefined) pruefeBedingung(p, h.sichtbarWenn, `${pf}.sichtbarWenn`, r);
+      return p.str(h, 'id', pf);
+    }), 'hinweise');
+  }
+
   // Personen
   p.liste(d, 'personen', '').forEach((ps, i) => {
     const pf = `personen[${i}]`;

@@ -21,6 +21,7 @@ export type Befehl =
   | { art: 'zurueckziehen'; mitglied: string }
   | { art: 'gehe'; punktId: string }
   | { art: 'ansprechen'; personId: string }
+  | { art: 'untersuchen'; hinweisId: string }
   | { art: 'abbruch' };
 
 const mittelNamen = (z: Zustand, ids: string[]) => ids.map((m) => z.fz.mittel[m] ?? m);
@@ -242,6 +243,12 @@ export function personenAmStandort(z: Zustand) {
   });
 }
 
+/** Hinweise am aktuellen Standort, deren Bedingung erfüllt ist. */
+export function hinweiseAmStandort(z: Zustand) {
+  const l = lage(z);
+  return (z.szenario.hinweise ?? []).filter((h) => h.punkt === z.standort && (!h.sichtbarWenn || pruefe(h.sichtbarWenn, l)));
+}
+
 export function befehl(alt: Zustand, b: Befehl): Zustand {
   if (alt.beendet) return alt;
   const z = kopie(alt);
@@ -352,6 +359,12 @@ export function befehl(alt: Zustand, b: Befehl): Zustand {
       const p = z.personen.find((x) => x.id === b.personId)!;
       if (!p.angesprochen) protokolliere(z, { art: 'ansprechen', personId: p.id });
       p.angesprochen = true;
+      break;
+    }
+    case 'untersuchen': {
+      if (!hinweiseAmStandort(z).some((h) => h.id === b.hinweisId) || z.untersucht.includes(b.hinweisId)) break;
+      z.untersucht.push(b.hinweisId);
+      protokolliere(z, { art: 'untersuchen', hinweisId: b.hinweisId });
       break;
     }
     case 'abbruch':
