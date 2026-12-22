@@ -629,8 +629,16 @@ kbd {
 .ansicht { position: absolute; top: var(--abstand-3); right: var(--abstand-3); z-index: 190; background: var(--flaeche); }
 .draufsicht text { font-family: var(--schrift); font-weight: 700; text-anchor: middle; pointer-events: none; }
 .ds-ortstext { fill: #fff; opacity: 0.45; font-size: 1.7px; letter-spacing: 0.25px; text-transform: uppercase; }
-.ds-schild rect { fill: #0b0e14; opacity: 0.88; stroke-width: 0.25; }
+.ds-schild > rect:first-child { fill: #0b0e14; opacity: 0.88; stroke-width: 0.25; }
 .ds-schild text { fill: #fff; font-size: 1.6px; }
+.ds-schild .ds-tat { font-size: 1.3px; }
+.ds-effekt { transition: transform 600ms linear; }
+.ds-strahl { stroke-dasharray: 1.6 0.7; animation: ds-strahl 0.25s linear infinite; }
+.ds-funke { animation: ds-funke 0.5s ease-out infinite; }
+.ds-suche { animation: ds-suche 2.4s ease-in-out infinite alternate; }
+.ds-schere { animation: ds-schere 0.8s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: left center; }
+.ds-wehen { animation: ds-wehen 1s linear infinite; }
+.ds-blitz { animation: ds-blink 1s steps(1) infinite; }
 .ds-dach { transition: opacity 600ms; }
 .ds-innen .ds-dach { opacity: 0.12; }
 .ds-keller { display: none; }
@@ -649,6 +657,11 @@ kbd {
 .ds-qualm { animation: ds-qualm 4s linear infinite; transform-box: fill-box; transform-origin: center; }
 .ds-flamme { animation: ds-flamme 0.45s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
 .ds-hier { fill: none; stroke: #fff; stroke-width: 0.35; stroke-dasharray: 1.4 1; animation: ds-dreh 6s linear infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes ds-strahl { to { stroke-dashoffset: -2.3; } }
+@keyframes ds-funke { from { stroke-dasharray: 0 0.4 0.6 9; opacity: 1; } to { stroke-dasharray: 0 1.2 0.4 9; opacity: 0; } }
+@keyframes ds-suche { from { transform: rotate(-55deg); } to { transform: rotate(55deg); } }
+@keyframes ds-schere { from { transform: scaleY(0.4); } to { transform: scaleY(1.4); } }
+@keyframes ds-wehen { 0% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes ds-gang { from { transform: translateX(-0.35px); } to { transform: translateX(0.35px); } }
 @keyframes ds-puls { from { transform: scale(0.6); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
 @keyframes ds-blink { 0% { opacity: 1; } 50% { opacity: 0.15; } }

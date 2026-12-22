@@ -1426,11 +1426,11 @@
         49
       ],
       [
-        -6,
-        49
+        58,
+        50
       ],
       [
-        100,
+        108,
         49
       ]
     ],
@@ -1493,8 +1493,24 @@
       ],
       "absichern": [
         [
-          10,
-          46
+          4.7,
+          54.8
+        ],
+        [
+          1.5,
+          43.2
+        ],
+        [
+          4.7,
+          54.8
+        ],
+        [
+          98.5,
+          54.8
+        ],
+        [
+          95.3,
+          43.2
         ]
       ],
       "nachkontrolle": [
@@ -1509,6 +1525,113 @@
           39
         ]
       ]
+    },
+    "arbeiten": {
+      "loeschen": {
+        "art": "loeschen",
+        "ziel": [
+          60,
+          27
+        ]
+      },
+      "riegel": {
+        "art": "riegel",
+        "ziel": [
+          71,
+          24
+        ]
+      },
+      "brand_carport": {
+        "art": "loeschen",
+        "ziel": [
+          72,
+          24
+        ]
+      },
+      "raeumen": {
+        "art": "raeumen",
+        "ziel": [
+          34,
+          20
+        ]
+      },
+      "versorgen": {
+        "art": "retten",
+        "text": "versorgt Verletzten"
+      },
+      "wasser": {
+        "art": "hydrant"
+      },
+      "absichern": {
+        "art": "absichern",
+        "orte": [
+          [
+            1.5,
+            43.2
+          ],
+          [
+            2.3,
+            46.1
+          ],
+          [
+            3.1,
+            49.0
+          ],
+          [
+            3.9,
+            51.9
+          ],
+          [
+            4.7,
+            54.8
+          ],
+          [
+            98.5,
+            54.8
+          ],
+          [
+            97.7,
+            51.9
+          ],
+          [
+            96.9,
+            49.0
+          ],
+          [
+            96.1,
+            46.1
+          ],
+          [
+            95.3,
+            43.2
+          ]
+        ]
+      },
+      "nachkontrolle": {
+        "art": "suchen",
+        "ziel": [
+          60,
+          28
+        ],
+        "orte": [
+          [
+            64.5,
+            34
+          ],
+          [
+            65,
+            24
+          ]
+        ],
+        "text": "kontrolliert mit Wärmebildkamera"
+      },
+      "betriebsstoffe": {
+        "art": "binden",
+        "ziel": [
+          60,
+          36
+        ]
+      }
     }
   }
 }
