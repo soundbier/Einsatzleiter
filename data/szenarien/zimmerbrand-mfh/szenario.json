@@ -118,7 +118,8 @@
           }
         }
       ]
-    }
+    },
+    {"id": "treppe_person", "werte": [{"id": "nein", "gewicht": 7}, {"id": "ja", "gewicht": 3, "beschreibung": "Ein Bewohner ist im Treppenraum zusammengebrochen, niemand hat ihn gemeldet."}]}
   ],
   "lageplan": {
     "flaechen": [
@@ -172,6 +173,9 @@
     },
     "stellplaetze": [[31, 48.5], [53, 48.5], [75, 48.5], [10, 48.5], [95, 50]],
     "wege": {
+      "suche_treppenraum": [[50, 40], [50, 27]],
+      "suche_2og_rechts": [[50, 40], [50, 27], [62, 31]],
+      "suche_3og": [[50, 40], [50, 27], [42, 20]],
       "wasser_hydrant": {"$je": "hydrant", "ok": [[20, 41]], "zugeparkt": [[11, 45], [7, 19]]},
       "mr_whg/treppenraum": [[50, 40], [50, 27], [34, 20]],
       "mr_whg/steckleiter": [[34, 40], [34, 36], [34, 24]],
@@ -608,7 +612,8 @@
           "wichtig": true
         }
       ]
-    }
+    },
+    {"nurWenn": {"treppe_person": "ja"}, "id": "treppe", "name": "Bewohner im Treppenraum", "art": "betroffener", "status": "verborgen", "zustand": "leicht", "betreubar": true, "markerNachRettung": {"punkt": "vorne", "yaw": -1.13, "pitch": -0.9}, "aussagen": [{"text": "Ich wollte runter, dann wurde mir schwarz vor Augen.", "wichtig": true}]}
   ],
   "aktionen": [
     {
@@ -1080,7 +1085,10 @@
       "rueckmeldung": "Bewohnerin aus der Wohnung 3. OG links gerettet und im Freien.",
       "nachEnde": "frei",
       "knopf": "Menschenrettung Wohnung 3. OG links"
-    }
+    },
+    {"id": "suche_treppenraum", "auftrag": "Personensuche", "ziel": "Treppenraum", "einheit": "trupp", "standardEinheit": "schlauchtrupp", "mittel": {"erforderlich": ["pa"], "optionen": ["pa", "wbk", "c-rohr", "fluchthaube"]}, "innenangriff": true, "wege": [{"id": "treppenraum", "label": "über den Hauseingang", "dauer": 150}], "standardWeg": "treppenraum", "voraussetzung": null, "rueckmeldungWennNicht": null, "wirkungen": [{"nurWenn": {"treppe_person": "ja"}, "person": "treppe", "status": "gerettet"}], "rueckmeldung": {"$je": "treppe_person", "nein": "Treppenraum bis oben abgesucht, keine Person gefunden.", "ja": "Bewusstlose Person zwischen 2. und 3. OG gefunden und ins Freie gebracht."}, "nachEnde": "frei", "knopf": "Personensuche Treppenraum"},
+    {"id": "suche_2og_rechts", "auftrag": "Personensuche", "ziel": "Wohnung 2. OG rechts", "einheit": "trupp", "standardEinheit": "schlauchtrupp", "mittel": {"erforderlich": ["pa"], "optionen": ["pa", "wbk", "c-rohr", "fluchthaube"]}, "innenangriff": true, "wege": [{"id": "treppenraum", "label": "über den Treppenraum", "dauer": 150}], "standardWeg": "treppenraum", "voraussetzung": null, "rueckmeldungWennNicht": null, "wirkungen": [], "rueckmeldung": "Wohnung 2. OG rechts abgesucht, niemand da.", "nachEnde": "frei", "knopf": "Personensuche Wohnung 2. OG rechts"},
+    {"id": "suche_3og", "auftrag": "Personensuche", "ziel": "Wohnung 3. OG links", "einheit": "trupp", "standardEinheit": "schlauchtrupp", "mittel": {"erforderlich": ["pa"], "optionen": ["pa", "wbk", "c-rohr", "fluchthaube"]}, "innenangriff": true, "wege": [{"id": "treppenraum", "label": "über den Treppenraum", "dauer": 180}], "standardWeg": "treppenraum", "voraussetzung": {"nicht": {"person": "oben", "aktiv": true}}, "rueckmeldungWennNicht": "In der Wohnung wartet eine Person – Menschenrettung befehlen.", "wirkungen": [], "rueckmeldung": "Wohnung 3. OG links abgesucht, niemand da.", "nachEnde": "frei", "knopf": "Personensuche Wohnung 3. OG links"}
   ],
   "regeln": [
     {
@@ -1335,7 +1343,8 @@
         }
       ],
       "grund": "Ohne Brandbekämpfung breitet sich das Feuer in der Wohnung 2. OG rechts aus."
-    }
+    },
+    {"nurWenn": {"treppe_person": "ja"}, "id": "r_treppe", "wenn": {"nicht": {"person": "treppe", "status": "gerettet"}}, "nachSekunden": 420, "wirkungen": [{"person": "treppe", "zustandStufe": 1}], "grund": "Person unentdeckt im verrauchten Treppenraum."}
   ],
   "kraefte": {
     "alarmiert": [
