@@ -319,10 +319,10 @@
       "art": "rauch",
       "text": "Dunkler Rauch aus dem Fenster 2. OG links",
       "bild": "overlays/rauch.png",
-      "breite": 360,
-      "hoehe": 270,
-      "yaw": -0.8,
-      "pitch": 0.53,
+      "breite": 480,
+      "hoehe": 360,
+      "yaw": -0.18,
+      "pitch": 0.57,
       "sichtbarWenn": {
         "bereich": "whg",
         "rauchMindestens": 1
@@ -333,10 +333,10 @@
       "art": "feuer",
       "text": "Flammenschein hinter dem Fenster 2. OG links",
       "bild": "overlays/feuer.png",
-      "breite": 110,
-      "hoehe": 110,
-      "yaw": -0.8,
-      "pitch": 0.4,
+      "breite": 117,
+      "hoehe": 130,
+      "yaw": -0.26,
+      "pitch": 0.39,
       "sichtbarWenn": {
         "bereich": "whg",
         "feuerMindestens": 2
@@ -350,7 +350,7 @@
       "breite": 1400,
       "hoehe": 600,
       "yaw": 0,
-      "pitch": 0.75,
+      "pitch": 0.6,
       "sichtbarWenn": {
         "bereich": "treppenraum",
         "rauchMindestens": 1
@@ -375,10 +375,10 @@
       "art": "rauch",
       "text": "Rauch aus dem Küchenfenster 2. OG links",
       "bild": "overlays/rauch.png",
-      "breite": 300,
-      "hoehe": 225,
-      "yaw": -1.15,
-      "pitch": 0.55,
+      "breite": 450,
+      "hoehe": 338,
+      "yaw": 0.38,
+      "pitch": 0.53,
       "sichtbarWenn": {
         "bereich": "whg",
         "rauchMindestens": 2
@@ -389,10 +389,10 @@
       "art": "rauch",
       "text": "Rauch aus der Wohnung 2. OG rechts",
       "bild": "overlays/rauch.png",
-      "breite": 300,
-      "hoehe": 225,
-      "yaw": -0.45,
-      "pitch": 0.54,
+      "breite": 450,
+      "hoehe": 338,
+      "yaw": 0.33,
+      "pitch": 0.56,
       "sichtbarWenn": {
         "bereich": "whg_nachbar",
         "rauchMindestens": 1
@@ -403,10 +403,10 @@
       "art": "feuer",
       "text": "Flammen hinter dem Fenster der Wohnung 2. OG rechts",
       "bild": "overlays/feuer.png",
-      "breite": 110,
-      "hoehe": 110,
-      "yaw": -0.45,
-      "pitch": 0.42,
+      "breite": 117,
+      "hoehe": 130,
+      "yaw": 0.26,
+      "pitch": 0.39,
       "sichtbarWenn": {
         "bereich": "whg_nachbar",
         "feuerMindestens": 1
@@ -417,10 +417,10 @@
       "art": "rauch",
       "text": "Rauch aus der Wohnung 3. OG links",
       "bild": "overlays/rauch.png",
-      "breite": 300,
-      "hoehe": 225,
-      "yaw": -0.8,
-      "pitch": 0.76,
+      "breite": 390,
+      "hoehe": 292,
+      "yaw": -0.2,
+      "pitch": 0.7,
       "sichtbarWenn": {
         "bereich": "whg_darueber",
         "rauchMindestens": 1
@@ -431,10 +431,10 @@
       "art": "feuer",
       "text": "Flammen hinter dem Fenster der Wohnung 3. OG links",
       "bild": "overlays/feuer.png",
-      "breite": 110,
-      "hoehe": 110,
-      "yaw": -0.8,
-      "pitch": 0.64,
+      "breite": 117,
+      "hoehe": 130,
+      "yaw": -0.26,
+      "pitch": 0.55,
       "sichtbarWenn": {
         "bereich": "whg_darueber",
         "feuerMindestens": 1
@@ -563,8 +563,8 @@
       "betreubar": true,
       "marker": {
         "punkt": "rueckseite",
-        "yaw": -0.3,
-        "pitch": 0.6
+        "yaw": -0.37,
+        "pitch": 0.52
       },
       "markerNachRettung": {
         "punkt": "rueckseite",
@@ -588,8 +588,8 @@
       "aktiv": false,
       "marker": {
         "punkt": "vorne",
-        "yaw": -0.8,
-        "pitch": 0.64
+        "yaw": -0.42,
+        "pitch": 0.52
       },
       "markerNachRettung": {
         "punkt": "vorne",

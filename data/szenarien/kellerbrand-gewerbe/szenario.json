@@ -234,10 +234,10 @@
       "art": "rauch",
       "text": "Rauch aus den Kellerlichtschächten",
       "bild": "overlays/rauch.png",
-      "breite": 320,
-      "hoehe": 180,
-      "yaw": 0.1,
-      "pitch": -0.2,
+      "breite": 450,
+      "hoehe": 338,
+      "yaw": 0.81,
+      "pitch": -0.04,
       "sichtbarWenn": {
         "bereich": "keller",
         "rauchMindestens": 1
@@ -248,10 +248,10 @@
       "art": "gefahr",
       "text": "Dichter Rauch im Kellerabgang",
       "bild": "overlays/gefahr.png",
-      "breite": 180,
-      "hoehe": 180,
-      "yaw": 0,
-      "pitch": 0.1,
+      "breite": 140,
+      "hoehe": 140,
+      "yaw": -0.06,
+      "pitch": -0.02,
       "sichtbarWenn": {
         "bereich": "keller",
         "rauchMindestens": 2
@@ -265,10 +265,10 @@
       "art": "gefahr",
       "text": "Warnschild an der Kellertür: Druckgasflaschen",
       "bild": "overlays/gefahr.png",
-      "breite": 120,
-      "hoehe": 120,
-      "yaw": 0.6,
-      "pitch": 0.05,
+      "breite": 100,
+      "hoehe": 100,
+      "yaw": 0.36,
+      "pitch": -0.2,
       "sichtbarWenn": null
     },
     {
@@ -279,11 +279,53 @@
       "art": "gefahr",
       "text": "Warnschild an der Kellertür: entzündbare Flüssigkeiten",
       "bild": "overlays/gefahr.png",
-      "breite": 120,
-      "hoehe": 120,
-      "yaw": 0.6,
-      "pitch": 0.05,
+      "breite": 100,
+      "hoehe": 100,
+      "yaw": 0.36,
+      "pitch": -0.2,
       "sichtbarWenn": null
+    },
+    {
+      "punkt": "hof",
+      "art": "rauch",
+      "text": "Rauch aus den Kellerlichtschächten",
+      "bild": "overlays/rauch.png",
+      "breite": 540,
+      "hoehe": 405,
+      "yaw": 1.48,
+      "pitch": -0.1,
+      "sichtbarWenn": {
+        "bereich": "keller",
+        "rauchMindestens": 1
+      }
+    },
+    {
+      "punkt": "kellerabgang",
+      "art": "rauch",
+      "text": "Rauch quillt aus der Kellertür",
+      "bild": "overlays/rauch.png",
+      "breite": 630,
+      "hoehe": 472,
+      "yaw": -0.07,
+      "pitch": -0.21,
+      "sichtbarWenn": {
+        "bereich": "keller",
+        "rauchMindestens": 1
+      }
+    },
+    {
+      "punkt": "rueckseite",
+      "art": "rauch",
+      "text": "Rauch aus den hinteren Lichtschächten",
+      "bild": "overlays/rauch.png",
+      "breite": 390,
+      "hoehe": 292,
+      "yaw": -0.54,
+      "pitch": -0.09,
+      "sichtbarWenn": {
+        "bereich": "keller",
+        "rauchMindestens": 1
+      }
     }
   ],
   "hinweise": [
