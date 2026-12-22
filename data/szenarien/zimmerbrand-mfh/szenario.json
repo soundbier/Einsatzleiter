@@ -119,76 +119,665 @@
         }
       ]
     },
-    {"id": "treppe_person", "werte": [{"id": "nein", "gewicht": 7}, {"id": "ja", "gewicht": 3, "beschreibung": "Ein Bewohner ist im Treppenraum zusammengebrochen, niemand hat ihn gemeldet."}]}
+    {
+      "id": "treppe_person",
+      "werte": [
+        {
+          "id": "nein",
+          "gewicht": 7
+        },
+        {
+          "id": "ja",
+          "gewicht": 3,
+          "beschreibung": "Ein Bewohner ist im Treppenraum zusammengebrochen, niemand hat ihn gemeldet."
+        }
+      ]
+    }
   ],
   "lageplan": {
     "flaechen": [
-      {"x": -60, "y": -40, "breite": 220, "hoehe": 140, "art": "rasen"},
-      {"x": 0, "y": -40, "breite": 10, "hoehe": 81, "art": "strasse"},
-      {"x": 78, "y": -40, "breite": 9, "hoehe": 81, "art": "weg"},
-      {"x": -60, "y": 36, "breite": 220, "hoehe": 5, "art": "weg"},
-      {"x": -60, "y": 41, "breite": 220, "hoehe": 15, "art": "strasse", "text": "Wohnstraße"},
-      {"x": -60, "y": 56, "breite": 220, "hoehe": 30, "art": "weg"},
-      {"x": 27, "y": 15, "breite": 46, "hoehe": 21, "art": "gebaeude", "text": "Mehrfamilienhaus"}
+      {
+        "x": -60,
+        "y": -40,
+        "breite": 220,
+        "hoehe": 140,
+        "art": "rasen"
+      },
+      {
+        "x": 0,
+        "y": -40,
+        "breite": 10,
+        "hoehe": 81,
+        "art": "strasse"
+      },
+      {
+        "x": 78,
+        "y": -40,
+        "breite": 9,
+        "hoehe": 81,
+        "art": "weg"
+      },
+      {
+        "x": -60,
+        "y": 36,
+        "breite": 220,
+        "hoehe": 5,
+        "art": "weg"
+      },
+      {
+        "x": -60,
+        "y": 41,
+        "breite": 220,
+        "hoehe": 15,
+        "art": "strasse",
+        "text": "Wohnstraße"
+      },
+      {
+        "x": -60,
+        "y": 56,
+        "breite": 220,
+        "hoehe": 30,
+        "art": "weg"
+      },
+      {
+        "x": 27,
+        "y": 15,
+        "breite": 46,
+        "hoehe": 21,
+        "art": "gebaeude",
+        "text": "Mehrfamilienhaus"
+      }
     ],
-    "waende": [[[46, 15], [46, 25]], [[46, 29], [46, 36]], [[54, 15], [54, 25]], [[54, 29], [54, 36]], [[27, 25], [40, 25]], [[36, 15], [36, 22]], [[60, 25], [73, 25]], [[64, 15], [64, 22]]],
+    "waende": [
+      [
+        [
+          46,
+          15
+        ],
+        [
+          46,
+          25
+        ]
+      ],
+      [
+        [
+          46,
+          29
+        ],
+        [
+          46,
+          36
+        ]
+      ],
+      [
+        [
+          54,
+          15
+        ],
+        [
+          54,
+          25
+        ]
+      ],
+      [
+        [
+          54,
+          29
+        ],
+        [
+          54,
+          36
+        ]
+      ],
+      [
+        [
+          27,
+          25
+        ],
+        [
+          40,
+          25
+        ]
+      ],
+      [
+        [
+          36,
+          15
+        ],
+        [
+          36,
+          22
+        ]
+      ],
+      [
+        [
+          60,
+          25
+        ],
+        [
+          73,
+          25
+        ]
+      ],
+      [
+        [
+          64,
+          15
+        ],
+        [
+          64,
+          22
+        ]
+      ]
+    ],
     "objekte": [
-      {"art": "tuer", "ort": [50, 36]},
-      {"art": "tuer", "ort": [50, 15]},
-      {"art": "auto", "ort": [1, 43], "farbe": "#3f4a5a"},
-      {"art": "auto", "ort": [88, 54.5], "farbe": "#2f6db5"},
-      {"art": "auto", "ort": [20, 54.5], "farbe": "#8b8f96"},
-      {"art": "auto", "ort": [38, 54.5], "farbe": "#b8a98a"},
-      {"art": "auto", "ort": [65, 54.5], "farbe": "#356b46"},
-      {"art": "auto", "ort": [94, 43], "farbe": "#9ca3af"},
-      {"art": "busch", "ort": [29, 37]},
-      {"art": "busch", "ort": [42, 37.5]},
-      {"art": "busch", "ort": [58, 37.5]},
-      {"art": "busch", "ort": [72, 37]},
-      {"art": "baum", "ort": [17, 27]},
-      {"art": "baum", "ort": [17, 8]},
-      {"art": "baum", "ort": [92, 28]},
-      {"art": "baum", "ort": [92, 7]},
-      {"art": "baum", "ort": [30, 4]},
-      {"art": "baum", "ort": [68, 4]},
-      {"art": "container", "ort": [21, 33]},
-      {"art": "hydrant", "ort": {"$je": "hydrant", "ok": [20, 40], "zugeparkt": [5, 18]}},
-      {"art": "auto", "ort": [5, 24], "dreh": 90, "farbe": "#8b3a3a"}
+      {
+        "art": "tuer",
+        "ort": [
+          50,
+          36
+        ]
+      },
+      {
+        "art": "tuer",
+        "ort": [
+          50,
+          15
+        ]
+      },
+      {
+        "art": "auto",
+        "ort": [
+          1,
+          43
+        ],
+        "farbe": "#3f4a5a"
+      },
+      {
+        "art": "auto",
+        "ort": [
+          88,
+          54.5
+        ],
+        "farbe": "#2f6db5"
+      },
+      {
+        "art": "auto",
+        "ort": [
+          20,
+          54.5
+        ],
+        "farbe": "#8b8f96"
+      },
+      {
+        "art": "auto",
+        "ort": [
+          38,
+          54.5
+        ],
+        "farbe": "#b8a98a"
+      },
+      {
+        "art": "auto",
+        "ort": [
+          65,
+          54.5
+        ],
+        "farbe": "#356b46"
+      },
+      {
+        "art": "auto",
+        "ort": [
+          94,
+          43
+        ],
+        "farbe": "#9ca3af"
+      },
+      {
+        "art": "busch",
+        "ort": [
+          29,
+          37
+        ]
+      },
+      {
+        "art": "busch",
+        "ort": [
+          42,
+          37.5
+        ]
+      },
+      {
+        "art": "busch",
+        "ort": [
+          58,
+          37.5
+        ]
+      },
+      {
+        "art": "busch",
+        "ort": [
+          72,
+          37
+        ]
+      },
+      {
+        "art": "baum",
+        "ort": [
+          17,
+          27
+        ]
+      },
+      {
+        "art": "baum",
+        "ort": [
+          17,
+          8
+        ]
+      },
+      {
+        "art": "baum",
+        "ort": [
+          92,
+          28
+        ]
+      },
+      {
+        "art": "baum",
+        "ort": [
+          92,
+          7
+        ]
+      },
+      {
+        "art": "baum",
+        "ort": [
+          30,
+          4
+        ]
+      },
+      {
+        "art": "baum",
+        "ort": [
+          68,
+          4
+        ]
+      },
+      {
+        "art": "container",
+        "ort": [
+          21,
+          33
+        ]
+      },
+      {
+        "art": "hydrant",
+        "ort": {
+          "$je": "hydrant",
+          "ok": [
+            20,
+            40
+          ],
+          "zugeparkt": [
+            5,
+            18
+          ]
+        }
+      },
+      {
+        "art": "auto",
+        "ort": [
+          5,
+          24
+        ],
+        "dreh": 90,
+        "farbe": "#8b3a3a"
+      }
     ],
     "effekte": [
-      {"art": "rauch", "ort": [34, 35], "sichtbarWenn": {"bereich": "whg", "rauchMindestens": 1}},
-      {"art": "feuer", "ort": [34, 36], "sichtbarWenn": {"bereich": "whg", "feuerMindestens": 1}},
-      {"art": "rauch", "ort": [34, 16], "sichtbarWenn": {"bereich": "whg", "rauchMindestens": 2}},
-      {"art": "rauch", "ort": [66, 35], "sichtbarWenn": {"bereich": "whg_nachbar", "rauchMindestens": 1}},
-      {"art": "feuer", "ort": [66, 36], "sichtbarWenn": {"bereich": "whg_nachbar", "feuerMindestens": 1}},
-      {"art": "rauch", "ort": [40, 32], "sichtbarWenn": {"bereich": "whg_darueber", "rauchMindestens": 1}},
-      {"art": "feuer", "ort": [40, 35], "sichtbarWenn": {"bereich": "whg_darueber", "feuerMindestens": 2}},
-      {"art": "rauch", "ort": [50, 36], "sichtbarWenn": {"bereich": "treppenraum", "rauchMindestens": 3}}
+      {
+        "art": "rauch",
+        "ort": [
+          34,
+          35
+        ],
+        "sichtbarWenn": {
+          "bereich": "whg",
+          "rauchMindestens": 1
+        }
+      },
+      {
+        "art": "feuer",
+        "ort": [
+          34,
+          36
+        ],
+        "sichtbarWenn": {
+          "bereich": "whg",
+          "feuerMindestens": 1
+        }
+      },
+      {
+        "art": "rauch",
+        "ort": [
+          34,
+          16
+        ],
+        "sichtbarWenn": {
+          "bereich": "whg",
+          "rauchMindestens": 2
+        }
+      },
+      {
+        "art": "rauch",
+        "ort": [
+          66,
+          35
+        ],
+        "sichtbarWenn": {
+          "bereich": "whg_nachbar",
+          "rauchMindestens": 1
+        }
+      },
+      {
+        "art": "feuer",
+        "ort": [
+          66,
+          36
+        ],
+        "sichtbarWenn": {
+          "bereich": "whg_nachbar",
+          "feuerMindestens": 1
+        }
+      },
+      {
+        "art": "rauch",
+        "ort": [
+          40,
+          32
+        ],
+        "sichtbarWenn": {
+          "bereich": "whg_darueber",
+          "rauchMindestens": 1
+        }
+      },
+      {
+        "art": "feuer",
+        "ort": [
+          40,
+          35
+        ],
+        "sichtbarWenn": {
+          "bereich": "whg_darueber",
+          "feuerMindestens": 2
+        }
+      },
+      {
+        "art": "rauch",
+        "ort": [
+          50,
+          36
+        ],
+        "sichtbarWenn": {
+          "bereich": "treppenraum",
+          "rauchMindestens": 3
+        }
+      }
     ],
     "punkte": {
-      "vorne": [43, 40],
-      "eingang": [50, 38],
-      "treppenraum": [50, 31],
-      "rueckseite": [50, 8]
+      "vorne": [
+        43,
+        40
+      ],
+      "eingang": [
+        50,
+        38
+      ],
+      "treppenraum": [
+        50,
+        31
+      ],
+      "rueckseite": [
+        50,
+        8
+      ]
     },
-    "stellplaetze": [[31, 48.5], [53, 48.5], [75, 48.5], [10, 48.5], [95, 50]],
+    "stellplaetze": [
+      [
+        31,
+        48.5
+      ],
+      [
+        53,
+        48.5
+      ],
+      [
+        75,
+        48.5
+      ],
+      [
+        10,
+        48.5
+      ],
+      [
+        95,
+        50
+      ]
+    ],
     "wege": {
-      "suche_treppenraum": [[50, 40], [50, 27]],
-      "suche_2og_rechts": [[50, 40], [50, 27], [62, 31]],
-      "suche_3og": [[50, 40], [50, 27], [42, 20]],
-      "wasser_hydrant": {"$je": "hydrant", "ok": [[20, 41]], "zugeparkt": [[11, 45], [7, 19]]},
-      "mr_whg/treppenraum": [[50, 40], [50, 27], [34, 20]],
-      "mr_whg/steckleiter": [[34, 40], [34, 36], [34, 24]],
-      "rauchschutz": [[50, 40], [47, 27]],
-      "brand_whg/treppenraum": [[50, 40], [50, 27], [38, 27]],
-      "brand_whg/steckleiter": [[34, 40], [34, 36], [36, 30]],
-      "lueftung": [[53, 39]],
-      "mr_3og/treppenraum": [[50, 40], [50, 27], [58, 20]],
-      "mr_3og/steckleiter": [[82.5, 40], [82.5, 11], [58, 11], [58, 20]],
-      "brand_nachbar": [[50, 40], [50, 27], [62, 31]],
-      "brand_darueber": [[50, 40], [50, 27], [42, 20]],
-      "mr_darueber/treppenraum": [[50, 40], [50, 27], [31, 30]],
-      "mr_darueber/dlk": [[41, 40], [41, 30]]
+      "suche_treppenraum": [
+        [
+          50,
+          40
+        ],
+        [
+          50,
+          27
+        ]
+      ],
+      "suche_2og_rechts": [
+        [
+          50,
+          40
+        ],
+        [
+          50,
+          27
+        ],
+        [
+          62,
+          31
+        ]
+      ],
+      "suche_3og": [
+        [
+          50,
+          40
+        ],
+        [
+          50,
+          27
+        ],
+        [
+          42,
+          20
+        ]
+      ],
+      "wasser_hydrant": {
+        "$je": "hydrant",
+        "ok": [
+          [
+            20,
+            41
+          ]
+        ],
+        "zugeparkt": [
+          [
+            11,
+            45
+          ],
+          [
+            7,
+            19
+          ]
+        ]
+      },
+      "mr_whg/treppenraum": [
+        [
+          50,
+          40
+        ],
+        [
+          50,
+          27
+        ],
+        [
+          34,
+          20
+        ]
+      ],
+      "mr_whg/steckleiter": [
+        [
+          34,
+          40
+        ],
+        [
+          34,
+          36
+        ],
+        [
+          34,
+          24
+        ]
+      ],
+      "rauchschutz": [
+        [
+          50,
+          40
+        ],
+        [
+          47,
+          27
+        ]
+      ],
+      "brand_whg/treppenraum": [
+        [
+          50,
+          40
+        ],
+        [
+          50,
+          27
+        ],
+        [
+          38,
+          27
+        ]
+      ],
+      "brand_whg/steckleiter": [
+        [
+          34,
+          40
+        ],
+        [
+          34,
+          36
+        ],
+        [
+          36,
+          30
+        ]
+      ],
+      "lueftung": [
+        [
+          53,
+          39
+        ]
+      ],
+      "mr_3og/treppenraum": [
+        [
+          50,
+          40
+        ],
+        [
+          50,
+          27
+        ],
+        [
+          58,
+          20
+        ]
+      ],
+      "mr_3og/steckleiter": [
+        [
+          82.5,
+          40
+        ],
+        [
+          82.5,
+          11
+        ],
+        [
+          58,
+          11
+        ],
+        [
+          58,
+          20
+        ]
+      ],
+      "brand_nachbar": [
+        [
+          50,
+          40
+        ],
+        [
+          50,
+          27
+        ],
+        [
+          62,
+          31
+        ]
+      ],
+      "brand_darueber": [
+        [
+          50,
+          40
+        ],
+        [
+          50,
+          27
+        ],
+        [
+          42,
+          20
+        ]
+      ],
+      "mr_darueber/treppenraum": [
+        [
+          50,
+          40
+        ],
+        [
+          50,
+          27
+        ],
+        [
+          31,
+          30
+        ]
+      ],
+      "mr_darueber/dlk": [
+        [
+          41,
+          40
+        ],
+        [
+          41,
+          30
+        ]
+      ]
     }
   },
   "sicherheitstrupp": {
@@ -200,12 +789,30 @@
     "meldebild": "Rauch aus Fenster 2. OG, Anruferin meldet Bewohner vermisst{DLK_HINWEIS}",
     "adresse": "Musterstraße 12",
     "kalteLage": [
-      {"titel": "Zeit", "text": "Werktag, 17:20 Uhr – Feierabendverkehr"},
-      {"titel": "Wetter", "text": "4 °C, trocken, schwacher Wind"},
-      {"titel": "Objekt", "text": "Mehrfamilienhaus, EG und drei Obergeschosse, neun Wohnungen, kein Aufzug"},
-      {"titel": "Personen", "text": "Wohnhaus – um diese Zeit sind Bewohner zu erwarten"},
-      {"titel": "Anfahrt", "text": "Enge Wohnstraße, beidseitig beparkt"},
-      {"titel": "Löschwasser", "text": "Unterflurhydranten im Straßenbereich"}
+      {
+        "titel": "Zeit",
+        "text": "Werktag, 17:20 Uhr – Feierabendverkehr"
+      },
+      {
+        "titel": "Wetter",
+        "text": "4 °C, trocken, schwacher Wind"
+      },
+      {
+        "titel": "Objekt",
+        "text": "Mehrfamilienhaus, EG und drei Obergeschosse, neun Wohnungen, kein Aufzug"
+      },
+      {
+        "titel": "Personen",
+        "text": "Wohnhaus – um diese Zeit sind Bewohner zu erwarten"
+      },
+      {
+        "titel": "Anfahrt",
+        "text": "Enge Wohnstraße, beidseitig beparkt"
+      },
+      {
+        "titel": "Löschwasser",
+        "text": "Unterflurhydranten im Straßenbereich"
+      }
     ]
   },
   "maxSpielzeit": 3600,
@@ -260,7 +867,10 @@
           "pitch": -0.39
         }
       ],
-      "blick": {"yaw": 0, "pitch": -0.1}
+      "blick": {
+        "yaw": 0,
+        "pitch": -0.1
+      }
     },
     {
       "id": "treppenraum",
@@ -275,7 +885,10 @@
           "pitch": -0.33
         }
       ],
-      "blick": {"yaw": 0.9, "pitch": 0.05}
+      "blick": {
+        "yaw": 0.9,
+        "pitch": 0.05
+      }
     },
     {
       "id": "rueckseite",
@@ -290,7 +903,10 @@
           "pitch": -0.21
         }
       ],
-      "blick": {"yaw": -0.25, "pitch": 0.2}
+      "blick": {
+        "yaw": -0.25,
+        "pitch": 0.2
+      }
     }
   ],
   "bereiche": [
@@ -621,7 +1237,28 @@
         }
       ]
     },
-    {"nurWenn": {"treppe_person": "ja"}, "id": "treppe", "name": "Bewohner im Treppenraum", "art": "betroffener", "status": "verborgen", "zustand": "leicht", "betreubar": true, "markerNachRettung": {"punkt": "vorne", "yaw": -1.13, "pitch": -0.9}, "aussagen": [{"text": "Ich wollte runter, dann wurde mir schwarz vor Augen.", "wichtig": true}]}
+    {
+      "nurWenn": {
+        "treppe_person": "ja"
+      },
+      "id": "treppe",
+      "name": "Bewohner im Treppenraum",
+      "art": "betroffener",
+      "status": "verborgen",
+      "zustand": "leicht",
+      "betreubar": true,
+      "markerNachRettung": {
+        "punkt": "vorne",
+        "yaw": -1.13,
+        "pitch": -0.9
+      },
+      "aussagen": [
+        {
+          "text": "Ich wollte runter, dann wurde mir schwarz vor Augen.",
+          "wichtig": true
+        }
+      ]
+    }
   ],
   "aktionen": [
     {
@@ -1094,9 +1731,122 @@
       "nachEnde": "frei",
       "knopf": "Menschenrettung Wohnung 3. OG links"
     },
-    {"id": "suche_treppenraum", "auftrag": "Personensuche", "ziel": "Treppenraum", "einheit": "trupp", "standardEinheit": "schlauchtrupp", "mittel": {"erforderlich": ["pa"], "optionen": ["pa", "wbk", "c-rohr", "fluchthaube"]}, "innenangriff": true, "wege": [{"id": "treppenraum", "label": "über den Hauseingang", "dauer": 150}], "standardWeg": "treppenraum", "voraussetzung": null, "rueckmeldungWennNicht": null, "wirkungen": [{"nurWenn": {"treppe_person": "ja"}, "person": "treppe", "status": "gerettet"}], "rueckmeldung": {"$je": "treppe_person", "nein": "Treppenraum bis oben abgesucht, keine Person gefunden.", "ja": "Bewusstlose Person zwischen 2. und 3. OG gefunden und ins Freie gebracht."}, "nachEnde": "frei", "knopf": "Personensuche Treppenraum"},
-    {"id": "suche_2og_rechts", "auftrag": "Personensuche", "ziel": "Wohnung 2. OG rechts", "einheit": "trupp", "standardEinheit": "schlauchtrupp", "mittel": {"erforderlich": ["pa"], "optionen": ["pa", "wbk", "c-rohr", "fluchthaube"]}, "innenangriff": true, "wege": [{"id": "treppenraum", "label": "über den Treppenraum", "dauer": 150}], "standardWeg": "treppenraum", "voraussetzung": null, "rueckmeldungWennNicht": null, "wirkungen": [], "rueckmeldung": "Wohnung 2. OG rechts abgesucht, niemand da.", "nachEnde": "frei", "knopf": "Personensuche Wohnung 2. OG rechts"},
-    {"id": "suche_3og", "auftrag": "Personensuche", "ziel": "Wohnung 3. OG links", "einheit": "trupp", "standardEinheit": "schlauchtrupp", "mittel": {"erforderlich": ["pa"], "optionen": ["pa", "wbk", "c-rohr", "fluchthaube"]}, "innenangriff": true, "wege": [{"id": "treppenraum", "label": "über den Treppenraum", "dauer": 180}], "standardWeg": "treppenraum", "voraussetzung": {"nicht": {"person": "oben", "aktiv": true}}, "rueckmeldungWennNicht": "In der Wohnung wartet eine Person – Menschenrettung befehlen.", "wirkungen": [], "rueckmeldung": "Wohnung 3. OG links abgesucht, niemand da.", "nachEnde": "frei", "knopf": "Personensuche Wohnung 3. OG links"}
+    {
+      "id": "suche_treppenraum",
+      "auftrag": "Personensuche",
+      "ziel": "Treppenraum",
+      "einheit": "trupp",
+      "standardEinheit": "schlauchtrupp",
+      "mittel": {
+        "erforderlich": [
+          "pa"
+        ],
+        "optionen": [
+          "pa",
+          "wbk",
+          "c-rohr",
+          "fluchthaube"
+        ]
+      },
+      "innenangriff": true,
+      "wege": [
+        {
+          "id": "treppenraum",
+          "label": "über den Hauseingang",
+          "dauer": 150
+        }
+      ],
+      "standardWeg": "treppenraum",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [
+        {
+          "nurWenn": {
+            "treppe_person": "ja"
+          },
+          "person": "treppe",
+          "status": "gerettet"
+        }
+      ],
+      "rueckmeldung": {
+        "$je": "treppe_person",
+        "nein": "Treppenraum bis oben abgesucht, keine Person gefunden.",
+        "ja": "Bewusstlose Person zwischen 2. und 3. OG gefunden und ins Freie gebracht."
+      },
+      "nachEnde": "frei",
+      "knopf": "Personensuche Treppenraum"
+    },
+    {
+      "id": "suche_2og_rechts",
+      "auftrag": "Personensuche",
+      "ziel": "Wohnung 2. OG rechts",
+      "einheit": "trupp",
+      "standardEinheit": "schlauchtrupp",
+      "mittel": {
+        "erforderlich": [
+          "pa"
+        ],
+        "optionen": [
+          "pa",
+          "wbk",
+          "c-rohr",
+          "fluchthaube"
+        ]
+      },
+      "innenangriff": true,
+      "wege": [
+        {
+          "id": "treppenraum",
+          "label": "über den Treppenraum",
+          "dauer": 150
+        }
+      ],
+      "standardWeg": "treppenraum",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [],
+      "rueckmeldung": "Wohnung 2. OG rechts abgesucht, niemand da.",
+      "nachEnde": "frei",
+      "knopf": "Personensuche Wohnung 2. OG rechts"
+    },
+    {
+      "id": "suche_3og",
+      "auftrag": "Personensuche",
+      "ziel": "Wohnung 3. OG links",
+      "einheit": "trupp",
+      "standardEinheit": "schlauchtrupp",
+      "mittel": {
+        "erforderlich": [
+          "pa"
+        ],
+        "optionen": [
+          "pa",
+          "wbk",
+          "c-rohr",
+          "fluchthaube"
+        ]
+      },
+      "innenangriff": true,
+      "wege": [
+        {
+          "id": "treppenraum",
+          "label": "über den Treppenraum",
+          "dauer": 180
+        }
+      ],
+      "standardWeg": "treppenraum",
+      "voraussetzung": {
+        "nicht": {
+          "person": "oben",
+          "aktiv": true
+        }
+      },
+      "rueckmeldungWennNicht": "In der Wohnung wartet eine Person – Menschenrettung befehlen.",
+      "wirkungen": [],
+      "rueckmeldung": "Wohnung 3. OG links abgesucht, niemand da.",
+      "nachEnde": "frei",
+      "knopf": "Personensuche Wohnung 3. OG links"
+    }
   ],
   "regeln": [
     {
@@ -1352,7 +2102,26 @@
       ],
       "grund": "Ohne Brandbekämpfung breitet sich das Feuer in der Wohnung 2. OG rechts aus."
     },
-    {"nurWenn": {"treppe_person": "ja"}, "id": "r_treppe", "wenn": {"nicht": {"person": "treppe", "status": "gerettet"}}, "nachSekunden": 420, "wirkungen": [{"person": "treppe", "zustandStufe": 1}], "grund": "Person unentdeckt im verrauchten Treppenraum."}
+    {
+      "nurWenn": {
+        "treppe_person": "ja"
+      },
+      "id": "r_treppe",
+      "wenn": {
+        "nicht": {
+          "person": "treppe",
+          "status": "gerettet"
+        }
+      },
+      "nachSekunden": 420,
+      "wirkungen": [
+        {
+          "person": "treppe",
+          "zustandStufe": 1
+        }
+      ],
+      "grund": "Person unentdeckt im verrauchten Treppenraum."
+    }
   ],
   "kraefte": {
     "alarmiert": [
@@ -1401,8 +2170,284 @@
     "rettungsdienstNachalarm": {
       "eintreffen": 600,
       "kapazitaet": 1
+    },
+    "zugfuehrer": {
+      "eintreffen": 720
     }
   },
+  "soll": [
+    {
+      "id": "s_sicherung",
+      "text": "Sicherheitstrupp stellen",
+      "begruendung": "Vor jedem Vorgehen unter Atemschutz muss ein Trupp zur Rettung der eigenen Kräfte bereitstehen.",
+      "erfuellt": {
+        "sicherheitstruppSteht": true
+      },
+      "bis": 150,
+      "fragen": [
+        "GF1-084",
+        "GF1-086"
+      ]
+    },
+    {
+      "id": "s_rettung",
+      "text": "Menschenrettung in der Brandwohnung einleiten",
+      "begruendung": "Die Vermissten sind akut durch Atemgifte bedroht. Menschenrettung geht vor Brandbekämpfung.",
+      "erfuellt": {
+        "aktionLaeuft": "mr_whg"
+      },
+      "bis": 180,
+      "fragen": [
+        "GF1-064",
+        "GF1-063"
+      ]
+    },
+    {
+      "id": "s_rauchschutz",
+      "text": "Rauchschutzvorhang an der Wohnungstür setzen",
+      "begruendung": "Der Treppenraum ist Rettungsweg für das ganze Haus und muss rauchfrei bleiben.",
+      "erfuellt": {
+        "aktionLaeuft": "rauchschutz"
+      },
+      "bis": 240,
+      "fragen": [
+        "GF2-032",
+        "GF2-070"
+      ]
+    },
+    {
+      "id": "s_wasser",
+      "text": "Wasserversorgung aufbauen lassen",
+      "begruendung": "Der Tank reicht für ein C-Rohr nur wenige Minuten.",
+      "erfuellt": {
+        "aktionLaeuft": "wasser_hydrant"
+      },
+      "bis": 180,
+      "fragen": [
+        "GF1-076",
+        "GF1-096"
+      ]
+    },
+    {
+      "id": "s_erkundung",
+      "text": "Gebäuderückseite erkunden",
+      "begruendung": "Nur dort ist die Person am Fenster zu sehen.",
+      "erfuellt": {
+        "besucht": "rueckseite"
+      },
+      "bis": 240,
+      "fragen": [
+        "GF1-073"
+      ]
+    },
+    {
+      "id": "s_rtw",
+      "text": "Weiteren Rettungswagen nachfordern",
+      "begruendung": "Ein Rettungswagen reicht für mehrere Verletzte nicht.",
+      "erfuellt": {
+        "nachgefordert": "RTW"
+      },
+      "bis": 240,
+      "fragen": [
+        "GF1-077"
+      ]
+    },
+    {
+      "id": "s_lagemeldung",
+      "text": "Erste Lagemeldung an die Leitstelle",
+      "begruendung": "Die Leitstelle kann nur passend nachsteuern, wenn sie die Lage kennt.",
+      "erfuellt": {
+        "lagemeldung": true
+      },
+      "bis": 300,
+      "fragen": [
+        "GF1-077"
+      ]
+    },
+    {
+      "id": "s_brand",
+      "text": "Brandbekämpfung in der Wohnung einleiten",
+      "begruendung": "Das Feuer greift sonst auf die Wohnung darüber über.",
+      "erfuellt": {
+        "aktionLaeuft": "brand_whg"
+      },
+      "bis": 480,
+      "fragen": [
+        "GF1-065",
+        "GF2-033"
+      ]
+    },
+    {
+      "id": "s_fenster",
+      "text": "Person am Fenster retten",
+      "begruendung": "Der erste Rettungsweg ist für die Person durch Rauch versperrt.",
+      "erfuellt": {
+        "aktionLaeuft": "mr_3og"
+      },
+      "bis": 600,
+      "fragen": [
+        "GF2-070",
+        "GF2-072"
+      ]
+    },
+    {
+      "id": "s_nachbar",
+      "text": "Brand in der Nachbarwohnung bekämpfen",
+      "begruendung": "Auch dort breitet sich das Feuer nach oben aus.",
+      "erfuellt": {
+        "aktionLaeuft": "brand_nachbar"
+      },
+      "bis": 480,
+      "fragen": [
+        "GF1-063",
+        "GF2-033"
+      ],
+      "nurWenn": {
+        "anfang": "nachbar_brennt"
+      }
+    },
+    {
+      "id": "s_treppe",
+      "text": "Treppenraum absuchen lassen",
+      "begruendung": "Nicht jede gefährdete Person ist gemeldet.",
+      "erfuellt": {
+        "eine": [
+          {
+            "aktionLaeuft": "suche_treppenraum"
+          },
+          {
+            "person": "treppe",
+            "status": "gefunden"
+          }
+        ]
+      },
+      "bis": 360,
+      "fragen": [
+        "GF1-073"
+      ],
+      "nurWenn": {
+        "treppe_person": "ja"
+      }
+    },
+    {
+      "id": "s_lueftung",
+      "text": "Überdrucklüftung einsetzen",
+      "begruendung": "Nach dem Löschen senkt sie Rauch und Wärme im Gebäude.",
+      "erfuellt": {
+        "aktionLaeuft": "lueftung"
+      },
+      "bis": 180,
+      "ab": {
+        "bereich": "whg",
+        "feuerHoechstens": 0
+      },
+      "fragen": [
+        "GF2-054",
+        "GF2-055",
+        "GF2-056"
+      ]
+    },
+    {
+      "id": "s_uebergabe",
+      "text": "Einsatz an den Zugführer übergeben",
+      "begruendung": "Der Zugführer übernimmt die Einsatzleitung und braucht dafür Lage, Maßnahmen und Nachforderungen.",
+      "erfuellt": {
+        "uebergeben": true
+      },
+      "bis": 180,
+      "ab": {
+        "zugfuehrerVorOrt": true
+      },
+      "fragen": [
+        "GF1-007",
+        "GF1-077"
+      ]
+    }
+  ],
+  "lagemeldung": [
+    {
+      "text": "Zimmerbrand in einer Wohnung im 2. OG",
+      "wahr": {
+        "bereich": "whg",
+        "feuerMindestens": 1
+      },
+      "wichtig": true
+    },
+    {
+      "text": "Feuer in der Wohnung im 2. OG gelöscht",
+      "wahr": {
+        "bereich": "whg",
+        "feuerHoechstens": 0
+      },
+      "wichtig": true
+    },
+    {
+      "text": "Kellerbrand",
+      "wahr": false,
+      "wichtig": false
+    },
+    {
+      "text": "Brand hat auf eine weitere Wohnung übergegriffen",
+      "wahr": {
+        "eine": [
+          {
+            "bereich": "whg_nachbar",
+            "feuerMindestens": 1
+          },
+          {
+            "bereich": "whg_darueber",
+            "feuerMindestens": 1
+          }
+        ]
+      },
+      "wichtig": true
+    },
+    {
+      "text": "Eine Person vermisst",
+      "wahr": {
+        "$je": "vermisste",
+        "eins": {
+          "nicht": {
+            "person": "kind",
+            "status": "gefunden"
+          }
+        },
+        "zwei": false
+      },
+      "wichtig": true
+    },
+    {
+      "text": "Zwei Personen vermisst",
+      "wahr": {
+        "$je": "vermisste",
+        "eins": false,
+        "zwei": {
+          "nicht": {
+            "person": "kind",
+            "status": "gefunden"
+          }
+        }
+      },
+      "wichtig": true
+    },
+    {
+      "text": "Person am Fenster auf der Rückseite, noch nicht gerettet",
+      "wahr": {
+        "nicht": {
+          "person": "fenster",
+          "status": "gerettet"
+        }
+      },
+      "wichtig": true
+    },
+    {
+      "text": "Alle Personen gerettet",
+      "wahr": {
+        "alleBetroffenen": "gerettet"
+      },
+      "wichtig": true
+    }
+  ],
   "ende": {
     "alle": [
       {

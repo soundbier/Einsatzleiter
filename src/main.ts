@@ -1,7 +1,8 @@
 import './styles/app.css';
 import { zeigeEinsatzmodus } from './einsatz/ui/einsatz.ts';
 import { zeigeFragenmodus } from './fragen/ui.ts';
-import { parseRoute, routeHref, type Route } from './router.ts';
+import { zeigePruefung } from './fragen/pruefung-ui.ts';
+import { fragenIds, parseRoute, routeHref, type Route } from './router.ts';
 import katalog from '../data/fragen.csv?raw';
 import { pruefeFragen } from './fragen/validierung.ts';
 import { mmss } from './einsatz/feedback/auswerten.ts';
@@ -11,6 +12,7 @@ import { ladeEinstellungen, ladeVerlauf } from './einsatz/vorbereitung.ts';
 import { fachVon, ladeLernstand } from './fragen/lernstand.ts';
 import { icon } from './shared/icons.ts';
 import { esc } from './shared/html.ts';
+import { exportiere, importiere } from './shared/sicherung.ts';
 import { speicher } from './shared/speicher.ts';
 import { darfVerlassen } from './shared/verlassen.ts';
 import { themaKnopf, verdrahteThema } from './shared/thema.ts';
@@ -36,10 +38,38 @@ function verlaufHtml(): string {
     const ton = v.grund === 'endbedingung' ? 'gut' : v.grund === 'zeit' ? 'warn' : 'aus';
     const datum = new Date(v.am);
     return `<li>
-      <span class="verlauf-text"><b>${esc(v.titel)}</b><small>${Number.isNaN(datum.getTime()) ? '' : `${tag.format(datum)} · `}${mmss(v.dauer)} min · ${v.gerettet}/${v.betroffene} gerettet</small></span>
+      <span class="verlauf-text"><b>${esc(v.titel)}</b><small>${Number.isNaN(datum.getTime()) ? '' : `${tag.format(datum)} · `}${mmss(v.dauer)} min · ${v.gerettet}/${v.betroffene} gerettet${v.soll?.gesamt ? ` · ${v.soll.erreicht}/${v.soll.gesamt} Maßnahmen` : ''}</small></span>
       <span class="verlauf-ton ${ton}">${GRUND[v.grund]}</span>
     </li>`;
   }).join('')}</ul>`;
+}
+
+/** Ergebnis der letzten Sicherung, übersteht das Neuzeichnen der Startseite */
+let sicherungMeldung = '';
+
+function zeigeStart(ziel: HTMLElement): void {
+  ziel.innerHTML = startseite();
+  sicherungMeldung = '';
+  const datei = ziel.querySelector<HTMLInputElement>('[data-sicherung-datei]')!;
+  ziel.querySelector('[data-sichern]')!.addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([exportiere(speicher)], { type: 'application/json' }));
+    a.download = `einsatzleiter-lernstand-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+  });
+  ziel.querySelector('[data-einlesen]')!.addEventListener('click', () => datei.click());
+  datei.addEventListener('change', async () => {
+    const f = datei.files?.[0];
+    if (!f) return;
+    try {
+      const n = importiere(speicher, await f.text());
+      sicherungMeldung = `Eingelesen: ${n.fragen} Fragen und ${n.einsaetze} Einsätze übernommen. Neuere Einträge auf diesem Gerät sind geblieben.`;
+    } catch (e) {
+      sicherungMeldung = (e as Error).message;
+    }
+    if (parseRoute(location.hash) === 'start') zeigeStart(ziel);
+  });
 }
 
 function startseite(): string {
@@ -78,7 +108,15 @@ function startseite(): string {
       <p class="lernstand-zahl"><b>${stufen[0].n}</b> von ${fragen.length} sitzen</p>
       <div class="lernstand-balken" aria-hidden="true">${stufen.map((s) => (s.n ? `<span class="${s.klasse}" style="flex:${s.n}"></span>` : '')).join('')}</div>
       <ul class="lernstand-legende">${stufen.map((s) => `<li><i class="${s.klasse}"></i>${s.name}<b>${s.n}</b></li>`).join('')}</ul>
-      <div class="start-knoepfe"><a class="knopf gross" href="${routeHref('fragen')}">${bearbeitet.length ? 'Weiter üben' : 'Fragen üben'} ${icon('pfeil')}</a></div>
+      <div class="start-knoepfe"><a class="knopf gross" href="${routeHref('fragen')}">${bearbeitet.length ? 'Weiter üben' : 'Fragen üben'} ${icon('pfeil')}</a>
+        <a class="knopf gross leise" href="${routeHref('pruefung')}">${icon('uhr')}Prüfung</a></div>
+      <h3>Lernstand sichern</h3>
+      <div class="start-knoepfe sicherung">
+        <button type="button" class="knopf klein leise" data-sichern>${icon('sichern')}In Datei sichern</button>
+        <button type="button" class="knopf klein leise" data-einlesen>${icon('einlesen')}Aus Datei einlesen</button>
+        <input type="file" accept="application/json,.json" data-sicherung-datei hidden />
+      </div>
+      <p class="sicherung-meldung" role="status">${esc(sicherungMeldung)}</p>
     </section>
   </main>`;
 }
@@ -94,8 +132,9 @@ function mitKopf(titel: string, inhalt: (ziel: HTMLElement) => (() => void) | vo
 }
 
 const SEITEN: Record<Route, (ziel: HTMLElement) => (() => void) | void> = {
-  start: (ziel) => void (ziel.innerHTML = startseite()),
-  fragen: mitKopf('Fragenmodus', zeigeFragenmodus),
+  start: zeigeStart,
+  fragen: mitKopf('Fragenmodus', (z) => zeigeFragenmodus(z, fragenIds(location.hash))),
+  pruefung: mitKopf('Prüfungsmodus', zeigePruefung),
   einsatz: mitKopf('Einsatzmodus', (z) => zeigeEinsatzmodus(z)),
   alarm: mitKopf('Einsatzmodus', (z) => zeigeEinsatzmodus(z, true)),
 };

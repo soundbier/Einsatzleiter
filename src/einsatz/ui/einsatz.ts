@@ -6,12 +6,13 @@ import { pruefe } from '../modell/bedingungen.ts';
 import { aufloesen, type WuerfelErgebnis } from '../modell/aufloesen.ts';
 import {
   befehl, befehlssatz, betreuerOptionen, einheitName, fahrzeugAngabe, fahrzeugName, istBeendet, istFrei, mitgliedName, personenAmStandort, hinweiseAmStandort, restAlarmierung, schritt, setzeDenkpause,
-  standardTrupps, starte, ZEUGEN_JE_BETREUER,
-  type Befehl, type EinheitWahl, type Ereignis, type Zustand,
+  standardTrupps, starte, ZEUGEN_JE_BETREUER, meldungsText, paAuftraege, rueckzugsdruck,
+  type Befehl, type EinheitWahl, type Empfaenger, type Ereignis, type Zustand,
 } from '../sim/index.ts';
 import { lage } from '../sim/zustand.ts';
 import { pumpenFahrzeuge, wasserAnzeige } from '../sim/wasser.ts';
-import { auswerten, mmss } from '../feedback/auswerten.ts';
+import { funkton, ladeTon, schweige, speichereTon, spracheMoeglich, sprich } from '../../shared/ton.ts';
+import { auswerten, mmss, sollBilanz } from '../feedback/auswerten.ts';
 import { bildUrl, FAHRZEUGE, ladeSzenarien } from './daten.ts';
 import { feedbackHtml } from './feedback.ts';
 import { WAEHLBARE_TYPEN, zeigeStartmenue } from './startmenue.ts';
@@ -151,7 +152,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement, sofort = false): () => void
       </section>
       <section class="meldungen" data-meldungen></section>
       <aside class="seitenleiste">
-        <div class="reiter" role="tablist" aria-label="Bedienung">${reiterKnopf('befehl', 'Befehl', true)}${reiterKnopf('mannschaft', 'Mannschaft', false)}${reiterKnopf('nachalarm', 'Nachalarm', false)}</div>
+        <div class="reiter" role="tablist" aria-label="Bedienung">${reiterKnopf('befehl', 'Befehl', true)}${reiterKnopf('mannschaft', 'Mannschaft', false)}${reiterKnopf('nachalarm', 'Leitstelle', false)}</div>
         <section data-mannschaft id="panel-mannschaft" role="tabpanel" aria-labelledby="reiter-mannschaft" hidden></section>
         <section class="befehl" data-befehl id="panel-befehl" role="tabpanel" aria-labelledby="reiter-befehl"></section>
         <section data-nachalarm id="panel-nachalarm" role="tabpanel" aria-labelledby="reiter-nachalarm" hidden></section>
@@ -162,6 +163,17 @@ export function zeigeEinsatzmodus(ziel: HTMLElement, sofort = false): () => void
     /** Auswahlfelder außerhalb des Befehlsformulars, damit sie das Neuzeichnen überstehen */
     let nachalarmTyp = '';
     const betreuerWahl: Record<string, string> = {};
+    const meldung: { an: Empfaenger; aussagen: number[] } = { an: 'leitstelle', aussagen: [] };
+    const ton = ladeTon();
+    /** bis hierhin sind Protokolleinträge schon vertont */
+    let vertont = start.protokoll.length;
+    function vertone(): void {
+      const neue = z.protokoll.slice(vertont).flatMap((e) => (e.art === 'rueckmeldung' || e.art === 'meldung' ? [e.text] : []));
+      vertont = z.protokoll.length;
+      if (!neue.length) return;
+      if (ton.ton) funkton();
+      if (ton.sprache) for (const t of neue) sprich(t);
+    }
 
     const gezeichnet = new WeakMap<HTMLElement, string>();
     /** Ersetzt den Inhalt nur bei Änderung und erhält den Tastaturfokus. */
@@ -217,6 +229,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement, sofort = false): () => void
     schuetzeVorVerlassen(VERLASSEN);
     szeneAbbauen = () => {
       document.removeEventListener('keydown', beiTaste);
+      schweige();
       schuetzeVorVerlassen(null);
     };
 
@@ -337,7 +350,9 @@ export function zeigeEinsatzmodus(ziel: HTMLElement, sofort = false): () => void
         return e.art === 'rueckmeldung' && vorher?.art === 'befehl' && !vorher.ausgefuehrt && vorher.t === e.t;
       }));
       const zeilen = [...z.protokoll].reverse().filter((e) => text(e)).slice(0, 40);
-      setze(teil('meldungen'), `${kartenKopf('funk', 'Funk & Meldungen', `${zeilen.length}`)}<ol tabindex="0" aria-label="Meldungen, neueste zuerst">${zeilen
+      const schalter = (name: 'ton' | 'sprache', titel: string, ic: IconName) =>
+        `<button type="button" class="mini" data-ton="${name}" aria-pressed="${ton[name]}" title="${titel} ${ton[name] ? 'aus' : 'ein'}schalten" aria-label="${titel}">${icon(ic)}</button>`;
+      setze(teil('meldungen'), `<div class="meldungen-kopf">${kartenKopf('funk', 'Funk & Meldungen', `${zeilen.length}`)}${schalter('ton', 'Funkton', 'lautsprecher')}${spracheMoeglich() ? schalter('sprache', 'Meldungen vorlesen', 'sprechen') : ''}</div><ol tabindex="0" aria-label="Meldungen, neueste zuerst">${zeilen
         .map((e) => {
           const rf = rueckfragen.has(e);
           return `<li class="${e.art}${rf ? ' rueckfrage' : ''}"><span class="t">${mmss(e.t)}</span><span class="m-icon">${icon(rf ? 'warnung' : symbol[e.art] ?? 'funk')}</span><span class="m-text">${esc(text(e))}</span></li>`;
@@ -347,7 +362,9 @@ export function zeigeEinsatzmodus(ziel: HTMLElement, sofort = false): () => void
 
     function aufgabeText(m: Zustand['mannschaft'][number]): string {
       const sicherung = m.sicherung ? `Sicherheitstrupp ${z.szenario.sicherheitstrupp?.ziel ?? ''}` : '';
-      if (m.aufgabe.art === 'frei') return sicherung || 'frei';
+      const druck = m.pa && m.pa.druck < 300 ? ` · PA ${Math.floor(m.pa.druck / 10) * 10} bar` : '';
+      if (m.aufgabe.art === 'frei') return (sicherung || 'frei') + druck;
+      if (m.aufgabe.art === 'rueckzug') return `auf dem Rückweg (${mmss(Math.max(0, m.aufgabe.bis - z.zeit))})`;
       let text: string;
       if (m.aufgabe.art === 'betreuung') {
         const ps = m.aufgabe.personIds.map((id) => z.personen.find((p) => p.id === id)!);
@@ -367,10 +384,24 @@ export function zeigeEinsatzmodus(ziel: HTMLElement, sofort = false): () => void
     /** Eingeklappte Blöcke der Seitenleiste (Fahrzeug-instanzId bzw. 'mittel'); Mittel startet eingeklappt */
     const zu = new Set<string>(['mittel']);
 
+    /** Atemschutzüberwachung: Einsatzzeit und letzter gemeldeter Druck je Trupp – der aktuelle Druck nur auf Abfrage */
+    function atemschutzHtml(): string {
+      const liste = paAuftraege(z);
+      if (!liste.length) return '';
+      return `${kartenKopf('luft', 'Atemschutzüberwachung', `${liste.length} ${liste.length === 1 ? 'Trupp' : 'Trupps'}`)}<ul class="atemschutz">${liste.map((a) => {
+        const letzte = a.pa!.abfragen.at(-1);
+        const aktion = z.szenario.aktionen.find((x) => x.id === a.aktionId)!;
+        const weg = aktion.wege.find((w) => w.id === a.weg);
+        return `<li data-pa="${a.id}"><div><b>${esc(a.einheitName)}</b><small>${esc(aktion.auftrag)} ${esc(aktion.ziel)}</small></div>
+          <dl><div><dt>Einsatzzeit</dt><dd class="mono" data-pa-seit="${a.start}"></dd></div><div><dt>Letzter Druck</dt><dd class="mono">${letzte ? `${letzte.druck} bar (${mmss(letzte.t)})` : 'noch nicht abgefragt'}</dd></div><div><dt>Rückzug bei</dt><dd class="mono">${rueckzugsdruck(weg?.dauer ?? 0)} bar</dd></div></dl>
+          <div class="reihe"><button type="button" class="knopf klein" data-druck="${a.id}">Druck abfragen</button><button type="button" class="knopf klein leise" data-zurueck="${a.einheit[0]}" data-von="atemschutz">Rückzug befehlen</button></div></li>`;
+      }).join('')}</ul>`;
+    }
+
     function zeichneMannschaft(): void {
       const zeile = (kurz: string, m: Zustand['mannschaft'][number], titel: string) => {
         const klasse = istFrei(m) ? 'frei' : m.aufgabe.art === 'frei' ? 'sicherung' : m.aufgabe.art;
-        const zurueck = m.aufgabe.art !== 'frei' || m.sicherung;
+        const zurueck = m.aufgabe.art !== 'rueckzug' && (m.aufgabe.art !== 'frei' || m.sicherung);
         return `<tr class="${klasse}"><td title="${esc(titel)}"><span class="kuerzel">${esc(kurz)}</span></td><td data-aufgabe="${m.id}">${esc(aufgabeText(m))}</td>
           <td>${zurueck ? `<button type="button" class="mini" data-zurueck="${m.id}" title="Zurückziehen" aria-label="${esc(titel)} zurückziehen">${icon('rueckgaengig')}</button>` : ''}</td></tr>`;
       };
@@ -400,8 +431,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement, sofort = false): () => void
       });
       const aufgebraucht = Object.values(z.mittel).filter((m) => m.gesamt - m.gebunden <= 0).length;
       const freiGesamt = z.mannschaft.filter(istFrei).length;
-      teil('reiter-zahl="mannschaft"').textContent = `${freiGesamt}/${z.mannschaft.length} frei`;
-      setze(teil('mannschaft'), `${kartenKopf('personen', 'Mannschaft', `${freiGesamt}/${z.mannschaft.length} frei`)}${bloecke.join('')}
+      setze(teil('mannschaft'), `${atemschutzHtml()}${kartenKopf('personen', 'Mannschaft', `${freiGesamt}/${z.mannschaft.length} frei`)}${bloecke.join('')}
         <details class="fz-block mittel-block" data-fz="mittel" ${zu.has('mittel') ? '' : 'open'}>
           <summary><span class="fz-name">${icon('geraet')}Mittel</span><span class="fz-frei${aufgebraucht ? ' leer' : ''}">${aufgebraucht ? `${aufgebraucht} aufgebraucht` : 'alle verfügbar'}</span></summary>
           <ul class="mittel">${mittel.join('') || '<li class="leise">–</li>'}</ul></details>`);
@@ -473,7 +503,21 @@ export function zeigeEinsatzmodus(ziel: HTMLElement, sofort = false): () => void
         ...z.externe.filter((e) => !e.vorOrt).map((e) => ({ was: e.typ, t: e.eintreffen })),
       ];
       teil('reiter-zahl="nachalarm"').innerHTML = anfahrt.length ? `${anfahrt.length}<span class="nur-sr"> auf Anfahrt</span>` : '';
-      setze(teil('nachalarm'), `${kartenKopf('alarm', 'Nachalarmieren', anfahrt.length ? `${anfahrt.length} auf Anfahrt` : '')}
+      const aussagen = z.szenario.lagemeldung ?? [];
+      const zf = z.zugfuehrer?.vorOrt ?? false;
+      const uebergeben = z.meldungen.some((m) => m.an === 'zugfuehrer');
+      if (!zf) meldung.an = 'leitstelle';
+      const lagemeldung = aussagen.length ? `${kartenKopf('funk', 'Lagemeldung')}
+        <form class="lagemeldung" data-lagemeldung>
+          <div class="segmente" role="radiogroup" aria-label="Empfänger">
+            <label><input type="radio" name="an" value="leitstelle" data-meldung-an="leitstelle" ${meldung.an === 'leitstelle' ? 'checked' : ''} /><span>Leitstelle</span></label>
+            <label><input type="radio" name="an" value="zugfuehrer" data-meldung-an="zugfuehrer" ${meldung.an === 'zugfuehrer' ? 'checked' : ''} ${zf ? '' : 'disabled'} /><span>${zf ? (uebergeben ? 'Zugführer (übergeben)' : 'Zugführer') : 'Zugführer (noch nicht da)'}</span></label>
+          </div>
+          <fieldset><legend>Welche Aussagen treffen zu?</legend>${aussagen.map((a, i) => `<label class="inline"><input type="checkbox" data-aussage="${i}" ${meldung.aussagen.includes(i) ? 'checked' : ''} /><span>${esc(a.text)}</span></label>`).join('')}</fieldset>
+          <p class="vorschau${meldung.aussagen.length ? ' voll' : ''}">${icon('funk')}<span${meldung.aussagen.length ? '' : ' class="leise"'}>${meldung.aussagen.length ? `„${esc(meldungsText(z, meldung.an, meldung.aussagen))}“` : 'Einsatzort, Maßnahmen und Nachforderungen werden ergänzt.'}</span></p>
+          <button type="submit" class="knopf breit" data-melden ${meldung.aussagen.length ? '' : 'disabled'}>${icon('funk')}${meldung.an === 'zugfuehrer' ? 'An den Zugführer übergeben' : 'Lagemeldung absetzen'}</button>
+        </form>` : '';
+      setze(teil('nachalarm'), `${lagemeldung}${kartenKopf('alarm', 'Nachalarmieren', anfahrt.length ? `${anfahrt.length} auf Anfahrt` : '')}
         <div class="reihe"><select data-nachalarm-typ aria-label="Fahrzeugtyp">${FAHRZEUGE.fahrzeuge.map((f) => option(f.typ, f.typ, nachalarmTyp)).join('')}</select>
         <button type="button" class="knopf klein" data-aktion="nachalarm">Alarmieren</button></div>
         <button type="button" class="knopf klein leise breit" data-aktion="nachalarm-rd">${icon('alarm')}Rettungsdienst nachfordern (RTW)</button>
@@ -492,6 +536,14 @@ export function zeigeEinsatzmodus(ziel: HTMLElement, sofort = false): () => void
         k.title = z.denkpause.aktiv ? 'Die Lage verschlechtert sich nicht; Uhr, Aufträge und Anfahrten laufen weiter' : 'Hält die Verschlechterung der Lage an, um sie zu beurteilen; Uhr, Aufträge und Anfahrten laufen weiter';
         k.classList.toggle('an', z.denkpause.aktiv);
       }
+      const pa = paAuftraege(z);
+      const zahl = teil('reiter-zahl="mannschaft"');
+      // Zwei Minuten vor Ablauf der Frist erinnert der Reiter an die Druckabfrage
+      const faellig = pa.filter((a) => a.pa!.naechste - z.zeit < 120).map((a) => a.id);
+      zahl.textContent = faellig.length ? 'Druck abfragen' : pa.length ? `${pa.length}× PA` : `${z.mannschaft.filter(istFrei).length}/${z.mannschaft.length} frei`;
+      zahl.classList.toggle('faellig', faellig.length > 0);
+      for (const el of wurzel.querySelectorAll<HTMLElement>('[data-pa]')) el.classList.toggle('faellig', faellig.includes(el.dataset.pa!));
+      for (const el of wurzel.querySelectorAll<HTMLElement>('[data-pa-seit]')) el.textContent = mmss(z.zeit - Number(el.dataset.paSeit));
       for (const el of wurzel.querySelectorAll<HTMLElement>('[data-eintreffen]')) el.textContent = mmss(Math.max(0, Number(el.dataset.eintreffen) - z.zeit));
       for (const el of wurzel.querySelectorAll<HTMLElement>('[data-wasser]')) {
         const f = z.fahrzeuge.find((x) => x.instanzId === el.dataset.wasser);
@@ -509,15 +561,18 @@ export function zeigeEinsatzmodus(ziel: HTMLElement, sofort = false): () => void
     }
 
     function zeichne(alles = false): void {
+      vertone();
       if (istBeendet(z)) {
         stoppe();
         const f = auswerten(z);
         const betroffene = f.personen.filter((p) => p.art !== 'zeuge');
         merkeEinsatz(speicher, {
           szenarioId: z.szenario.id, titel: f.titel, am: new Date().toISOString(), grund: f.grund ?? 'abbruch', dauer: f.dauer,
-          gerettet: betroffene.filter((p) => p.gerettetUm !== null).length, betroffene: betroffene.length,
+          gerettet: betroffene.filter((p) => p.gerettetUm !== null).length, betroffene: betroffene.length, soll: sollBilanz(f),
         });
         ziel.innerHTML = feedbackHtml(z);
+        window.scrollTo(0, 0);
+        ziel.querySelector('[data-aktion="drucken"]')!.addEventListener('click', () => window.print());
         ziel.querySelector('[data-aktion="neu"]')!.addEventListener('click', startmenue);
         ziel.querySelector('[data-aktion="nochmal"]')!.addEventListener('click', () => alarm(letztesRoh, z.wurf.ergebnis));
         return;
@@ -544,7 +599,14 @@ export function zeigeEinsatzmodus(ziel: HTMLElement, sofort = false): () => void
 
     wurzel.addEventListener('change', (ev) => {
       const el = ev.target as HTMLInputElement | HTMLSelectElement;
-      if (el.dataset.form) {
+      if (el.dataset.meldungAn) {
+        meldung.an = el.dataset.meldungAn as Empfaenger;
+        zeichneNachalarm();
+      } else if (el.dataset.aussage) {
+        const i = Number(el.dataset.aussage);
+        meldung.aussagen = (el as HTMLInputElement).checked ? [...meldung.aussagen, i] : meldung.aussagen.filter((x) => x !== i);
+        zeichneNachalarm();
+      } else if (el.dataset.form) {
         const feld = el.dataset.form as keyof FormA;
         if (feld === 'mittel') return;
         (form[feld] as string) = el.value;
@@ -568,11 +630,27 @@ export function zeigeEinsatzmodus(ziel: HTMLElement, sofort = false): () => void
       }
     });
 
+    wurzel.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      if (!meldung.aussagen.length || istBeendet(z)) return;
+      const b: Befehl = { art: 'meldung', an: meldung.an, aussagen: meldung.aussagen };
+      meldung.aussagen = [];
+      tue(b);
+    });
+
     wurzel.addEventListener('click', (ev) => {
       const el = (ev.target as HTMLElement).closest<HTMLElement>('button');
       if (!el || istBeendet(z)) return;
       const d = el.dataset;
       if (d.popupZu !== undefined) schliessePopup();
+      else if (d.ton) {
+        const name = d.ton as 'ton' | 'sprache';
+        ton[name] = !ton[name];
+        speichereTon(ton);
+        if (!ton.sprache) schweige();
+        if (name === 'ton' && ton.ton) funkton();
+        zeichneMeldungen();
+      } else if (d.druck) tue({ art: 'druckabfrage', auftragId: d.druck });
       else if (d.aktion === 'ansicht') {
         const k = teil('draufsicht');
         k.hidden = !k.hidden;

@@ -8,9 +8,11 @@ import { pruefeFragen, type Buchstabe, type Frage } from './validierung.ts';
 
 const eindeutig = (werte: string[]) => [...new Set(werte)].sort((a, b) => a.localeCompare(b, 'de'));
 
-/** Baut den Fragenmodus in `ziel` auf. */
-export function zeigeFragenmodus(ziel: HTMLElement): () => void {
-  const { fragen, fehler } = pruefeFragen(katalog);
+/** Baut den Fragenmodus in `ziel` auf; `ids` beschränkt ihn auf vorgeschlagene Fragen (z. B. aus der Einsatz-Auswertung). */
+export function zeigeFragenmodus(ziel: HTMLElement, ids: string[] = []): () => void {
+  const { fragen: alle, fehler } = pruefeFragen(katalog);
+  const vorgeschlagen = alle.filter((q) => ids.includes(q.id));
+  const fragen = vorgeschlagen.length ? vorgeschlagen : alle;
   for (const f of fehler) console.warn(`fragen.csv Zeile ${f.zeile}: ${f.meldung}`);
 
   let lernstand: Lernstand = ladeLernstand(speicher);
@@ -51,7 +53,7 @@ export function zeigeFragenmodus(ziel: HTMLElement): () => void {
     const liste = gefiltert();
     const fach1 = liste.filter((q) => fachVon(lernstand, q.id) === 1).length;
     const anzahl = `${liste.length} ${liste.length === 1 ? 'Frage' : 'Fragen'}`;
-    seite.innerHTML = `
+    seite.innerHTML = `${vorgeschlagen.length ? `<p class="auswahl-hinweis">Nur vorgeschlagene Fragen. <a href="#/fragen">Alle Fragen</a></p>` : ''}
       <h2>Lehrgang</h2>${kaestchen('lehrgang', lehrgaenge, filter.lehrgaenge)}
       <div class="filter-kopf"><h2>Kategorie</h2><span><button type="button" class="text-knopf" data-alle="kategorie">Alle</button><button type="button" class="text-knopf" data-keine="kategorie">Keine</button></span></div>
       ${kaestchen('kategorie', kategorien, filter.kategorien)}

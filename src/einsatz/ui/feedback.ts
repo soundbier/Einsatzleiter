@@ -1,10 +1,11 @@
 import { esc } from '../../shared/html.ts';
 import { icon, type IconName } from '../../shared/icons.ts';
-import { auswerten, mmss } from '../feedback/auswerten.ts';
+import { auswerten, mmss, sollBilanz, type SollStand } from '../feedback/auswerten.ts';
 import type { Ereignis, Zustand } from '../sim/index.ts';
 
 export const GRUND: Record<string, string> = { endbedingung: 'Einsatzziel erreicht', zeit: 'Zeit abgelaufen', abbruch: 'abgebrochen' };
 const STATUS: Record<string, string> = { verborgen: 'nicht gefunden', sichtbar: 'nicht gerettet', gefunden: 'gefunden', gerettet: 'gerettet', uebergeben: 'übergeben' };
+const SOLL: Record<SollStand, [string, string]> = { rechtzeitig: ['gut', 'im Zeitziel'], spaet: ['warn', 'zu spät'], fehlt: ['schlecht', 'fehlt'], offen: ['aus', 'noch offen'] };
 const KUERZEL: Record<string, string> = { befehl: 'B', rueckmeldung: 'R', verschlechterung: 'V', meldung: 'M', eintreffen: 'E' };
 
 function eintragText(e: Ereignis): string {
@@ -43,6 +44,29 @@ export function feedbackHtml(z: Zustand): string {
   const ton = f.grund === 'endbedingung' ? 'gut' : f.grund === 'zeit' ? 'warn' : 'schlecht';
   const kennzahl = (ic: IconName, wert: string, text: string, klasse = '') =>
     `<div class="kennzahl ${klasse}">${icon(ic)}<b>${wert}</b><span>${text}</span></div>`;
+  const bilanz = sollBilanz(f);
+  const musterloesung = f.soll.length
+    ? `<section class="fb-karte fb-soll"><h3>${icon('haken')}Musterlösung</h3>
+      <ul class="fb-liste">${f.soll.map((s) => `<li><span class="t" title="Zeitziel">bis ${mmss(s.ziel)}</span><span class="soll-text">${esc(s.text)}<small>${esc(s.begruendung)}</small></span><span class="chip ${SOLL[s.stand][0]}">${SOLL[s.stand][1]}${s.um === null ? '' : ` · ${mmss(s.um)}`}</span></li>`).join('')}</ul>
+      <p class="leise fb-fuss">Zeitziele sind Richtwerte für die Übung, keine Vorgaben aus einer Dienstvorschrift.</p></section>`
+    : '';
+  const as = f.atemschutz;
+  const atemschutz = as.trupps
+    ? `<section class="fb-karte"><h3>${icon('luft')}Atemschutzüberwachung</h3><p class="fb-label">${as.trupps} ${as.trupps === 1 ? 'Auftrag' : 'Aufträge'} unter Atemschutz · ${as.abfragen} Druckabfragen</p>
+      ${as.versaeumt.length || as.warnungen.length
+        ? `<ul class="fb-liste">${[...as.versaeumt.map((x) => ({ ...x, text: 'Druckabfrage nach 10 min versäumt' })), ...as.warnungen.map((x) => ({ ...x, text: 'Rückzug zu spät – Restdruckwarner hat angesprochen' }))].sort((a, b) => a.t - b.t).map((x) => `<li class="schlecht"><span class="t">${mmss(x.t)}</span>${esc(x.name)}: ${x.text}</li>`).join('')}</ul>`
+        : `<p class="fb-leer">${icon('haken')}Keine versäumte Abfrage, kein Restdruckwarner.</p>`}</section>`
+    : '';
+  const meldungen = z.szenario.lagemeldung
+    ? `<section class="fb-karte"><h3>${icon('funk')}Lagemeldung und Übergabe</h3>${f.meldungen.length
+      ? `<ul class="fb-liste">${f.meldungen.map((m) => `<li><span class="t">${mmss(m.t)}</span><span>${m.an === 'leitstelle' ? 'An die Leitstelle' : 'Übergabe an den Zugführer'}${m.falsch.length || m.fehlend.length ? '' : ' <span class="chip gut">vollständig</span>'}${m.falsch.length ? `<small class="fehler">falsch: ${esc(m.falsch.join('; '))}</small>` : ''}${m.fehlend.length ? `<small>es fehlte: ${esc(m.fehlend.join('; '))}</small>` : ''}</span></li>`).join('')}</ul>`
+      : '<p class="leise">Keine Lagemeldung abgegeben.</p>'}</section>`
+    : '';
+  const ids = [...new Set(f.fragen.flatMap((x) => x.ids))];
+  const fragen = ids.length
+    ? `<section class="fb-karte fb-fragen"><h3>${icon('buch')}Passende Fragen</h3><ul class="fb-liste">${f.fragen.map((x) => `<li><span>${esc(x.grund)}</span><a href="#/fragen?ids=${x.ids.join(',')}">${x.ids.length === 1 ? '1 Frage' : `${x.ids.length} Fragen`}</a></li>`).join('')}</ul>
+      <a class="knopf klein" href="#/fragen?ids=${ids.join(',')}">Alle ${ids.length} Fragen üben ${icon('pfeil')}</a></section>`
+    : '';
   const chips = (namen: string[], klasse: string) => namen.map((n) => `<span class="chip ${klasse}">${esc(n)}</span>`).join('');
 
   return `<main class="feedback">
@@ -55,10 +79,12 @@ export function feedbackHtml(z: Zustand): string {
       ${kennzahl('uhr', mmss(f.dauer), 'Einsatzdauer')}
       ${kennzahl('personen', `${gerettet}/${opfer.length}`, 'Personen gerettet', gerettet === opfer.length ? 'gut' : 'schlecht')}
       ${kennzahl('warnung', String(f.verschlechterungen.length), 'Verschlechterungen', f.verschlechterungen.length ? 'schlecht' : 'gut')}
+      ${bilanz.gesamt ? kennzahl('haken', `${bilanz.erreicht}/${bilanz.gesamt}`, 'Maßnahmen im Zeitziel', bilanz.erreicht === bilanz.gesamt ? 'gut' : '') : ''}
       ${kennzahl('sprechen', `${e.wichtigeAussagen.gehoert}/${e.wichtigeAussagen.gesamt}`, 'Wichtige Aussagen')}
       ${kennzahl('ort', `${e.besucht.length}/${punkte}`, 'Bereiche erkundet')}
       ${kennzahl('pause', `${f.denkpausen.anzahl}×`, `Denkpause · ${mmss(f.denkpausen.gesamt)}`)}
     </div>
+    ${musterloesung}
     <div class="fb-raster">
       <section class="fb-karte"><h3>${icon('personen')}Personen</h3><table>${personen}</table></section>
       <section class="fb-karte"><h3>${icon('warnung')}Verschlechterungen</h3>${f.verschlechterungen.length ? `<ul class="fb-liste">${f.verschlechterungen.map((v) => `<li class="schlecht"><span class="t">${mmss(v.t)}</span>${esc(v.grund)}</li>`).join('')}</ul>` : `<p class="fb-leer">${icon('haken')}Keine – die Lage hat sich nicht verschlechtert.</p>`}</section>
@@ -76,13 +102,15 @@ export function feedbackHtml(z: Zustand): string {
             : `<p class="fb-leer">${icon('haken')}Alle Befehle vollständig.</p>`)
           : '<p class="leise">Modus B – Befehle werden nicht auf Vollständigkeit geprüft.</p>'}
       </section>
+      ${atemschutz}${meldungen}
     </div>
+    ${fragen}
     <section class="fb-karte fb-zeit"><h3>${icon('liste')}Zeitstrahl</h3>
       <div class="strahl"><div class="spur">${pausen}${marken}</div></div>
       <div class="achse mono"><span>00:00</span><span>${mmss(f.dauer)}</span></div>
       <p class="legende"><span><i class="befehl"></i>Befehl</span><span><i class="rueckmeldung"></i>Rückmeldung</span><span><i class="meldung"></i>Meldung</span><span><i class="eintreffen"></i>Eintreffen</span><span><i class="verschlechterung"></i>Verschlechterung</span><span><i class="pause"></i>Denkpause</span></p>
       <ol class="protokoll" tabindex="0" aria-label="Protokoll">${liste}</ol>
     </section>
-    <div class="fb-knoepfe"><a class="knopf leise" href="#/">Startseite</a><button type="button" class="knopf leise" data-aktion="nochmal">Gleiche Lage nochmal</button><button type="button" class="knopf" data-aktion="neu">Neuer Einsatz ${icon('pfeil')}</button></div>
+    <div class="fb-knoepfe"><a class="knopf leise" href="#/">Startseite</a><button type="button" class="knopf leise" data-aktion="drucken">${icon('drucken')}Als PDF speichern</button><button type="button" class="knopf leise" data-aktion="nochmal">Gleiche Lage nochmal</button><button type="button" class="knopf" data-aktion="neu">Neuer Einsatz ${icon('pfeil')}</button></div>
   </main>`;
 }

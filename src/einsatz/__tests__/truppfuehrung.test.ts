@@ -26,7 +26,7 @@ describe('Vorab: Rauchschutzvorhang beim Auftrag', () => {
     let z = rettung(neu(), ['pa', 'rauchschutzvorhang']);
     expect(z.auftraege.map((a) => [a.aktionId, a.ende, a.mittel])).toEqual([
       ['vorhang', 45, { rauchschutzvorhang: 1 }],
-      ['rettung', 105, { pa: 2 }],
+      ['rettung', 105, {}],
     ]);
     expect(z.auftraege[0].einheit).toEqual([]);
     z = laufe(z, 45);
@@ -49,7 +49,7 @@ describe('Vorab: Rauchschutzvorhang beim Auftrag', () => {
     z = laufe(z, 30);
     z = rettung(z, ['pa', 'rauchschutzvorhang']);
     const r = z.auftraege.find((a) => a.aktionId === 'rettung')!;
-    expect(r).toMatchObject({ ende: 90, mittel: { pa: 2 } });
+    expect(r).toMatchObject({ ende: 90, mittel: {} });
     expect(z.auftraege.filter((a) => a.aktionId === 'vorhang')).toHaveLength(1);
   });
 });
@@ -93,7 +93,7 @@ describe('Sicherheitstrupp', () => {
     z = befehl(z, { art: 'zurueckziehen', mitglied: 'f1-STF' }); // Brandbekämpfung hält → erst Wassertrupp raus
     z = befehl(z, { art: 'zurueckziehen', mitglied: 'f1-WTF' });
     expect(z.sicherheitstrupp).toBeNull();
-    expect(z.mittel.pa.gebunden).toBe(0);
+    expect(z.mittel.pa.gebunden).toBe(2); // unbenutzte PA zurück, die des Schlauchtrupps sind benutzt
     expect(mitglied(z, 'f1-WTM')).toMatchObject({ sicherung: false, aufgabe: { art: 'einsatz' } });
     z = laufe(z, 60);
     expect(z.bereiche[0].gelueftet).toBe(true);

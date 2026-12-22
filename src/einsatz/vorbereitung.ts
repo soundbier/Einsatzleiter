@@ -23,6 +23,8 @@ export interface VerlaufEintrag {
   dauer: number;
   gerettet: number;
   betroffene: number;
+  /** Soll-Maßnahmen im Zeitziel */
+  soll?: { erreicht: number; gesamt: number };
 }
 
 export const standardEinstellungen = (): Einstellungen => ({ fahrzeuge: ['LF 20'], modus: 'A', wasser: true, art: 'alle' });
@@ -69,7 +71,8 @@ export function ladeVerlauf(s: Speicher): VerlaufEintrag[] {
   return roh.filter((e): e is VerlaufEintrag =>
     istObj(e) && ['szenarioId', 'titel', 'am'].every((k) => typeof e[k] === 'string')
     && ['endbedingung', 'zeit', 'abbruch'].includes(e.grund as string)
-    && ['dauer', 'gerettet', 'betroffene'].every((k) => typeof e[k] === 'number'));
+    && ['dauer', 'gerettet', 'betroffene'].every((k) => typeof e[k] === 'number')
+    && (e.soll === undefined || (istObj(e.soll) && typeof e.soll.erreicht === 'number' && typeof e.soll.gesamt === 'number')));
 }
 
 export const merkeEinsatz = (s: Speicher, e: VerlaufEintrag): void =>
@@ -79,9 +82,9 @@ interface SzenarioKopf {
   id: string;
   alarm: { stichwort: string };
 }
-/** Einsatzart nach Alarmstichwort: „TH …“ = Technische Hilfeleistung, sonst Brand. */
+/** Einsatzart nach Alarmstichwort: „TH …“ und „ABC …“ = Hilfeleistung, sonst Brand. */
 export const artVon = (szenario: unknown): Exclude<Einsatzart, 'alle'> =>
-  /^TH\b/.test((szenario as SzenarioKopf).alarm.stichwort) ? 'hilfe' : 'brand';
+  /^(TH|ABC)\b/.test((szenario as SzenarioKopf).alarm.stichwort) ? 'hilfe' : 'brand';
 
 /** Zieht zufällig ein Szenario der Einsatzart; das zuletzt gespielte nur, wenn es kein anderes gibt. */
 export function zieheSzenario(szenarien: unknown[], art: Einsatzart, letzteId?: string, zufall = Math.random): unknown {

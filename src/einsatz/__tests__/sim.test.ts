@@ -48,7 +48,7 @@ describe('Mannschafts-Pool', () => {
     z = befehl(z, { art: 'zurueckziehen', mitglied: 'f1-ATF' });
     z = laufe(z, 100);
     expect(z.auftraege[0].status).toBe('abgebrochen');
-    expect(z.mittel.pa.gebunden).toBe(0);
+    expect(z.mittel.pa.gebunden).toBe(2); // benutzte PA bleiben beim Trupp
     expect(frei(z)).toEqual(expect.arrayContaining(['ATF', 'ATM']));
     expect(z.personen.find((p) => p.id === 'v1')!.status).toBe('verborgen');
   });
@@ -144,7 +144,8 @@ describe('Befehl Modus A', () => {
 describe('Modus B', () => {
   it('nimmt Standard-Trupp, erforderliche Mittel und Standardweg', () => {
     const z = befehl(neu('LF 20', 'B'), { art: 'aktion', aktionId: 'loeschen' });
-    expect(z.auftraege[0]).toMatchObject({ einheitName: 'Wassertrupp', mittel: { pa: 2, 'c-rohr': 1 }, weg: 'innen' });
+    expect(z.auftraege[0]).toMatchObject({ einheitName: 'Wassertrupp', mittel: { 'c-rohr': 1 }, weg: 'innen' });
+    expect(z.mittel.pa.gebunden).toBe(2);
   });
   it('ohne Standard-Trupp zwei beliebige freie Personen (Maschinist zuletzt)', () => {
     const z = befehl(neu('TLF 3000', 'B'), { art: 'aktion', aktionId: 'rettung' });

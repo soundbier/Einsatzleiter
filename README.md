@@ -1,6 +1,6 @@
 # Einsatzleiter-Trainer
 
-Übungs-Web-App für Feuerwehr-Gruppenführer: Fragenmodus (199 Fragen aus den NABK-Lernunterlagen GF I und GF II) und Einsatzmodus (360°-Planspiel). Design und Plan: [docs/design.md](docs/design.md), [docs/plan.md](docs/plan.md).
+Übungs-Web-App für Feuerwehr-Gruppenführer: Fragenmodus (199 Fragen aus den NABK-Lernunterlagen GF I und GF II), Prüfungsmodus und Einsatzmodus (360°-Planspiel, 7 Szenarien). Design und Plan: [docs/design.md](docs/design.md), [docs/plan.md](docs/plan.md).
 
 ## Cloudflare Pages
 
@@ -41,6 +41,8 @@ Ein Szenario kann im Block `wuerfel` festlegen, was bei jedem Alarm ausgewürfel
 Bilder liegen je Szenario unter `data/szenarien/<id>/bilder/` (equirectangular, 2:1, z. B. 4096 × 2048, JPEG) und `overlays/` (transparente PNG) und werden in `szenario.json` relativ eingetragen. `npm run pruefen` meldet fehlende Angaben oder Dateien als Fehler.
 
 Die Bilder von `zimmerbrand-mfh` sind echte Panoramen mit fest eingezeichnetem Brand (2. OG links) und Person am Fenster (Rückseite); diese beiden Würfel sind deshalb festgelegt. `python3 tools/platzhalter/erzeuge_platzhalter.py` (Pillow nötig) erzeugt Platzhalter mit yaw-Skala nach `tools/platzhalter/ausgabe/` (nicht eingecheckt).
+
+Die Bilder von `pkw-brand`, `bma-seniorenheim`, `gefahrgut-spedition` und `unwetter-baum` sind Platzhalter aus `tools/platzhalter/erzeuge_szenarien.py`. Prompts für echte Bilder: [docs/prompts/panoramen-neue-szenarien.md](docs/prompts/panoramen-neue-szenarien.md).
 
 Eigene Panoramen aus Blender (≥ 4.0, Cycles):
 

@@ -54,9 +54,10 @@ describe('MVP-Szenario: Durchspiel von Alarm bis Feedback', () => {
     // Angriffstrupp setzt den Rauchschutzvorhang selbst und rettet danach
     z = befehl(z, { art: 'auftrag', einheit: trupp('angriffstrupp'), auftrag: 'Menschenrettung', mittel: ['pa', 'fluchthaube', 'rauchschutzvorhang'], ziel: 'Wohnung 2. OG links', weg: 'über den Treppenraum' });
     z = laufe(z, 230);
-    z = befehl(z, { art: 'auftrag', einheit: trupp('schlauchtrupp'), auftrag: 'Brandbekämpfung', mittel: ['pa', 'c-rohr'], ziel: 'Wohnung 2. OG links', weg: 'über den Treppenraum' });
+    // 4 PA: 2 beim Sicherheitstrupp, 2 beim Angriffstrupp – der hat noch genug Luft und löscht
+    z = befehl(z, { art: 'auftrag', einheit: trupp('angriffstrupp'), auftrag: 'Brandbekämpfung', mittel: ['pa', 'c-rohr'], ziel: 'Wohnung 2. OG links', weg: 'über den Treppenraum' });
     z = laufe(z, 180);
-    z = befehl(z, { art: 'auftrag', einheit: person('f1-ATF', 'f1-ATM'), auftrag: 'Menschenrettung', mittel: ['steckleiter'], ziel: 'Person 2. OG (Fenster Rückseite)', weg: 'über die Steckleiter an der Gebäuderückseite' });
+    z = befehl(z, { art: 'auftrag', einheit: person('f1-STF', 'f1-STM'), auftrag: 'Menschenrettung', mittel: ['steckleiter'], ziel: 'Person 2. OG (Fenster Rückseite)', weg: 'über die Steckleiter an der Gebäuderückseite' });
     z = befehl(z, { art: 'auftrag', einheit: person('f1-WTM'), auftrag: 'Überdrucklüftung', mittel: ['luefter'], ziel: 'Treppenraum und Wohnung 2. OG', weg: 'am Hauseingang' });
     z = laufe(z, 365);
     for (const p of ['kind', 'mutter', 'fenster']) z = befehl(z, { art: 'uebergabe', personId: p });

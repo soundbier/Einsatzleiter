@@ -59,3 +59,11 @@ Fokus liegt auf dem Einsatzmodus. Der Fragenkatalog wird vorerst **nicht** aus d
 
 ## Offene Punkte (vor/bei den Phasen zu klären)
 - Branch-Namen: Die Arbeitsumgebung gibt den Branch `claude/beautiful-pasteur-3i2v81` vor; pro Phase entsteht ein eigener PR.
+
+## Phase 5 – Bewertung und Umfang
+- [x] Musterlösung mit Zeitzielen, passende Fragen zu Fehlern
+- [x] Atemschutzüberwachung, Lagemeldung, Übergabe an den Zugführer
+- [x] Szenarien PKW-Brand, BMA, Gefahrgut, Unwetter
+- [x] Prüfungsmodus, Funkton, Sprachausgabe, Sicherung des Lernstands, Feedback als PDF
+- [ ] Echte Panoramen für die vier neuen Szenarien (Platzhalter vorhanden)
+- [ ] Fachliche Prüfung von Zeitzielen, Luftverbrauch und neuen Szenarien

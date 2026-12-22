@@ -90,81 +90,756 @@
         }
       ]
     },
-    {"id": "eg_person", "werte": [{"id": "nein", "gewicht": 7}, {"id": "ja", "gewicht": 3, "beschreibung": "Im verrauchten Erdgeschoss hält sich noch eine Person auf, von der niemand weiß."}]}
+    {
+      "id": "eg_person",
+      "werte": [
+        {
+          "id": "nein",
+          "gewicht": 7
+        },
+        {
+          "id": "ja",
+          "gewicht": 3,
+          "beschreibung": "Im verrauchten Erdgeschoss hält sich noch eine Person auf, von der niemand weiß."
+        }
+      ]
+    }
   ],
   "lageplan": {
     "flaechen": [
-      {"x": -60, "y": -40, "breite": 220, "hoehe": 140, "art": "weg"},
-      {"x": -60, "y": -40, "breite": 67, "hoehe": 96, "art": "rasen"},
-      {"x": 93, "y": -40, "breite": 67, "hoehe": 96, "art": "rasen"},
-      {"x": -60, "y": 58, "breite": 220, "hoehe": 30, "art": "strasse", "text": "Straße"},
-      {"x": 17.1, "y": 11.0, "breite": 61.4, "hoehe": 32.3, "art": "gebaeude", "dach": "flach", "umriss": [[17.1, 11.0], [78.5, 11.0], [78.5, 43.3], [62.8, 43.3], [62.8, 26.8], [17.1, 26.8]]}
+      {
+        "x": -60,
+        "y": -40,
+        "breite": 220,
+        "hoehe": 140,
+        "art": "weg"
+      },
+      {
+        "x": -60,
+        "y": -40,
+        "breite": 67,
+        "hoehe": 96,
+        "art": "rasen"
+      },
+      {
+        "x": 93,
+        "y": -40,
+        "breite": 67,
+        "hoehe": 96,
+        "art": "rasen"
+      },
+      {
+        "x": -60,
+        "y": 58,
+        "breite": 220,
+        "hoehe": 30,
+        "art": "strasse",
+        "text": "Straße"
+      },
+      {
+        "x": 17.1,
+        "y": 11.0,
+        "breite": 61.4,
+        "hoehe": 32.3,
+        "art": "gebaeude",
+        "dach": "flach",
+        "umriss": [
+          [
+            17.1,
+            11.0
+          ],
+          [
+            78.5,
+            11.0
+          ],
+          [
+            78.5,
+            43.3
+          ],
+          [
+            62.8,
+            43.3
+          ],
+          [
+            62.8,
+            26.8
+          ],
+          [
+            17.1,
+            26.8
+          ]
+        ]
+      }
     ],
-    "waende": [[[45.4, 13.4], [50.6, 13.4]], [[54.3, 13.4], [62.8, 13.4]], [[45.4, 13.4], [45.4, 20.1]], [[45.4, 23.6], [45.4, 26.8]], [[62.8, 13.4], [62.8, 26.8]], [[36.0, 20.1], [45.4, 20.1]], [[36.0, 23.6], [45.4, 23.6]], [[36.0, 20.1], [36.0, 23.6]]],
+    "waende": [
+      [
+        [
+          45.4,
+          13.4
+        ],
+        [
+          50.6,
+          13.4
+        ]
+      ],
+      [
+        [
+          54.3,
+          13.4
+        ],
+        [
+          62.8,
+          13.4
+        ]
+      ],
+      [
+        [
+          45.4,
+          13.4
+        ],
+        [
+          45.4,
+          20.1
+        ]
+      ],
+      [
+        [
+          45.4,
+          23.6
+        ],
+        [
+          45.4,
+          26.8
+        ]
+      ],
+      [
+        [
+          62.8,
+          13.4
+        ],
+        [
+          62.8,
+          26.8
+        ]
+      ],
+      [
+        [
+          36.0,
+          20.1
+        ],
+        [
+          45.4,
+          20.1
+        ]
+      ],
+      [
+        [
+          36.0,
+          23.6
+        ],
+        [
+          45.4,
+          23.6
+        ]
+      ],
+      [
+        [
+          36.0,
+          20.1
+        ],
+        [
+          36.0,
+          23.6
+        ]
+      ]
+    ],
     "linien": [
-      {"art": "zaun", "punkte": [[28.9, 55.1], [10.0, 55.1], [10.0, 0.0], [90.3, 0.0], [90.3, 55.1], [59.6, 55.1]]},
-      {"art": "vordach", "punkte": [[18.7, 26.8], [18.7, 29.3], [43.5, 29.3], [43.5, 26.8]]}
+      {
+        "art": "zaun",
+        "punkte": [
+          [
+            28.9,
+            55.1
+          ],
+          [
+            10.0,
+            55.1
+          ],
+          [
+            10.0,
+            0.0
+          ],
+          [
+            90.3,
+            0.0
+          ],
+          [
+            90.3,
+            55.1
+          ],
+          [
+            59.6,
+            55.1
+          ]
+        ]
+      },
+      {
+        "art": "vordach",
+        "punkte": [
+          [
+            18.7,
+            26.8
+          ],
+          [
+            18.7,
+            29.3
+          ],
+          [
+            43.5,
+            29.3
+          ],
+          [
+            43.5,
+            26.8
+          ]
+        ]
+      }
     ],
     "beschriftungen": [
-      {"text": "Flügel A – Lager/Garagen", "ort": [31.3, 16.9]},
-      {"text": "Flügel B", "ort": [70.6, 33.9]},
-      {"text": "Foyer / TH", "ort": [53.7, 21.7]},
-      {"text": "Hof / Zufahrt", "ort": [37.6, 43.3]}
+      {
+        "text": "Flügel A – Lager/Garagen",
+        "ort": [
+          31.3,
+          16.9
+        ]
+      },
+      {
+        "text": "Flügel B",
+        "ort": [
+          70.6,
+          33.9
+        ]
+      },
+      {
+        "text": "Foyer / TH",
+        "ort": [
+          53.7,
+          21.7
+        ]
+      },
+      {
+        "text": "Hof / Zufahrt",
+        "ort": [
+          37.6,
+          43.3
+        ]
+      }
     ],
     "objekte": [
-      {"art": "treppe", "ort": [59.9, 19.5], "breite": 5.4, "hoehe": 6.7, "innen": true},
-      {"art": "wandhydrant", "ort": [46.1, 16.8], "innen": true},
-      {"art": "schrank", "ort": [57.2, 14.0], "innen": true},
-      {"art": "tuer", "ort": [52.4, 13.4], "innen": true},
-      {"art": "tor", "ort": [21.0, 26.8], "breite": 3.7, "hoehe": 0.9},
-      {"art": "tor", "ort": [25.8, 26.8], "breite": 3.8, "hoehe": 0.9},
-      {"art": "tor", "ort": [30.7, 26.8], "breite": 3.8, "hoehe": 0.9},
-      {"art": "tor", "ort": [35.6, 26.8], "breite": 3.8, "hoehe": 0.9},
-      {"art": "tor", "ort": [40.5, 26.8], "breite": 3.8, "hoehe": 0.9},
-      {"art": "tuer", "ort": [52.1, 26.8]},
-      {"art": "treppe", "ort": [45.9, 8.8], "breite": 5.5, "hoehe": 4.3},
-      {"art": "treppe", "ort": [19.9, 9.0], "breite": 5.5, "hoehe": 3.9, "dreh": 90},
-      {"art": "container", "ort": [12.8, 4.5]},
-      {"art": "container", "ort": [12.8, 7.8]},
-      {"art": "container", "ort": [12.8, 11.1]},
-      {"art": "auto", "ort": [22.4, 34.0], "dreh": 90, "farbe": "#d8dee9"},
-      {"art": "auto", "ort": [26.7, 34.0], "dreh": 90, "farbe": "#d8dee9"},
-      {"art": "auto", "ort": [31.0, 34.0], "dreh": 90, "farbe": "#d8dee9"},
-      {"art": "schacht", "ort": [62.0, 30.7], "dreh": 90},
-      {"art": "schacht", "ort": [62.0, 37.0], "dreh": 90},
-      {"art": "schacht", "ort": [59.6, 10.4]},
-      {"art": "hydrant", "ort": [26.5, 52.4]},
-      {"art": "sammelplatz", "ort": [62.4, 56.9]}
+      {
+        "art": "treppe",
+        "ort": [
+          59.9,
+          19.5
+        ],
+        "breite": 5.4,
+        "hoehe": 6.7,
+        "innen": true
+      },
+      {
+        "art": "wandhydrant",
+        "ort": [
+          46.1,
+          16.8
+        ],
+        "innen": true
+      },
+      {
+        "art": "schrank",
+        "ort": [
+          57.2,
+          14.0
+        ],
+        "innen": true
+      },
+      {
+        "art": "tuer",
+        "ort": [
+          52.4,
+          13.4
+        ],
+        "innen": true
+      },
+      {
+        "art": "tor",
+        "ort": [
+          21.0,
+          26.8
+        ],
+        "breite": 3.7,
+        "hoehe": 0.9
+      },
+      {
+        "art": "tor",
+        "ort": [
+          25.8,
+          26.8
+        ],
+        "breite": 3.8,
+        "hoehe": 0.9
+      },
+      {
+        "art": "tor",
+        "ort": [
+          30.7,
+          26.8
+        ],
+        "breite": 3.8,
+        "hoehe": 0.9
+      },
+      {
+        "art": "tor",
+        "ort": [
+          35.6,
+          26.8
+        ],
+        "breite": 3.8,
+        "hoehe": 0.9
+      },
+      {
+        "art": "tor",
+        "ort": [
+          40.5,
+          26.8
+        ],
+        "breite": 3.8,
+        "hoehe": 0.9
+      },
+      {
+        "art": "tuer",
+        "ort": [
+          52.1,
+          26.8
+        ]
+      },
+      {
+        "art": "treppe",
+        "ort": [
+          45.9,
+          8.8
+        ],
+        "breite": 5.5,
+        "hoehe": 4.3
+      },
+      {
+        "art": "treppe",
+        "ort": [
+          19.9,
+          9.0
+        ],
+        "breite": 5.5,
+        "hoehe": 3.9,
+        "dreh": 90
+      },
+      {
+        "art": "container",
+        "ort": [
+          12.8,
+          4.5
+        ]
+      },
+      {
+        "art": "container",
+        "ort": [
+          12.8,
+          7.8
+        ]
+      },
+      {
+        "art": "container",
+        "ort": [
+          12.8,
+          11.1
+        ]
+      },
+      {
+        "art": "auto",
+        "ort": [
+          22.4,
+          34.0
+        ],
+        "dreh": 90,
+        "farbe": "#d8dee9"
+      },
+      {
+        "art": "auto",
+        "ort": [
+          26.7,
+          34.0
+        ],
+        "dreh": 90,
+        "farbe": "#d8dee9"
+      },
+      {
+        "art": "auto",
+        "ort": [
+          31.0,
+          34.0
+        ],
+        "dreh": 90,
+        "farbe": "#d8dee9"
+      },
+      {
+        "art": "schacht",
+        "ort": [
+          62.0,
+          30.7
+        ],
+        "dreh": 90
+      },
+      {
+        "art": "schacht",
+        "ort": [
+          62.0,
+          37.0
+        ],
+        "dreh": 90
+      },
+      {
+        "art": "schacht",
+        "ort": [
+          59.6,
+          10.4
+        ]
+      },
+      {
+        "art": "hydrant",
+        "ort": [
+          26.5,
+          52.4
+        ]
+      },
+      {
+        "art": "sammelplatz",
+        "ort": [
+          62.4,
+          56.9
+        ]
+      }
     ],
     "effekte": [
-      {"art": "rauch", "ort": [45.8, 8.3], "sichtbarWenn": {"bereich": "keller", "rauchMindestens": 1}},
-      {"art": "rauch", "ort": [61.6, 30.7], "sichtbarWenn": {"bereich": "keller", "rauchMindestens": 1}},
-      {"art": "rauch", "ort": [61.6, 37.0], "sichtbarWenn": {"bereich": "keller", "rauchMindestens": 1}},
-      {"art": "rauch", "ort": [59.6, 9.8], "sichtbarWenn": {"bereich": "keller", "rauchMindestens": 2}},
-      {"art": "rauch", "ort": [52.1, 27.6], "sichtbarWenn": {"bereich": "eg", "rauchMindestens": 2}},
-      {"art": "rauch", "ort": [71.4, 43.7], "sichtbarWenn": {"bereich": "eg", "rauchMindestens": 2}}
+      {
+        "art": "rauch",
+        "ort": [
+          45.8,
+          8.3
+        ],
+        "sichtbarWenn": {
+          "bereich": "keller",
+          "rauchMindestens": 1
+        }
+      },
+      {
+        "art": "rauch",
+        "ort": [
+          61.6,
+          30.7
+        ],
+        "sichtbarWenn": {
+          "bereich": "keller",
+          "rauchMindestens": 1
+        }
+      },
+      {
+        "art": "rauch",
+        "ort": [
+          61.6,
+          37.0
+        ],
+        "sichtbarWenn": {
+          "bereich": "keller",
+          "rauchMindestens": 1
+        }
+      },
+      {
+        "art": "rauch",
+        "ort": [
+          59.6,
+          9.8
+        ],
+        "sichtbarWenn": {
+          "bereich": "keller",
+          "rauchMindestens": 2
+        }
+      },
+      {
+        "art": "rauch",
+        "ort": [
+          52.1,
+          27.6
+        ],
+        "sichtbarWenn": {
+          "bereich": "eg",
+          "rauchMindestens": 2
+        }
+      },
+      {
+        "art": "rauch",
+        "ort": [
+          71.4,
+          43.7
+        ],
+        "sichtbarWenn": {
+          "bereich": "eg",
+          "rauchMindestens": 2
+        }
+      }
     ],
     "punkte": {
-      "hof": [37.6, 40.9],
-      "eingang": [53.7, 24.4],
-      "kellerabgang": [41.5, 5.5],
-      "rueckseite": [28.9, 4.7],
-      "sammelplatz": [58.0, 55.9]
+      "hof": [
+        37.6,
+        40.9
+      ],
+      "eingang": [
+        53.7,
+        24.4
+      ],
+      "kellerabgang": [
+        41.5,
+        5.5
+      ],
+      "rueckseite": [
+        28.9,
+        4.7
+      ],
+      "sammelplatz": [
+        58.0,
+        55.9
+      ]
     },
-    "stellplaetze": [[51.7, 48.8], [72.2, 48.8], [36.8, 47.2], [17.1, 48.0], [84.0, 48.0]],
+    "stellplaetze": [
+      [
+        51.7,
+        48.8
+      ],
+      [
+        72.2,
+        48.8
+      ],
+      [
+        36.8,
+        47.2
+      ],
+      [
+        17.1,
+        48.0
+      ],
+      [
+        84.0,
+        48.0
+      ]
+    ],
     "keller": {
-      "aktionen": ["mr_keller", "brand_keller", "kuehlen", "suche_keller"],
-      "raeume": [{"text": "Zugang", "x": 43.1, "y": 11.0, "breite": 5.5, "hoehe": 5.9}, {"text": "Werkstatt", "x": 48.6, "y": 11.0, "breite": 14.2, "hoehe": 5.9}, {"text": "Nutzung unbekannt", "x": 17.1, "y": 11.0, "breite": 26.0, "hoehe": 5.9}, {"text": "Kellergang", "x": 17.1, "y": 16.9, "breite": 56.7, "hoehe": 4.0}, {"text": "Lager", "x": 17.1, "y": 20.9, "breite": 45.7, "hoehe": 5.9}, {"text": "Heizung", "x": 73.8, "y": 11.0, "breite": 4.7, "hoehe": 15.8}]
+      "aktionen": [
+        "mr_keller",
+        "brand_keller",
+        "kuehlen",
+        "suche_keller"
+      ],
+      "raeume": [
+        {
+          "text": "Zugang",
+          "x": 43.1,
+          "y": 11.0,
+          "breite": 5.5,
+          "hoehe": 5.9
+        },
+        {
+          "text": "Werkstatt",
+          "x": 48.6,
+          "y": 11.0,
+          "breite": 14.2,
+          "hoehe": 5.9
+        },
+        {
+          "text": "Nutzung unbekannt",
+          "x": 17.1,
+          "y": 11.0,
+          "breite": 26.0,
+          "hoehe": 5.9
+        },
+        {
+          "text": "Kellergang",
+          "x": 17.1,
+          "y": 16.9,
+          "breite": 56.7,
+          "hoehe": 4.0
+        },
+        {
+          "text": "Lager",
+          "x": 17.1,
+          "y": 20.9,
+          "breite": 45.7,
+          "hoehe": 5.9
+        },
+        {
+          "text": "Heizung",
+          "x": 73.8,
+          "y": 11.0,
+          "breite": 4.7,
+          "hoehe": 15.8
+        }
+      ]
     },
     "wege": {
-      "suche_eg": [[52.1, 30.7], [52.1, 24.4], [40.7, 21.9]],
-      "suche_keller": [[15.9, 32.3], [15.9, 4.7], [45.8, 4.7], [45.8, 18.9], [26.5, 18.9], [26.5, 23.8]],
-      "wasser_hof": [[26.5, 52.4]],
-      "mr_keller": [[15.9, 32.3], [15.9, 4.7], [45.8, 4.7], [45.8, 18.9], [26.5, 18.9], [26.5, 23.8]],
-      "brand_keller": [[15.9, 32.3], [15.9, 4.7], [45.8, 4.7], [45.8, 18.9], [39.9, 18.9], [39.9, 23.8]],
-      "kuehlen": [[15.9, 32.3], [15.9, 4.7], [45.8, 4.7], [45.8, 14.0], [55.7, 14.0]],
-      "brand_eg": [[52.1, 30.7], [52.1, 24.4], [40.7, 21.9]],
-      "lueftung_eg": [[15.9, 32.3], [15.9, 4.7], [41.5, 4.7]]
+      "suche_eg": [
+        [
+          52.1,
+          30.7
+        ],
+        [
+          52.1,
+          24.4
+        ],
+        [
+          40.7,
+          21.9
+        ]
+      ],
+      "suche_keller": [
+        [
+          15.9,
+          32.3
+        ],
+        [
+          15.9,
+          4.7
+        ],
+        [
+          45.8,
+          4.7
+        ],
+        [
+          45.8,
+          18.9
+        ],
+        [
+          26.5,
+          18.9
+        ],
+        [
+          26.5,
+          23.8
+        ]
+      ],
+      "wasser_hof": [
+        [
+          26.5,
+          52.4
+        ]
+      ],
+      "mr_keller": [
+        [
+          15.9,
+          32.3
+        ],
+        [
+          15.9,
+          4.7
+        ],
+        [
+          45.8,
+          4.7
+        ],
+        [
+          45.8,
+          18.9
+        ],
+        [
+          26.5,
+          18.9
+        ],
+        [
+          26.5,
+          23.8
+        ]
+      ],
+      "brand_keller": [
+        [
+          15.9,
+          32.3
+        ],
+        [
+          15.9,
+          4.7
+        ],
+        [
+          45.8,
+          4.7
+        ],
+        [
+          45.8,
+          18.9
+        ],
+        [
+          39.9,
+          18.9
+        ],
+        [
+          39.9,
+          23.8
+        ]
+      ],
+      "kuehlen": [
+        [
+          15.9,
+          32.3
+        ],
+        [
+          15.9,
+          4.7
+        ],
+        [
+          45.8,
+          4.7
+        ],
+        [
+          45.8,
+          14.0
+        ],
+        [
+          55.7,
+          14.0
+        ]
+      ],
+      "brand_eg": [
+        [
+          52.1,
+          30.7
+        ],
+        [
+          52.1,
+          24.4
+        ],
+        [
+          40.7,
+          21.9
+        ]
+      ],
+      "lueftung_eg": [
+        [
+          15.9,
+          32.3
+        ],
+        [
+          15.9,
+          4.7
+        ],
+        [
+          41.5,
+          4.7
+        ]
+      ]
     }
   },
   "sicherheitstrupp": {
@@ -176,12 +851,30 @@
     "meldebild": "Dichter Rauch aus Lichtschächten, Hausmeister vor Ort",
     "adresse": "Industrieweg 8",
     "kalteLage": [
-      {"titel": "Zeit", "text": "Werktag, 15:40 Uhr – Betrieb läuft noch"},
-      {"titel": "Wetter", "text": "8 °C, bedeckt, schwacher Wind"},
-      {"titel": "Objekt", "text": "Gewerbegebäude mit EG und zwei Obergeschossen, unterkellert (Lager, Werkstatt)"},
-      {"titel": "Personen", "text": "Mitarbeiter im Haus möglich, genaue Zahl unbekannt"},
-      {"titel": "Anfahrt", "text": "Industriegebiet, Zufahrt über den Innenhof"},
-      {"titel": "Löschwasser", "text": "Überflurhydrant laut Hydrantenplan an der Zufahrt"}
+      {
+        "titel": "Zeit",
+        "text": "Werktag, 15:40 Uhr – Betrieb läuft noch"
+      },
+      {
+        "titel": "Wetter",
+        "text": "8 °C, bedeckt, schwacher Wind"
+      },
+      {
+        "titel": "Objekt",
+        "text": "Gewerbegebäude mit EG und zwei Obergeschossen, unterkellert (Lager, Werkstatt)"
+      },
+      {
+        "titel": "Personen",
+        "text": "Mitarbeiter im Haus möglich, genaue Zahl unbekannt"
+      },
+      {
+        "titel": "Anfahrt",
+        "text": "Industriegebiet, Zufahrt über den Innenhof"
+      },
+      {
+        "titel": "Löschwasser",
+        "text": "Überflurhydrant laut Hydrantenplan an der Zufahrt"
+      }
     ]
   },
   "maxSpielzeit": 3600,
@@ -203,10 +896,30 @@
       },
       "beschreibung": "Gewerbegebäude mit EG und zwei Obergeschossen. Aus den Kellerlichtschächten steigt dunkler Rauch. {EG_LAGE} Überflurhydrant links neben der Zufahrt.",
       "verbindungen": [
-        {"ziel": "kellerabgang", "label": "Zum Kellerabgang", "yaw": 2.08, "pitch": -0.33},
-        {"ziel": "rueckseite", "label": "Zur Gebäuderückseite", "yaw": -1.62, "pitch": -0.15},
-        {"ziel": "eingang", "label": "Zum Haupteingang", "yaw": 0.51, "pitch": -0.04},
-        {"ziel": "sammelplatz", "label": "Zum Sammelplatz", "yaw": -2.38, "pitch": -0.21}
+        {
+          "ziel": "kellerabgang",
+          "label": "Zum Kellerabgang",
+          "yaw": 2.08,
+          "pitch": -0.33
+        },
+        {
+          "ziel": "rueckseite",
+          "label": "Zur Gebäuderückseite",
+          "yaw": -1.62,
+          "pitch": -0.15
+        },
+        {
+          "ziel": "eingang",
+          "label": "Zum Haupteingang",
+          "yaw": 0.51,
+          "pitch": -0.04
+        },
+        {
+          "ziel": "sammelplatz",
+          "label": "Zum Sammelplatz",
+          "yaw": -2.38,
+          "pitch": -0.21
+        }
       ]
     },
     {
@@ -215,13 +928,72 @@
       "bild": "bilder/kellerabgang.jpg",
       "beschreibung": "Stahltür zum Keller steht leicht offen, starker Brandgeruch. Der Hausmeister wartet am Geländer.",
       "verbindungen": [
-        {"ziel": "hof", "label": "Zurück in den Hof", "yaw": 3.14, "pitch": -0.1},
-        {"ziel": "rueckseite", "label": "Zur Gebäuderückseite", "yaw": 2.53, "pitch": -0.21}
+        {
+          "ziel": "hof",
+          "label": "Zurück in den Hof",
+          "yaw": 3.14,
+          "pitch": -0.1
+        },
+        {
+          "ziel": "rueckseite",
+          "label": "Zur Gebäuderückseite",
+          "yaw": 2.53,
+          "pitch": -0.21
+        }
       ]
     },
-    {"id": "rueckseite", "name": "Gebäuderückseite", "bild": "bilder/rueckseite.jpg", "beschreibung": "Schmaler Wirtschaftshof hinter dem Gebäude. Ein zweiter Kellerabgang mit Stahltür, Lichtschächte entlang der Wand, Müllcontainer und Paletten am Zaun.", "verbindungen": [{"ziel": "hof", "label": "Zurück in den Hof", "yaw": -1.67, "pitch": -0.3}, {"ziel": "kellerabgang", "label": "Zum Kellerabgang", "yaw": 1.59, "pitch": -0.3}]},
-    {"id": "eingang", "name": "Haupteingang / Treppenraum", "bild": "bilder/eingang.jpg", "beschreibung": "Treppenraum im Erdgeschoss: Tür zum Keller, links ein roter Wandkasten, rechts ein Schaltschrank, Treppe in die Obergeschosse.", "verbindungen": [{"ziel": "hof", "label": "Raus in den Hof", "yaw": -2.87, "pitch": -0.17}]},
-    {"id": "sammelplatz", "name": "Sammelplatz an der Zufahrt", "bild": "bilder/sammelplatz.jpg", "blick": {"yaw": -0.24, "pitch": -0.12}, "beschreibung": "Schiebetor an der Zufahrt mit Sammelplatzschild. Eine Mitarbeiterin in Warnweste wartet.", "verbindungen": [{"ziel": "hof", "label": "Zurück in den Hof", "yaw": 0.29, "pitch": -0.5}]}
+    {
+      "id": "rueckseite",
+      "name": "Gebäuderückseite",
+      "bild": "bilder/rueckseite.jpg",
+      "beschreibung": "Schmaler Wirtschaftshof hinter dem Gebäude. Ein zweiter Kellerabgang mit Stahltür, Lichtschächte entlang der Wand, Müllcontainer und Paletten am Zaun.",
+      "verbindungen": [
+        {
+          "ziel": "hof",
+          "label": "Zurück in den Hof",
+          "yaw": -1.67,
+          "pitch": -0.3
+        },
+        {
+          "ziel": "kellerabgang",
+          "label": "Zum Kellerabgang",
+          "yaw": 1.59,
+          "pitch": -0.3
+        }
+      ]
+    },
+    {
+      "id": "eingang",
+      "name": "Haupteingang / Treppenraum",
+      "bild": "bilder/eingang.jpg",
+      "beschreibung": "Treppenraum im Erdgeschoss: Tür zum Keller, links ein roter Wandkasten, rechts ein Schaltschrank, Treppe in die Obergeschosse.",
+      "verbindungen": [
+        {
+          "ziel": "hof",
+          "label": "Raus in den Hof",
+          "yaw": -2.87,
+          "pitch": -0.17
+        }
+      ]
+    },
+    {
+      "id": "sammelplatz",
+      "name": "Sammelplatz an der Zufahrt",
+      "bild": "bilder/sammelplatz.jpg",
+      "blick": {
+        "yaw": -0.24,
+        "pitch": -0.12
+      },
+      "beschreibung": "Schiebetor an der Zufahrt mit Sammelplatzschild. Eine Mitarbeiterin in Warnweste wartet.",
+      "verbindungen": [
+        {
+          "ziel": "hof",
+          "label": "Zurück in den Hof",
+          "yaw": 0.29,
+          "pitch": -0.5
+        }
+      ]
+    }
   ],
   "bereiche": [
     {
@@ -344,26 +1116,236 @@
     }
   ],
   "hinweise": [
-    {"id": "lichtschaechte", "punkt": "hof", "name": "Kellerlichtschächte", "befund": "Dunkler Rauch drückt aus den Schächten – der Brand liegt im Keller.", "wichtig": true, "yaw": 1.37, "pitch": -0.35, "sichtbarWenn": {"bereich": "keller", "rauchMindestens": 1}},
-    {"id": "hydrant", "punkt": "hof", "name": "Überflurhydrant", "befund": "Frei zugänglich, links neben der Zufahrt.", "wichtig": false, "yaw": -2.85, "pitch": -0.15},
-    {"id": "fenster_eg", "punkt": "hof", "name": "Fenster Erdgeschoss", "befund": "Scheiben klar, noch kein dichter Rauch dahinter.", "wichtig": true, "yaw": 1.32, "pitch": 0.23, "sichtbarWenn": {"nicht": {"bereich": "eg", "rauchMindestens": 2}}},
-    {"id": "fenster_eg_rauch", "punkt": "hof", "name": "Fenster Erdgeschoss", "befund": "Hinter den Scheiben steht Rauch.", "wichtig": true, "yaw": 1.32, "pitch": 0.23, "sichtbarWenn": {"bereich": "eg", "rauchMindestens": 2}},
-    {"id": "rolltore", "punkt": "hof", "name": "Rolltore", "befund": "Alle geschlossen, Lieferwagen davor.", "wichtig": false, "yaw": -0.2, "pitch": 0.08},
-    {"id": "kellertuer", "punkt": "kellerabgang", "name": "Kellertür", "befund": "Einen Spalt offen, Rauch bis fast zum Boden, Türblatt warm.", "wichtig": true, "yaw": -0.02, "pitch": -0.57, "sichtbarWenn": {"bereich": "keller", "rauchMindestens": 1}},
-    {"nurWenn": {"gefahrstoff": "gasflaschen"}, "id": "warnschild", "punkt": "kellerabgang", "name": "Warnschild", "befund": "Warnung: Druckgasflaschen.", "wichtig": true, "yaw": 0.36, "pitch": -0.35},
-    {"nurWenn": {"gefahrstoff": "loesemittel"}, "id": "warnschild_lack", "punkt": "kellerabgang", "name": "Warnschild", "befund": "Warnung: entzündbare Flüssigkeiten.", "wichtig": true, "yaw": 0.36, "pitch": -0.35},
-    {"id": "gitterrost", "punkt": "kellerabgang", "name": "Gitterrost", "befund": "Rauch drückt aus dem Lichtschacht.", "wichtig": false, "yaw": -2.65, "pitch": -0.93, "sichtbarWenn": {"bereich": "keller", "rauchMindestens": 1}},
-    {"id": "zugang2", "punkt": "rueckseite", "name": "Zweiter Kellerzugang", "befund": "Zweiter Kellerzugang, die Tür ist verschlossen.", "wichtig": true, "yaw": 0.0, "pitch": -0.39},
-    {"id": "schaechte_hinten", "punkt": "rueckseite", "name": "Hintere Lichtschächte", "befund": "Rauch auch aus den hinteren Schächten.", "wichtig": true, "yaw": -0.6, "pitch": -0.24, "sichtbarWenn": {"bereich": "keller", "rauchMindestens": 1}},
-    {"id": "feuerwehrplan", "punkt": "eingang", "name": "Feuerwehrplan", "befund": "Keller mit Lager, Werkstatt und Heizraum; ein Treppenabgang außen.", "wichtig": true, "yaw": -0.8, "pitch": -0.01},
-    {"nurWenn": {"gefahrstoff": "gasflaschen"}, "id": "plan_gas", "punkt": "eingang", "name": "Gefahrstoffe im Plan", "befund": "Im Plan eingetragen: Propangasflaschen.", "wichtig": true, "yaw": -0.8, "pitch": -0.44},
-    {"nurWenn": {"gefahrstoff": "loesemittel"}, "id": "plan_lack", "punkt": "eingang", "name": "Gefahrstoffe im Plan", "befund": "Im Plan eingetragen: brennbare Flüssigkeiten.", "wichtig": true, "yaw": -0.8, "pitch": -0.44},
-    {"id": "hauptschalter", "punkt": "eingang", "name": "Hauptschalter", "befund": "Hauptschalter im Eingang, frei zugänglich.", "wichtig": false, "yaw": 0.64, "pitch": 0.02},
-    {"id": "eg_luft", "punkt": "eingang", "name": "Luft im Treppenraum", "befund": "Es riecht nach Rauch, die Sicht ist noch frei.", "wichtig": true, "yaw": 0.0, "pitch": 0.61, "sichtbarWenn": {"alle": [{"bereich": "eg", "rauchMindestens": 1}, {"nicht": {"bereich": "eg", "rauchMindestens": 2}}]}},
-    {"id": "eg_rauch_dicht", "punkt": "eingang", "name": "Luft im Treppenraum", "befund": "Dichter Rauch unter der Decke.", "wichtig": true, "yaw": 0.0, "pitch": 0.61, "sichtbarWenn": {"bereich": "eg", "rauchMindestens": 2}}
+    {
+      "id": "lichtschaechte",
+      "punkt": "hof",
+      "name": "Kellerlichtschächte",
+      "befund": "Dunkler Rauch drückt aus den Schächten – der Brand liegt im Keller.",
+      "wichtig": true,
+      "yaw": 1.37,
+      "pitch": -0.35,
+      "sichtbarWenn": {
+        "bereich": "keller",
+        "rauchMindestens": 1
+      }
+    },
+    {
+      "id": "hydrant",
+      "punkt": "hof",
+      "name": "Überflurhydrant",
+      "befund": "Frei zugänglich, links neben der Zufahrt.",
+      "wichtig": false,
+      "yaw": -2.85,
+      "pitch": -0.15
+    },
+    {
+      "id": "fenster_eg",
+      "punkt": "hof",
+      "name": "Fenster Erdgeschoss",
+      "befund": "Scheiben klar, noch kein dichter Rauch dahinter.",
+      "wichtig": true,
+      "yaw": 1.32,
+      "pitch": 0.23,
+      "sichtbarWenn": {
+        "nicht": {
+          "bereich": "eg",
+          "rauchMindestens": 2
+        }
+      }
+    },
+    {
+      "id": "fenster_eg_rauch",
+      "punkt": "hof",
+      "name": "Fenster Erdgeschoss",
+      "befund": "Hinter den Scheiben steht Rauch.",
+      "wichtig": true,
+      "yaw": 1.32,
+      "pitch": 0.23,
+      "sichtbarWenn": {
+        "bereich": "eg",
+        "rauchMindestens": 2
+      }
+    },
+    {
+      "id": "rolltore",
+      "punkt": "hof",
+      "name": "Rolltore",
+      "befund": "Alle geschlossen, Lieferwagen davor.",
+      "wichtig": false,
+      "yaw": -0.2,
+      "pitch": 0.08
+    },
+    {
+      "id": "kellertuer",
+      "punkt": "kellerabgang",
+      "name": "Kellertür",
+      "befund": "Einen Spalt offen, Rauch bis fast zum Boden, Türblatt warm.",
+      "wichtig": true,
+      "yaw": -0.02,
+      "pitch": -0.57,
+      "sichtbarWenn": {
+        "bereich": "keller",
+        "rauchMindestens": 1
+      }
+    },
+    {
+      "nurWenn": {
+        "gefahrstoff": "gasflaschen"
+      },
+      "id": "warnschild",
+      "punkt": "kellerabgang",
+      "name": "Warnschild",
+      "befund": "Warnung: Druckgasflaschen.",
+      "wichtig": true,
+      "yaw": 0.36,
+      "pitch": -0.35
+    },
+    {
+      "nurWenn": {
+        "gefahrstoff": "loesemittel"
+      },
+      "id": "warnschild_lack",
+      "punkt": "kellerabgang",
+      "name": "Warnschild",
+      "befund": "Warnung: entzündbare Flüssigkeiten.",
+      "wichtig": true,
+      "yaw": 0.36,
+      "pitch": -0.35
+    },
+    {
+      "id": "gitterrost",
+      "punkt": "kellerabgang",
+      "name": "Gitterrost",
+      "befund": "Rauch drückt aus dem Lichtschacht.",
+      "wichtig": false,
+      "yaw": -2.65,
+      "pitch": -0.93,
+      "sichtbarWenn": {
+        "bereich": "keller",
+        "rauchMindestens": 1
+      }
+    },
+    {
+      "id": "zugang2",
+      "punkt": "rueckseite",
+      "name": "Zweiter Kellerzugang",
+      "befund": "Zweiter Kellerzugang, die Tür ist verschlossen.",
+      "wichtig": true,
+      "yaw": 0.0,
+      "pitch": -0.39
+    },
+    {
+      "id": "schaechte_hinten",
+      "punkt": "rueckseite",
+      "name": "Hintere Lichtschächte",
+      "befund": "Rauch auch aus den hinteren Schächten.",
+      "wichtig": true,
+      "yaw": -0.6,
+      "pitch": -0.24,
+      "sichtbarWenn": {
+        "bereich": "keller",
+        "rauchMindestens": 1
+      }
+    },
+    {
+      "id": "feuerwehrplan",
+      "punkt": "eingang",
+      "name": "Feuerwehrplan",
+      "befund": "Keller mit Lager, Werkstatt und Heizraum; ein Treppenabgang außen.",
+      "wichtig": true,
+      "yaw": -0.8,
+      "pitch": -0.01
+    },
+    {
+      "nurWenn": {
+        "gefahrstoff": "gasflaschen"
+      },
+      "id": "plan_gas",
+      "punkt": "eingang",
+      "name": "Gefahrstoffe im Plan",
+      "befund": "Im Plan eingetragen: Propangasflaschen.",
+      "wichtig": true,
+      "yaw": -0.8,
+      "pitch": -0.44
+    },
+    {
+      "nurWenn": {
+        "gefahrstoff": "loesemittel"
+      },
+      "id": "plan_lack",
+      "punkt": "eingang",
+      "name": "Gefahrstoffe im Plan",
+      "befund": "Im Plan eingetragen: brennbare Flüssigkeiten.",
+      "wichtig": true,
+      "yaw": -0.8,
+      "pitch": -0.44
+    },
+    {
+      "id": "hauptschalter",
+      "punkt": "eingang",
+      "name": "Hauptschalter",
+      "befund": "Hauptschalter im Eingang, frei zugänglich.",
+      "wichtig": false,
+      "yaw": 0.64,
+      "pitch": 0.02
+    },
+    {
+      "id": "eg_luft",
+      "punkt": "eingang",
+      "name": "Luft im Treppenraum",
+      "befund": "Es riecht nach Rauch, die Sicht ist noch frei.",
+      "wichtig": true,
+      "yaw": 0.0,
+      "pitch": 0.61,
+      "sichtbarWenn": {
+        "alle": [
+          {
+            "bereich": "eg",
+            "rauchMindestens": 1
+          },
+          {
+            "nicht": {
+              "bereich": "eg",
+              "rauchMindestens": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "eg_rauch_dicht",
+      "punkt": "eingang",
+      "name": "Luft im Treppenraum",
+      "befund": "Dichter Rauch unter der Decke.",
+      "wichtig": true,
+      "yaw": 0.0,
+      "pitch": 0.61,
+      "sichtbarWenn": {
+        "bereich": "eg",
+        "rauchMindestens": 2
+      }
+    }
   ],
   "personen": [
-    {"id": "mitarbeiterin", "name": "Mitarbeiterin", "art": "zeuge", "status": "sichtbar", "zustand": "unverletzt", "betreubar": true, "marker": {"punkt": "sammelplatz", "yaw": -0.51, "pitch": -0.15}, "aussagen": [{"text": "Der Keller hat hinten das Lager, neben der Treppe die Werkstatt, am Ende des Gangs die Heizung.", "wichtig": true}]},
+    {
+      "id": "mitarbeiterin",
+      "name": "Mitarbeiterin",
+      "art": "zeuge",
+      "status": "sichtbar",
+      "zustand": "unverletzt",
+      "betreubar": true,
+      "marker": {
+        "punkt": "sammelplatz",
+        "yaw": -0.51,
+        "pitch": -0.15
+      },
+      "aussagen": [
+        {
+          "text": "Der Keller hat hinten das Lager, neben der Treppe die Werkstatt, am Ende des Gangs die Heizung.",
+          "wichtig": true
+        }
+      ]
+    },
     {
       "id": "hausmeister",
       "name": "Hausmeister",
@@ -433,7 +1415,28 @@
         "vermisst": "ja"
       }
     },
-    {"nurWenn": {"eg_person": "ja"}, "id": "kunde", "name": "Kunde im Erdgeschoss", "art": "betroffener", "status": "verborgen", "zustand": "leicht", "betreubar": true, "markerNachRettung": {"punkt": "hof", "yaw": -1.15, "pitch": -0.2}, "aussagen": [{"text": "Ich wollte nur etwas abholen, plötzlich war überall Rauch.", "wichtig": true}]}
+    {
+      "nurWenn": {
+        "eg_person": "ja"
+      },
+      "id": "kunde",
+      "name": "Kunde im Erdgeschoss",
+      "art": "betroffener",
+      "status": "verborgen",
+      "zustand": "leicht",
+      "betreubar": true,
+      "markerNachRettung": {
+        "punkt": "hof",
+        "yaw": -1.15,
+        "pitch": -0.2
+      },
+      "aussagen": [
+        {
+          "text": "Ich wollte nur etwas abholen, plötzlich war überall Rauch.",
+          "wichtig": true
+        }
+      ]
+    }
   ],
   "aktionen": [
     {
@@ -688,8 +1691,87 @@
       "nachEnde": "frei",
       "knopf": "Überdrucklüftung"
     },
-    {"id": "suche_eg", "auftrag": "Personensuche", "ziel": "Erdgeschoss", "einheit": "trupp", "standardEinheit": "schlauchtrupp", "mittel": {"erforderlich": ["pa"], "optionen": ["pa", "wbk", "c-rohr", "fluchthaube"]}, "innenangriff": true, "wege": [{"id": "treppenraum", "label": "über den Haupteingang", "dauer": 150}], "standardWeg": "treppenraum", "voraussetzung": null, "rueckmeldungWennNicht": null, "wirkungen": [{"nurWenn": {"eg_person": "ja"}, "person": "kunde", "status": "gerettet"}], "rueckmeldung": {"$je": "eg_person", "nein": "Erdgeschoss abgesucht, keine Person gefunden.", "ja": "Person im Erdgeschoss gefunden und ins Freie gebracht."}, "nachEnde": "frei", "knopf": "Personensuche Erdgeschoss"},
-    {"nurWenn": {"vermisst": "nein"}, "id": "suche_keller", "auftrag": "Personensuche", "ziel": "Kellergeschoss", "einheit": "trupp", "standardEinheit": "angriffstrupp", "mittel": {"erforderlich": ["pa"], "optionen": ["pa", "wbk", "c-rohr", "fluchthaube"]}, "innenangriff": true, "wege": [{"id": "abgang", "label": "über den Kellerabgang", "dauer": 200}], "standardWeg": "abgang", "voraussetzung": null, "rueckmeldungWennNicht": null, "wirkungen": [], "rueckmeldung": "Keller abgesucht, keine Person gefunden.", "nachEnde": "frei", "knopf": "Personensuche Keller"}
+    {
+      "id": "suche_eg",
+      "auftrag": "Personensuche",
+      "ziel": "Erdgeschoss",
+      "einheit": "trupp",
+      "standardEinheit": "schlauchtrupp",
+      "mittel": {
+        "erforderlich": [
+          "pa"
+        ],
+        "optionen": [
+          "pa",
+          "wbk",
+          "c-rohr",
+          "fluchthaube"
+        ]
+      },
+      "innenangriff": true,
+      "wege": [
+        {
+          "id": "treppenraum",
+          "label": "über den Haupteingang",
+          "dauer": 150
+        }
+      ],
+      "standardWeg": "treppenraum",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [
+        {
+          "nurWenn": {
+            "eg_person": "ja"
+          },
+          "person": "kunde",
+          "status": "gerettet"
+        }
+      ],
+      "rueckmeldung": {
+        "$je": "eg_person",
+        "nein": "Erdgeschoss abgesucht, keine Person gefunden.",
+        "ja": "Person im Erdgeschoss gefunden und ins Freie gebracht."
+      },
+      "nachEnde": "frei",
+      "knopf": "Personensuche Erdgeschoss"
+    },
+    {
+      "nurWenn": {
+        "vermisst": "nein"
+      },
+      "id": "suche_keller",
+      "auftrag": "Personensuche",
+      "ziel": "Kellergeschoss",
+      "einheit": "trupp",
+      "standardEinheit": "angriffstrupp",
+      "mittel": {
+        "erforderlich": [
+          "pa"
+        ],
+        "optionen": [
+          "pa",
+          "wbk",
+          "c-rohr",
+          "fluchthaube"
+        ]
+      },
+      "innenangriff": true,
+      "wege": [
+        {
+          "id": "abgang",
+          "label": "über den Kellerabgang",
+          "dauer": 200
+        }
+      ],
+      "standardWeg": "abgang",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [],
+      "rueckmeldung": "Keller abgesucht, keine Person gefunden.",
+      "nachEnde": "frei",
+      "knopf": "Personensuche Keller"
+    }
   ],
   "regeln": [
     {
@@ -806,7 +1888,26 @@
       ],
       "grund": "Gasflaschen im Brandbereich nicht gekühlt – Flasche abgeblasen."
     },
-    {"nurWenn": {"eg_person": "ja"}, "id": "r_kunde", "wenn": {"nicht": {"person": "kunde", "status": "gerettet"}}, "nachSekunden": 420, "wirkungen": [{"person": "kunde", "zustandStufe": 1}], "grund": "Person unentdeckt im verrauchten Erdgeschoss."}
+    {
+      "nurWenn": {
+        "eg_person": "ja"
+      },
+      "id": "r_kunde",
+      "wenn": {
+        "nicht": {
+          "person": "kunde",
+          "status": "gerettet"
+        }
+      },
+      "nachSekunden": 420,
+      "wirkungen": [
+        {
+          "person": "kunde",
+          "zustandStufe": 1
+        }
+      ],
+      "grund": "Person unentdeckt im verrauchten Erdgeschoss."
+    }
   ],
   "kraefte": {
     "alarmiert": [
@@ -837,8 +1938,234 @@
     "rettungsdienstNachalarm": {
       "eintreffen": 600,
       "kapazitaet": 1
+    },
+    "zugfuehrer": {
+      "eintreffen": 600
     }
   },
+  "soll": [
+    {
+      "id": "s_sicherung",
+      "text": "Sicherheitstrupp stellen",
+      "begruendung": "Vor jedem Vorgehen unter Atemschutz muss ein Trupp zur Rettung der eigenen Kräfte bereitstehen.",
+      "erfuellt": {
+        "sicherheitstruppSteht": true
+      },
+      "bis": 150,
+      "fragen": [
+        "GF1-084",
+        "GF1-086"
+      ]
+    },
+    {
+      "id": "s_rettung",
+      "text": "Menschenrettung im Keller einleiten",
+      "begruendung": "Der Vermisste liegt im dichten Rauch. Menschenrettung geht vor Brandbekämpfung.",
+      "erfuellt": {
+        "aktionLaeuft": "mr_keller"
+      },
+      "bis": 180,
+      "fragen": [
+        "GF1-064",
+        "GF1-063"
+      ],
+      "nurWenn": {
+        "vermisst": "ja"
+      }
+    },
+    {
+      "id": "s_wasser",
+      "text": "Wasserversorgung aufbauen lassen",
+      "begruendung": "Der Tank reicht für ein C-Rohr nur wenige Minuten.",
+      "erfuellt": {
+        "aktionLaeuft": "wasser_hof"
+      },
+      "bis": 180,
+      "fragen": [
+        "GF1-076",
+        "GF1-096"
+      ]
+    },
+    {
+      "id": "s_plan",
+      "text": "Feuerwehrplan einsehen",
+      "begruendung": "Er zeigt Kellerzugänge, Räume und gelagerte Gefahrstoffe.",
+      "erfuellt": {
+        "untersucht": "feuerwehrplan"
+      },
+      "bis": 300,
+      "fragen": [
+        "GF2-064",
+        "GF2-067"
+      ]
+    },
+    {
+      "id": "s_lagemeldung",
+      "text": "Erste Lagemeldung an die Leitstelle",
+      "begruendung": "Die Leitstelle kann nur passend nachsteuern, wenn sie die Lage kennt.",
+      "erfuellt": {
+        "lagemeldung": true
+      },
+      "bis": 300,
+      "fragen": [
+        "GF1-077"
+      ]
+    },
+    {
+      "id": "s_brand",
+      "text": "Brandbekämpfung im Keller einleiten",
+      "begruendung": "Das Feuer greift sonst auf das Erdgeschoss über.",
+      "erfuellt": {
+        "aktionLaeuft": "brand_keller"
+      },
+      "bis": 420,
+      "fragen": [
+        "GF1-065",
+        "GF2-033"
+      ]
+    },
+    {
+      "id": "s_gas",
+      "text": "Gasflaschen kühlen",
+      "begruendung": "Erhitzte Gasflaschen können bersten.",
+      "erfuellt": {
+        "aktionLaeuft": "kuehlen"
+      },
+      "bis": 300,
+      "fragen": [
+        "GF1-063",
+        "GF1-067"
+      ],
+      "nurWenn": {
+        "gefahrstoff": "gasflaschen"
+      }
+    },
+    {
+      "id": "s_eg",
+      "text": "Erdgeschoss absuchen lassen",
+      "begruendung": "Rauch steigt aus dem Keller auf; dort können noch Personen sein.",
+      "erfuellt": {
+        "aktionLaeuft": "suche_eg"
+      },
+      "bis": 420,
+      "fragen": [
+        "GF1-073"
+      ]
+    },
+    {
+      "id": "s_keller",
+      "text": "Keller absuchen lassen",
+      "begruendung": "Aussagen, dass alle draußen sind, müssen überprüft werden.",
+      "erfuellt": {
+        "aktionLaeuft": "suche_keller"
+      },
+      "bis": 600,
+      "fragen": [
+        "GF1-073"
+      ],
+      "nurWenn": {
+        "vermisst": "nein"
+      }
+    },
+    {
+      "id": "s_lueftung",
+      "text": "Überdrucklüftung einsetzen",
+      "begruendung": "Nach dem Löschen senkt sie Rauch und Wärme im Gebäude.",
+      "erfuellt": {
+        "aktionLaeuft": "lueftung_eg"
+      },
+      "bis": 180,
+      "ab": {
+        "bereich": "keller",
+        "feuerHoechstens": 0
+      },
+      "fragen": [
+        "GF2-054",
+        "GF2-055",
+        "GF2-056"
+      ]
+    },
+    {
+      "id": "s_uebergabe",
+      "text": "Einsatz an den Zugführer übergeben",
+      "begruendung": "Der Zugführer übernimmt die Einsatzleitung und braucht dafür Lage, Maßnahmen und Nachforderungen.",
+      "erfuellt": {
+        "uebergeben": true
+      },
+      "bis": 180,
+      "ab": {
+        "zugfuehrerVorOrt": true
+      },
+      "fragen": [
+        "GF1-007",
+        "GF1-077"
+      ]
+    }
+  ],
+  "lagemeldung": [
+    {
+      "text": "Kellerbrand im Gewerbegebäude",
+      "wahr": {
+        "bereich": "keller",
+        "feuerMindestens": 1
+      },
+      "wichtig": true
+    },
+    {
+      "text": "Feuer im Keller gelöscht",
+      "wahr": {
+        "bereich": "keller",
+        "feuerHoechstens": 0
+      },
+      "wichtig": true
+    },
+    {
+      "text": "Dachstuhlbrand",
+      "wahr": false,
+      "wichtig": false
+    },
+    {
+      "text": "Eine Person im Keller vermisst",
+      "wahr": {
+        "$je": "vermisst",
+        "ja": {
+          "nicht": {
+            "person": "mitarbeiter",
+            "status": "gefunden"
+          }
+        },
+        "nein": false
+      },
+      "wichtig": true
+    },
+    {
+      "text": "Alle Mitarbeiter haben den Keller laut Aussagen verlassen",
+      "wahr": {
+        "$je": "vermisst",
+        "ja": false,
+        "nein": true
+      },
+      "wichtig": true
+    },
+    {
+      "text": "Gefahrstoffe im Keller gelagert",
+      "wahr": {
+        "$je": "gefahrstoff",
+        "keiner": false,
+        "gasflaschen": true,
+        "loesemittel": true
+      },
+      "wichtig": true
+    },
+    {
+      "text": "Brand hat auf das Erdgeschoss übergegriffen",
+      "wahr": {
+        "bereich": "eg",
+        "feuerMindestens": 1
+      },
+      "wichtig": true
+    }
+  ],
   "ende": {
     "alle": [
       {

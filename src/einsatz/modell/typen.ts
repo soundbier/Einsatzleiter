@@ -49,7 +49,19 @@ export type Bedingung =
   | { aktionErledigt: string }
   | { fahrzeugVorOrt: string }
   | { rettungsdienstVorOrt: boolean }
-  | { alleBetroffenen: PersonStatus };
+  | { alleBetroffenen: PersonStatus }
+  | { sicherheitstruppSteht: boolean }
+  /** Lagemeldung an die Leitstelle abgegeben */
+  | { lagemeldung: boolean }
+  | { zugfuehrerVorOrt: boolean }
+  /** Einsatz an den Zugführer übergeben */
+  | { uebergeben: boolean }
+  /** Fahrzeugtyp oder „RTW“ nachalarmiert */
+  | { nachgefordert: string }
+  /** Erkundungspunkt aufgesucht */
+  | { besucht: string }
+  /** Hinweis untersucht */
+  | { untersucht: string };
 
 export type Wirkung =
   | { person: string; status: Exclude<PersonStatus, 'verborgen'> }
@@ -190,11 +202,36 @@ export interface Regel {
   grund: string;
 }
 
+/** Soll-Maßnahme der Musterlösung mit Zeitziel; erscheint erst in der Auswertung. */
+export interface Soll {
+  id: string;
+  text: string;
+  begruendung: string;
+  /** gilt als erledigt, sobald die Bedingung einmal erfüllt war */
+  erfuellt: Bedingung;
+  /** ab hier läuft die Frist (Standard: Einsatzbeginn); nie eingetreten = Maßnahme war nicht nötig */
+  ab?: Bedingung;
+  /** Zeitziel in Sekunden ab Fristbeginn */
+  bis: number;
+  /** IDs passender Fragen aus fragen.csv, vorgeschlagen bei Versäumnis */
+  fragen?: string[];
+}
+
+/** Auswählbare Aussage für Lagemeldung und Übergabe */
+export interface LageAussage {
+  text: string;
+  wahr: boolean | Bedingung;
+  /** gehört in die Meldung, wenn sie zutrifft */
+  wichtig: boolean;
+}
+
 export interface Kraefte {
   alarmiert: { typ: string; eintreffen: number }[];
   nachalarm: { standard: number; je: Record<string, number> };
   rettungsdienst: { id: string; typ: string; eintreffen: number; kapazitaet: number }[];
   rettungsdienstNachalarm: { eintreffen: number; kapazitaet: number };
+  /** Zugführer, der den Einsatz übernimmt */
+  zugfuehrer?: { eintreffen: number };
 }
 
 export type Ort = [number, number];
@@ -256,5 +293,7 @@ export interface Szenario {
   aktionen: Aktion[];
   regeln: Regel[];
   kraefte: Kraefte;
+  soll?: Soll[];
+  lagemeldung?: LageAussage[];
   ende: Bedingung;
 }

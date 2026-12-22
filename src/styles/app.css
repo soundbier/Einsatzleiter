@@ -153,6 +153,7 @@
 }
 
 /* Dunkel (Kontrast auf flaeche / grund / hover) */
+@media not print {
 :root[data-thema='dunkel'] {
   color-scheme: dark;
   --grund: #0e0e10;
@@ -191,6 +192,7 @@
   --feuer: #fb923c;
   --schatten-1: none;
   --schatten-2: 0 16px 40px -12px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.06);
+}
 }
 
 /* ---------- Grundlagen ---------- */
@@ -977,4 +979,72 @@ kbd {
   *, *::before, *::after {
     transition-duration: 0ms !important; animation-duration: 0ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important;
   }
+}
+
+/* Musterlösung, Lagemeldung, Atemschutz und Fragenvorschläge in der Auswertung */
+.chip.warn { background: var(--amber-flaeche); color: var(--amber-text); }
+.fb-soll, .fb-fragen { margin-bottom: var(--abstand-4); }
+.fb-fragen { margin: var(--abstand-4) 0; }
+.fb-soll li { align-items: flex-start; }
+.fb-soll .soll-text { flex: 1; min-width: 0; }
+.fb-soll .chip { flex: none; }
+.fb-fuss { margin: var(--abstand-3) 0 0; font-size: var(--schrift-xs); }
+.fb-liste small.fehler { color: var(--rot-text); }
+.fb-fragen li { justify-content: space-between; }
+.fb-fragen li a { flex: none; }
+.fb-fragen .knopf { margin-top: var(--abstand-3); }
+
+@media (max-width: 40em) {
+  .fb-soll li { flex-wrap: wrap; }
+  .fb-soll .soll-text { flex-basis: 60%; }
+}
+
+/* Atemschutzüberwachung und Lagemeldung in der Seitenleiste */
+.atemschutz { display: grid; gap: var(--abstand-2); margin: 0 0 var(--abstand-5); padding: 0; list-style: none; }
+.atemschutz li { padding: var(--abstand-3); border: var(--linie-breite) solid var(--linie); border-radius: var(--radius-m); }
+.atemschutz li.faellig { border-color: var(--amber-ui); background: var(--amber-flaeche); }
+.atemschutz small { display: block; color: var(--text-2); font-size: var(--schrift-xs); }
+.atemschutz dl { margin: var(--abstand-2) 0; }
+.atemschutz dl div { display: flex; justify-content: space-between; gap: var(--abstand-2); }
+.atemschutz dt { color: var(--text-2); font-size: var(--schrift-s); }
+.atemschutz dd { margin: 0; font-size: var(--schrift-s); }
+.atemschutz .reihe .knopf { flex: 1; }
+.reiter small.faellig { padding: 0 var(--abstand-1); border-radius: var(--radius-s); background: var(--amber); color: var(--auf-amber); }
+.meldungen-kopf { display: flex; align-items: center; gap: var(--abstand-1); }
+.meldungen-kopf .karten-kopf { flex: 1; }
+.meldungen-kopf .mini { flex: none; }
+.meldungen-kopf .mini[aria-pressed='true'] { background: var(--akzent-flaeche); color: var(--text); }
+.meldungen-kopf .mini[aria-pressed='false'] { opacity: 0.55; }
+.lagemeldung { margin-bottom: var(--abstand-6); }
+.lagemeldung fieldset { margin: var(--abstand-3) 0 0; padding: 0 var(--abstand-3) var(--abstand-1); border: var(--linie-breite) solid var(--linie); border-radius: var(--radius-m); }
+.lagemeldung legend { padding: 0 var(--abstand-1); color: var(--text-2); font-size: var(--schrift-s); }
+.lagemeldung label.inline { display: flex; align-items: center; gap: var(--abstand-2); min-height: var(--ziel); cursor: pointer; }
+.lagemeldung .vorschau { overflow-wrap: anywhere; }
+
+/* Prüfungsmodus und Sicherung */
+.pruefung .karte { margin-inline: auto; }
+.pruefung h3 { margin: var(--abstand-5) 0 var(--abstand-2); font-size: var(--schrift-m); }
+.pruefung .knopf.breit { margin-top: var(--abstand-6); }
+.pruefung progress { width: 100%; margin: var(--abstand-3) 0 0; }
+.pruefung .abgeben { margin-left: auto; }
+.pruefung .frage:focus { outline: none; }
+.pruefung .antwort.gewaehlt { border-color: var(--akzent); background: var(--akzent-flaeche); }
+.pruefung [data-uhr].knapp { color: var(--rot-text); font-weight: var(--gewicht-fett); }
+.feedback td progress { width: 100%; min-width: 6em; }
+progress { height: var(--abstand-2); accent-color: var(--akzent); }
+.pruefung-fehler small.loesung { color: var(--gruen-text); }
+.auswahl-hinweis { margin: 0 0 var(--abstand-4); padding: var(--abstand-2) var(--abstand-3); border-radius: var(--radius-m); background: var(--akzent-flaeche); font-size: var(--schrift-s); }
+.sicherung { margin-top: var(--abstand-2); }
+.sicherung-meldung { min-height: 1.5em; margin: var(--abstand-2) 0 0; font-size: var(--schrift-s); }
+
+/* Druck bzw. „Als PDF speichern“: immer hell, ohne Bedienung, Protokoll in voller Länge */
+@media print {
+  .kopf, .fb-knoepfe, .fb-fragen .knopf { display: none; }
+  body { background: none; }
+  .feedback { max-width: none; padding: 0; }
+  .fb-karte, .kennzahl { box-shadow: none; }
+  .kennzahl, .fb-liste li, .protokoll li, .feedback tr { break-inside: avoid; }
+  .fb-karte h3 { break-after: avoid; }
+  .protokoll { max-height: none; overflow: visible; }
+  .strahl, .chip, .ergebnis-marke, .legende i { print-color-adjust: exact; }
 }

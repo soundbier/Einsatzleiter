@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseRoute, routeHref } from './router.ts';
+import { fragenIds, parseRoute, routeHref } from './router.ts';
 
 describe('parseRoute', () => {
   it('erkennt die Startseite', () => {
@@ -13,8 +13,13 @@ describe('parseRoute', () => {
   it('führt unbekannte Adressen zur Startseite', () => {
     expect(parseRoute('#/gibtsnicht')).toBe('start');
   });
+  it('liest vorgeschlagene Fragen aus der Adresse', () => {
+    expect(parseRoute('#/fragen?ids=GF1-001,GF2-002')).toBe('fragen');
+    expect(fragenIds('#/fragen?ids=GF1-001,GF2-002')).toEqual(['GF1-001', 'GF2-002']);
+    expect(fragenIds('#/fragen')).toEqual([]);
+  });
   it('erzeugt passende Links', () => {
-    for (const r of ['start', 'fragen', 'einsatz', 'alarm'] as const) {
+    for (const r of ['start', 'fragen', 'pruefung', 'einsatz', 'alarm'] as const) {
       expect(parseRoute(routeHref(r))).toBe(r);
     }
   });

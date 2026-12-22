@@ -1,9 +1,11 @@
 import { pruefe } from '../modell/bedingungen.ts';
 import type { Aktion, Weg } from '../modell/typen.ts';
+import { ABFRAGE_S, atme, legeAb, neueGeraete, paAuftraege, rueckweg, ruesteAus, truppDruck } from './atemschutz.ts';
+import { melde, type Empfaenger } from './lagemeldung.ts';
 import { betreuerOptionen, binde, einheitName, fahrzeugName, fehlendeMittel, freie, istFrei, istFreiAmEingang, mittelBedarf, mitgliedName, standardTrupps, ZEUGEN_JE_BETREUER } from './mannschaft.ts';
 import { hatWasser, pumpenFahrzeuge, schliesseVersorgungAn, verbraucheWasser, versorgungsZiel, wasserQuelle } from './wasser.ts';
 import { wende } from './wirkungen.ts';
-import { eintreffen, kopie, lage, merkeHinweise, neueId, personMarker, protokolliere, type EndeGrund, type Zustand } from './zustand.ts';
+import { eintreffen, kopie, lage, merkeHinweise, merkeSoll, neueId, personMarker, protokolliere, type Auftrag, type EndeGrund, type Zustand } from './zustand.ts';
 
 export type EinheitWahl = { art: 'trupp'; fahrzeug: string; trupp: string } | { art: 'personen'; ids: string[] };
 
@@ -20,6 +22,10 @@ export type Befehl =
   | { art: 'nachalarm'; typ: string }
   | { art: 'nachalarmRettungsdienst' }
   | { art: 'zurueckziehen'; mitglied: string }
+  /** Atemschutzüberwachung: Druck des Trupps abfragen */
+  | { art: 'druckabfrage'; auftragId: string }
+  /** `aussagen`: Positionen in `szenario.lagemeldung` */
+  | { art: 'meldung'; an: Empfaenger; aussagen: number[] }
   | { art: 'gehe'; punktId: string }
   | { art: 'ansprechen'; personId: string }
   | { art: 'untersuchen'; hinweisId: string }
@@ -34,9 +40,9 @@ export const istInnenangriff = (aktion: Aktion, weg: Weg | undefined): boolean =
 /** Für diesen Weg erforderliche Mittel */
 export const erforderlich = (aktion: Aktion, weg: Weg | undefined): string[] => weg?.erforderlich ?? aktion.mittel.erforderlich;
 
-/** Läuft (oder hält) ein Auftrag mit Innenangriff? */
+/** Läuft (oder hält) ein Auftrag mit Innenangriff, oder ist ein Trupp noch auf dem Rückweg? */
 function innenangriffAktiv(z: Zustand): boolean {
-  return z.auftraege.some((a) => {
+  return z.mannschaft.some((m) => m.aufgabe.art === 'rueckzug') || z.auftraege.some((a) => {
     if (a.status !== 'laeuft' && a.status !== 'haelt') return false;
     const aktion = z.szenario.aktionen.find((x) => x.id === a.aktionId);
     return !!aktion && istInnenangriff(aktion, aktion.wege.find((w) => w.id === a.weg));
@@ -116,11 +122,12 @@ function fuehreAus(z: Zustand, modus: 'A' | 'B', aktion: Aktion, ids: string[], 
   const vorabAktion = aktion.vorab && mittel.includes(aktion.vorab.mittel) ? z.szenario.aktionen.find((a) => a.id === aktion.vorab!.aktion) : undefined;
   const vorab = vorabAktion && !z.auftraege.some((a) => a.aktionId === vorabAktion.id && a.status !== 'abgebrochen') ? aktion.vorab! : undefined;
   const bedarf = mittelBedarf(z, mittel.filter((m) => m !== aktion.vorab?.mittel), ids.length);
+  if ('pa' in bedarf) bedarf.pa = neueGeraete(z, ids);
   const bedarfVorab: Record<string, number> = vorab ? { [vorab.mittel]: 1 } : {};
   const gesamt = { ...bedarf };
   for (const [m, n] of Object.entries(bedarfVorab)) gesamt[m] = (gesamt[m] ?? 0) + n;
   const fehlt = fehlendeMittel(z, gesamt);
-  if (fehlt.length) return nein(`Nicht genug Mittel verfügbar: ${fehlt.join(', ')}.`);
+  if (fehlt.length) return nein(`Nicht genug Mittel verfügbar: ${fehlt.join(', ')}.${fehlt.includes(z.fz.mittel.pa) ? ' Benutzte Geräte fallen aus – Kräfte nachfordern!' : ''}`);
   const grund = nichtMoeglich(z, aktion, weg);
   if (grund) return nein(grund);
   if (istInnenangriff(aktion, weg) && !z.sicherheitstrupp) return nein(SOFTBLOCK);
@@ -131,6 +138,12 @@ function fuehreAus(z: Zustand, modus: 'A' | 'B', aktion: Aktion, ids: string[], 
   if (z.wasserModus && aktion.wasser === 'verbrauch' && !quelle) return nein('Kein Löschwasser – erst Wasserversorgung aufbauen!');
 
   binde(z, gesamt, 1);
+  // Atemschutzgeräte gehören dem Träger, nicht dem Auftrag: benutzt gehen sie nicht zurück in den Pool
+  const unterPa = 'pa' in bedarf;
+  if (unterPa) {
+    ruesteAus(z, ids);
+    delete bedarf.pa;
+  }
   const id = neueId(z, 'a');
   if (vorab) {
     z.auftraege.push({
@@ -140,7 +153,7 @@ function fuehreAus(z: Zustand, modus: 'A' | 'B', aktion: Aktion, ids: string[], 
   }
   for (const m of mitglieder) m!.aufgabe = { art: 'einsatz', auftragId: id };
   zusatz.ids.forEach((zid, i) => (z.mannschaft.find((m) => m.id === zid)!.aufgabe = { art: 'einsatz', auftragId: id, als: zusatz.als[i] }));
-  z.auftraege.push({ id, aktionId: aktion.id, einheitName: name, einheit: ids, mittel: bedarf, weg: weg.id, start: z.zeit, ende: z.zeit + weg.dauer + (vorab?.dauer ?? 0), status: 'laeuft', quelle: quelle?.instanzId, fahrzeug: (gewaehlt ?? versorgt ?? quelle)?.instanzId });
+  z.auftraege.push({ id, aktionId: aktion.id, einheitName: name, einheit: ids, mittel: bedarf, weg: weg.id, start: z.zeit, ende: z.zeit + weg.dauer + (vorab?.dauer ?? 0), status: 'laeuft', quelle: quelle?.instanzId, fahrzeug: (gewaehlt ?? versorgt ?? quelle)?.instanzId, ...(unterPa ? { pa: { naechste: z.zeit + ABFRAGE_S, abfragen: [] } } : {}) });
   protokolliere(z, {
     art: 'befehl', modus, text: befehlssatz(name, aktion.auftrag, mittelNamen(z, mittel), aktion.ziel, weg.label, angabe),
     einheit: name, auftrag: aktion.auftrag, mittel, ziel: aktion.ziel, weg: weg.label, fehlend, ausgefuehrt: true,
@@ -178,7 +191,12 @@ function befehlB(z: Zustand, aktionId: string, wegId?: string, fahrzeug?: string
     const r = zusatzkraefte(z, weg, []);
     return 'ids' in r ? r.ids : [];
   })();
+  // Reichen die Atemschutzgeräte nicht mehr, wer noch eins mit genug Druck trägt
+  const paFrei = (z.mittel.pa?.gesamt ?? 0) - (z.mittel.pa?.gebunden ?? 0);
+  const ohnePa = !erforderlich(aktion, weg).includes('pa');
+  const geht = (ids: string[]) => ohnePa || neueGeraete(z, ids) <= paFrei;
   const kandidaten = freie(z).filter((m) => !reserviert.includes(m.id));
+  if (!ohnePa && paFrei < 2) kandidaten.sort((a, b) => neueGeraete(z, [a.id]) - neueGeraete(z, [b.id]));
   let ids: string[];
   if (aktion.einheit === 'person') {
     // Trupp, falls einer frei ist (am Eingang zuerst der Sicherheitstrupp), sonst eine Person
@@ -191,7 +209,8 @@ function befehlB(z: Zustand, aktionId: string, wegId?: string, fahrzeug?: string
     else if (std) ids = std.ids;
     else ids = (paar.length === 2 ? paar : [...sicherung, ...kandidaten].slice(0, 1)).map((m) => m.id);
   } else {
-    const std = standardTrupps(z).find((t) => t.trupp === aktion.standardEinheit && t.frei);
+    const trupps = standardTrupps(z).filter((t) => t.frei && geht(t.ids));
+    const std = trupps.find((t) => t.trupp === aktion.standardEinheit) ?? (ohnePa ? undefined : trupps.find((t) => !t.ids.some((id) => reserviert.includes(id))));
     ids = std ? std.ids : kandidaten.slice(0, 2).map((m) => m.id);
   }
   fuehreAus(z, 'B', aktion, ids, erforderlich(aktion, weg), weg.id, [], fahrzeug);
@@ -216,12 +235,13 @@ function stelleSicherheitstrupp(z: Zustand, b: Extract<Befehl, { art: 'sicherhei
   const mitglieder = ids.map((id) => z.mannschaft.find((m) => m.id === id));
   if (mitglieder.some((m) => !m)) return nein('Einheit ist nicht vor Ort.');
   if (mitglieder.some((m) => !istFrei(m!))) return nein('Einheit ist bereits gebunden.');
-  const bedarf = mittelBedarf(z, ['pa'], 2);
+  const bedarf = { pa: neueGeraete(z, ids) };
   const fehlt = fehlendeMittel(z, bedarf);
   if (fehlt.length) return nein(`Nicht genug Mittel verfügbar: ${fehlt.join(', ')}.`);
   binde(z, bedarf, 1);
+  ruesteAus(z, ids);
   for (const m of mitglieder) m!.sicherung = true;
-  z.sicherheitstrupp = { ids, name, mittel: bedarf };
+  z.sicherheitstrupp = { ids, name };
   protokolliere(z, {
     art: 'befehl', modus, text: befehlssatz(name, 'Sicherheitstrupp', mittelNamen(z, ['pa']), ziel), einheit: name, auftrag: 'Sicherheitstrupp',
     mittel: ['pa'], ziel: ziel, fehlend: [], ausgefuehrt: true,
@@ -242,6 +262,17 @@ function gibFrei(z: Zustand, auftragId: string, status: 'erledigt' | 'abgebroche
   if (status === 'abgebrochen') {
     for (const v of z.auftraege) if (v.vorabZu === a.id && v.status === 'laeuft') gibFrei(z, v.id, 'abgebrochen');
   }
+}
+
+/** Beendet einen Auftrag. Unter PA im Gebäude braucht der Trupp noch den Rückweg; liefert dann `true`. */
+function zieheZurueck(z: Zustand, a: Auftrag): boolean {
+  const aktion = z.szenario.aktionen.find((x) => x.id === a.aktionId)!;
+  const weg = aktion.wege.find((w) => w.id === a.weg);
+  gibFrei(z, a.id, a.status === 'laeuft' ? 'abgebrochen' : 'erledigt');
+  if (!a.pa || !istInnenangriff(aktion, weg)) return false;
+  const bis = z.zeit + rueckweg(z, a, weg?.dauer ?? 0);
+  for (const m of z.mannschaft) if (a.einheit.includes(m.id)) m.aufgabe = { art: 'rueckzug', name: a.einheitName, bis };
+  return true;
 }
 
 function beende(z: Zustand, grund: EndeGrund): void {
@@ -335,12 +366,14 @@ export function befehl(alt: Zustand, b: Befehl): Zustand {
       const typ = z.fz.fahrzeuge.find((f) => f.typ === b.typ);
       if (!typ) break;
       const dauer = z.szenario.kraefte.nachalarm.je[b.typ] ?? z.szenario.kraefte.nachalarm.standard;
+      z.nachgefordert.push(b.typ);
       z.fahrzeuge.push({ instanzId: neueId(z, 'f'), typ: b.typ, eintreffen: z.zeit + dauer, vorOrt: false, eigenes: false });
       eingebaut(z, `Nachalarmierung ${b.typ}`, 'Leitstelle', 'Nachalarmierung', true, `Leitstelle: ${b.typ} alarmiert, Eintreffen in ca. ${Math.round(dauer / 60)} min.`);
       break;
     }
     case 'nachalarmRettungsdienst': {
       const n = z.szenario.kraefte.rettungsdienstNachalarm;
+      z.nachgefordert.push('RTW');
       z.externe.push({ id: neueId(z, 'rd'), typ: 'RTW', eintreffen: z.zeit + n.eintreffen, vorOrt: false, kapazitaet: n.kapazitaet, belegt: 0 });
       eingebaut(z, 'Nachalarmierung RTW', 'Leitstelle', 'Nachalarmierung', true, `Leitstelle: RTW alarmiert, Eintreffen in ca. ${Math.round(n.eintreffen / 60)} min.`);
       break;
@@ -355,8 +388,8 @@ export function befehl(alt: Zustand, b: Befehl): Zustand {
         eingebaut(z, `${wer}: Betreuung beenden`, wer, 'Zurückziehen', true, `${wer}: Betreuung beendet, bin frei.`);
       } else if (m.aufgabe.art === 'einsatz') {
         const a = z.auftraege.find((x) => x.id === (m.aufgabe as { auftragId: string }).auftragId)!;
-        gibFrei(z, a.id, a.status === 'laeuft' ? 'abgebrochen' : 'erledigt');
-        eingebaut(z, `${a.einheitName}: zurück!`, a.einheitName, 'Zurückziehen', true, `${a.einheitName}: Auftrag beendet, sind frei.`);
+        const unterwegs = zieheZurueck(z, a);
+        eingebaut(z, `${a.einheitName}: zurück!`, a.einheitName, 'Zurückziehen', true, unterwegs ? `${a.einheitName}: Verstanden, wir gehen zurück.` : `${a.einheitName}: Auftrag beendet, sind frei.`);
       } else if (m.sicherung && z.sicherheitstrupp) {
         const st = z.sicherheitstrupp;
         const text = `${st.name}: Sicherheitstrupp auflösen`;
@@ -364,13 +397,25 @@ export function befehl(alt: Zustand, b: Befehl): Zustand {
           eingebaut(z, text, st.name, 'Zurückziehen', false, `${st.name}: Negativ – ein Trupp ist noch im Innenangriff, wir bleiben in Bereitstellung.`);
           break;
         }
-        binde(z, st.mittel, -1);
+        legeAb(z, st.ids);
         for (const x of z.mannschaft) if (st.ids.includes(x.id)) x.sicherung = false;
         z.sicherheitstrupp = null;
         eingebaut(z, text, st.name, 'Zurückziehen', true, `${st.name}: Sicherheitstrupp aufgelöst.`);
       }
       break;
     }
+    case 'druckabfrage': {
+      const a = paAuftraege(z).find((x) => x.id === b.auftragId);
+      if (!a) break;
+      const druck = truppDruck(z, a.einheit);
+      a.pa!.abfragen.push({ t: z.zeit, druck });
+      a.pa!.naechste = z.zeit + ABFRAGE_S;
+      eingebaut(z, `${a.einheitName}: Druckabfrage`, a.einheitName, 'Druckabfrage', true, `${a.einheitName}: Niedrigster Druck ${druck} bar.`);
+      break;
+    }
+    case 'meldung':
+      melde(z, b.an, b.aussagen);
+      break;
     case 'gehe': {
       const hier = z.szenario.punkte.find((p) => p.id === z.standort)!;
       if (!hier.verbindungen.some((v) => v.ziel === b.punktId)) break;
@@ -397,6 +442,7 @@ export function befehl(alt: Zustand, b: Befehl): Zustand {
       return z;
   }
   merkeHinweise(z);
+  merkeSoll(z);
   pruefeEnde(z);
   return z;
 }
@@ -420,7 +466,12 @@ export function schritt(alt: Zustand, dt: number): Zustand {
       protokolliere(z, { art: 'eintreffen', was: e.typ });
     }
   }
-  if (z.wasserModus) verbraucheWasser(z, dt, (id, status) => gibFrei(z, id, status));
+  if (z.zugfuehrer && !z.zugfuehrer.vorOrt && z.zugfuehrer.eintreffen <= z.zeit) {
+    z.zugfuehrer.vorOrt = true;
+    protokolliere(z, { art: 'eintreffen', was: 'Zugführer' });
+    protokolliere(z, { art: 'meldung', text: 'Zugführer: Bin an der Einsatzstelle. Bitte Lage und Übergabe!' });
+  }
+  if (z.wasserModus) verbraucheWasser(z, dt, (a) => zieheZurueck(z, a));
   for (const a of z.auftraege) {
     if (a.status !== 'laeuft' || a.ende > z.zeit) continue;
     const aktion = z.szenario.aktionen.find((x) => x.id === a.aktionId)!;
@@ -436,6 +487,7 @@ export function schritt(alt: Zustand, dt: number): Zustand {
     }
     protokolliere(z, { art: 'rueckmeldung', text: `${a.einheitName}: ${weg?.rueckmeldung ?? aktion.rueckmeldung}` });
   }
+  atme(z, dt, (a) => zieheZurueck(z, a));
   if (!pause) {
     for (const r of z.regeln) {
       if (r.ausgeloest) continue;
@@ -450,6 +502,7 @@ export function schritt(alt: Zustand, dt: number): Zustand {
     }
   }
   merkeHinweise(z);
+  merkeSoll(z);
   pruefeEnde(z);
   return z;
 }
