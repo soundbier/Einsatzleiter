@@ -75,7 +75,14 @@
   "alarm": {
     "stichwort": "TH Y – Verkehrsunfall, Person eingeklemmt",
     "meldebild": "PKW gegen Baum, eine Person eingeklemmt",
-    "adresse": "Landstraße L 12, km 4,5"
+    "adresse": "Landstraße L 12, km 4,5",
+    "kalteLage": [
+      {"titel": "Zeit", "text": "Werktag, 7:10 Uhr – Berufsverkehr"},
+      {"titel": "Wetter", "text": "3 °C, stellenweise Nebel, Fahrbahn feucht"},
+      {"titel": "Objekt", "text": "Landstraße außerorts, Bäume und Graben am Fahrbahnrand"},
+      {"titel": "Verkehr", "text": "Straße noch nicht gesperrt, fließender Verkehr"},
+      {"titel": "Löschwasser", "text": "Keine Hydranten – nur Fahrzeugtank"}
+    ]
   },
   "maxSpielzeit": 3600,
   "zustaende": [

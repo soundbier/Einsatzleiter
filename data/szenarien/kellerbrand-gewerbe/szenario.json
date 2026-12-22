@@ -89,7 +89,8 @@
           "beschreibung": "Das mitalarmierte HLF trifft erst nach 5 Minuten ein."
         }
       ]
-    }
+    },
+    {"id": "eg_person", "werte": [{"id": "nein", "gewicht": 7}, {"id": "ja", "gewicht": 3, "beschreibung": "Im verrauchten Erdgeschoss hält sich noch eine Person auf, von der niemand weiß."}]}
   ],
   "lageplan": {
     "flaechen": [
@@ -152,10 +153,12 @@
     },
     "stellplaetze": [[51.7, 48.8], [72.2, 48.8], [36.8, 47.2], [17.1, 48.0], [84.0, 48.0]],
     "keller": {
-      "aktionen": ["mr_keller", "brand_keller", "kuehlen"],
+      "aktionen": ["mr_keller", "brand_keller", "kuehlen", "suche_keller"],
       "raeume": [{"text": "Zugang", "x": 43.1, "y": 11.0, "breite": 5.5, "hoehe": 5.9}, {"text": "Werkstatt", "x": 48.6, "y": 11.0, "breite": 14.2, "hoehe": 5.9}, {"text": "Nutzung unbekannt", "x": 17.1, "y": 11.0, "breite": 26.0, "hoehe": 5.9}, {"text": "Kellergang", "x": 17.1, "y": 16.9, "breite": 56.7, "hoehe": 4.0}, {"text": "Lager", "x": 17.1, "y": 20.9, "breite": 45.7, "hoehe": 5.9}, {"text": "Heizung", "x": 73.8, "y": 11.0, "breite": 4.7, "hoehe": 15.8}]
     },
     "wege": {
+      "suche_eg": [[52.1, 30.7], [52.1, 24.4], [40.7, 21.9]],
+      "suche_keller": [[15.9, 32.3], [15.9, 4.7], [45.8, 4.7], [45.8, 18.9], [26.5, 18.9], [26.5, 23.8]],
       "wasser_hof": [[26.5, 52.4]],
       "mr_keller": [[15.9, 32.3], [15.9, 4.7], [45.8, 4.7], [45.8, 18.9], [26.5, 18.9], [26.5, 23.8]],
       "brand_keller": [[15.9, 32.3], [15.9, 4.7], [45.8, 4.7], [45.8, 18.9], [39.9, 18.9], [39.9, 23.8]],
@@ -171,7 +174,15 @@
   "alarm": {
     "stichwort": "F2 – Kellerbrand, unklare Lage",
     "meldebild": "Dichter Rauch aus Lichtschächten, Hausmeister vor Ort",
-    "adresse": "Industrieweg 8"
+    "adresse": "Industrieweg 8",
+    "kalteLage": [
+      {"titel": "Zeit", "text": "Werktag, 15:40 Uhr – Betrieb läuft noch"},
+      {"titel": "Wetter", "text": "8 °C, bedeckt, schwacher Wind"},
+      {"titel": "Objekt", "text": "Gewerbegebäude mit EG und zwei Obergeschossen, unterkellert (Lager, Werkstatt)"},
+      {"titel": "Personen", "text": "Mitarbeiter im Haus möglich, genaue Zahl unbekannt"},
+      {"titel": "Anfahrt", "text": "Industriegebiet, Zufahrt über den Innenhof"},
+      {"titel": "Löschwasser", "text": "Überflurhydrant laut Hydrantenplan an der Zufahrt"}
+    ]
   },
   "maxSpielzeit": 3600,
   "zustaende": [
@@ -421,7 +432,8 @@
       "nurWenn": {
         "vermisst": "ja"
       }
-    }
+    },
+    {"nurWenn": {"eg_person": "ja"}, "id": "kunde", "name": "Kunde im Erdgeschoss", "art": "betroffener", "status": "verborgen", "zustand": "leicht", "betreubar": true, "markerNachRettung": {"punkt": "hof", "yaw": -1.15, "pitch": -0.2}, "aussagen": [{"text": "Ich wollte nur etwas abholen, plötzlich war überall Rauch.", "wichtig": true}]}
   ],
   "aktionen": [
     {
@@ -675,7 +687,9 @@
       "rueckmeldung": "Lüfter in Betrieb, Bereiche rauchfrei.",
       "nachEnde": "frei",
       "knopf": "Überdrucklüftung"
-    }
+    },
+    {"id": "suche_eg", "auftrag": "Personensuche", "ziel": "Erdgeschoss", "einheit": "trupp", "standardEinheit": "schlauchtrupp", "mittel": {"erforderlich": ["pa"], "optionen": ["pa", "wbk", "c-rohr", "fluchthaube"]}, "innenangriff": true, "wege": [{"id": "treppenraum", "label": "über den Haupteingang", "dauer": 150}], "standardWeg": "treppenraum", "voraussetzung": null, "rueckmeldungWennNicht": null, "wirkungen": [{"nurWenn": {"eg_person": "ja"}, "person": "kunde", "status": "gerettet"}], "rueckmeldung": {"$je": "eg_person", "nein": "Erdgeschoss abgesucht, keine Person gefunden.", "ja": "Person im Erdgeschoss gefunden und ins Freie gebracht."}, "nachEnde": "frei", "knopf": "Personensuche Erdgeschoss"},
+    {"nurWenn": {"vermisst": "nein"}, "id": "suche_keller", "auftrag": "Personensuche", "ziel": "Kellergeschoss", "einheit": "trupp", "standardEinheit": "angriffstrupp", "mittel": {"erforderlich": ["pa"], "optionen": ["pa", "wbk", "c-rohr", "fluchthaube"]}, "innenangriff": true, "wege": [{"id": "abgang", "label": "über den Kellerabgang", "dauer": 200}], "standardWeg": "abgang", "voraussetzung": null, "rueckmeldungWennNicht": null, "wirkungen": [], "rueckmeldung": "Keller abgesucht, keine Person gefunden.", "nachEnde": "frei", "knopf": "Personensuche Keller"}
   ],
   "regeln": [
     {
@@ -791,7 +805,8 @@
         }
       ],
       "grund": "Gasflaschen im Brandbereich nicht gekühlt – Flasche abgeblasen."
-    }
+    },
+    {"nurWenn": {"eg_person": "ja"}, "id": "r_kunde", "wenn": {"nicht": {"person": "kunde", "status": "gerettet"}}, "nachSekunden": 420, "wirkungen": [{"person": "kunde", "zustandStufe": 1}], "grund": "Person unentdeckt im verrauchten Erdgeschoss."}
   ],
   "kraefte": {
     "alarmiert": [

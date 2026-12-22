@@ -281,6 +281,7 @@ Für die Nachalarmierung enthält die Liste zusätzlich zu den 7 wählbaren Fahr
   "alarm": {
     "stichwort": "F2 Y – Zimmerbrand, Menschenleben in Gefahr",
     "meldebild": "Rauch aus Fenster 2. OG, Anrufer meldet Bewohner vermisst",
+    "kalteLage": [{ "titel": "Wetter", "text": "4 °C, trocken" }],
     "adresse": "Musterstraße 12"
   },
   "maxSpielzeit": 3600,

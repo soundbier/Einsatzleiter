@@ -94,6 +94,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement, sofort = false): () => void
           <dt>Meldebild</dt><dd>${esc(s.alarm.meldebild)}</dd>
           ${mit.length ? `<dt>Mitalarmiert</dt><dd class="mitalarmiert">${esc(mit.join(' · '))}</dd>` : ''}
         </dl>
+        ${s.alarm.kalteLage?.length ? `<h2 class="kalte-lage-titel">Kalte Lage</h2><dl>${s.alarm.kalteLage.map((e) => `<dt>${esc(e.titel)}</dt><dd>${esc(e.text)}</dd>`).join('')}</dl>` : ''}
         <button type="button" class="knopf gross breit" data-aktion="ausruecken">${icon('fahrzeug')}Ausrücken</button>
       </div>
     </main>`;
