@@ -158,7 +158,7 @@ Zustand {
 **Mannschafts-Pool:** Jede Person hat genau eine `aufgabe`. Ein Trupp braucht 2 Personen mit `frei`. Wer in Betreuung gebunden ist, fehlt für Trupps. Einheiten:
 - Standard-Trupps nach Sitzplatz (z. B. Angriffstrupp = Angriffstruppführer + Angriffstruppmann) – wählbar nur, wenn beide frei sind.
 - „Trupp bilden“: zwei beliebige freie Personen.
-- Einzelperson (für Betreuung/Befragung und Aufgaben mit `einheit: "person"`).
+- Truppweises Vorgehen ist die Regel. Einzelperson nur für Betreuung/Befragung und Aufgaben mit `einheit: "person"`; diese kann auch ein Trupp übernehmen (Modus B wählt einen freien Trupp, sonst eine Person).
 
 **Verschlechterungsregeln:** Jede Regel hat eine Bedingung `wenn` und eine Schwelle `nachSekunden`. Solange `wenn` wahr ist und keine Denkpause läuft, wächst ihr Akkumulator mit dt. Erreicht er die Schwelle, wird die Regel genau einmal ausgelöst, ihre `wirkungen` werden angewendet und mit `grund` protokolliert. Damit lassen sich „zu spät“ (Bedingung von Anfang an wahr, z. B. „Person nicht gerettet“) und „falsch“ (Bedingung erst durch einen Befehl wahr, z. B. „Wohnungstür offen und kein Rohr vor“) einheitlich abbilden.
 
