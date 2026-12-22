@@ -208,7 +208,7 @@
       "start": true,
       "blick": {
         "yaw": 0,
-        "pitch": 0
+        "pitch": 0.25
       },
       "beschreibung": "Mehrfamilienhaus mit Erdgeschoss und drei Obergeschossen, acht Wohnungen. Aus einem Fenster im 2. OG links quillt dunkler Rauch.{NACHBAR_LAGE} Vor dem Haus winkt eine aufgeregte Frau. {HYDRANT_LAGE} Die Straße ist eng, beidseitig zugeparkt.",
       "verbindungen": [
@@ -216,13 +216,13 @@
           "ziel": "eingang",
           "label": "Zum Hauseingang",
           "yaw": 0.0,
-          "pitch": -0.12
+          "pitch": -0.29
         },
         {
           "ziel": "rueckseite",
           "label": "Ums Haus zur Rückseite",
-          "yaw": -1.4,
-          "pitch": -0.1
+          "yaw": -1.25,
+          "pitch": -0.21
         }
       ]
     },
@@ -230,21 +230,22 @@
       "id": "eingang",
       "name": "Hauseingang",
       "bild": "bilder/eingang.jpg",
-      "beschreibung": "Haustür steht offen, Klingeltableau mit acht Parteien. Im Hausflur riecht es deutlich nach Brandrauch. Ein älterer Nachbar steht im Eingang.",
+      "beschreibung": "Haustür steht offen, Klingeltableau mit acht Parteien. Im Hausflur riecht es deutlich nach Brandrauch. Ein älterer Nachbar steht rechts neben dem Eingang.",
       "verbindungen": [
         {
           "ziel": "vorne",
           "label": "Zurück zur Vorderseite",
-          "yaw": 3.1,
-          "pitch": -0.1
+          "yaw": 3.06,
+          "pitch": -0.39
         },
         {
           "ziel": "treppenraum",
           "label": "In den Treppenraum",
-          "yaw": 0,
-          "pitch": 0
+          "yaw": 0.08,
+          "pitch": -0.39
         }
-      ]
+      ],
+      "blick": {"yaw": 0, "pitch": -0.1}
     },
     {
       "id": "treppenraum",
@@ -255,10 +256,11 @@
         {
           "ziel": "eingang",
           "label": "Zurück zum Hauseingang",
-          "yaw": 3.1,
-          "pitch": 0
+          "yaw": 1.64,
+          "pitch": -0.33
         }
-      ]
+      ],
+      "blick": {"yaw": 0.9, "pitch": 0.05}
     },
     {
       "id": "rueckseite",
@@ -269,10 +271,11 @@
         {
           "ziel": "vorne",
           "label": "Zurück zur Vorderseite",
-          "yaw": 1.9,
-          "pitch": -0.2
+          "yaw": 1.72,
+          "pitch": -0.21
         }
-      ]
+      ],
+      "blick": {"yaw": -0.25, "pitch": 0.2}
     }
   ],
   "bereiche": [
@@ -319,10 +322,10 @@
       "art": "rauch",
       "text": "Dunkler Rauch aus dem Fenster 2. OG links",
       "bild": "overlays/rauch.png",
-      "breite": 480,
-      "hoehe": 360,
-      "yaw": -0.18,
-      "pitch": 0.57,
+      "breite": 420,
+      "hoehe": 315,
+      "yaw": -0.72,
+      "pitch": 0.75,
       "sichtbarWenn": {
         "bereich": "whg",
         "rauchMindestens": 1
@@ -333,10 +336,10 @@
       "art": "feuer",
       "text": "Flammenschein hinter dem Fenster 2. OG links",
       "bild": "overlays/feuer.png",
-      "breite": 117,
-      "hoehe": 130,
-      "yaw": -0.26,
-      "pitch": 0.39,
+      "breite": 170,
+      "hoehe": 170,
+      "yaw": -0.79,
+      "pitch": 0.63,
       "sichtbarWenn": {
         "bereich": "whg",
         "feuerMindestens": 2
@@ -349,8 +352,8 @@
       "bild": "overlays/rauch.png",
       "breite": 1400,
       "hoehe": 600,
-      "yaw": 0,
-      "pitch": 0.6,
+      "yaw": 0.4,
+      "pitch": 0.72,
       "sichtbarWenn": {
         "bereich": "treppenraum",
         "rauchMindestens": 1
@@ -363,7 +366,7 @@
       "bild": "overlays/gefahr.png",
       "breite": 160,
       "hoehe": 160,
-      "yaw": 0,
+      "yaw": 0.07,
       "pitch": 0.2,
       "sichtbarWenn": {
         "bereich": "treppenraum",
@@ -373,12 +376,12 @@
     {
       "punkt": "rueckseite",
       "art": "rauch",
-      "text": "Rauch aus dem Küchenfenster 2. OG links",
+      "text": "Rauch vom Balkon 2. OG links",
       "bild": "overlays/rauch.png",
-      "breite": 450,
-      "hoehe": 338,
-      "yaw": 0.38,
-      "pitch": 0.53,
+      "breite": 360,
+      "hoehe": 270,
+      "yaw": -1.06,
+      "pitch": 0.47,
       "sichtbarWenn": {
         "bereich": "whg",
         "rauchMindestens": 2
@@ -389,10 +392,10 @@
       "art": "rauch",
       "text": "Rauch aus der Wohnung 2. OG rechts",
       "bild": "overlays/rauch.png",
-      "breite": 450,
-      "hoehe": 338,
-      "yaw": 0.33,
-      "pitch": 0.56,
+      "breite": 420,
+      "hoehe": 315,
+      "yaw": 0.5,
+      "pitch": 0.85,
       "sichtbarWenn": {
         "bereich": "whg_nachbar",
         "rauchMindestens": 1
@@ -403,10 +406,10 @@
       "art": "feuer",
       "text": "Flammen hinter dem Fenster der Wohnung 2. OG rechts",
       "bild": "overlays/feuer.png",
-      "breite": 117,
-      "hoehe": 130,
-      "yaw": 0.26,
-      "pitch": 0.39,
+      "breite": 150,
+      "hoehe": 150,
+      "yaw": 0.42,
+      "pitch": 0.71,
       "sichtbarWenn": {
         "bereich": "whg_nachbar",
         "feuerMindestens": 1
@@ -417,10 +420,10 @@
       "art": "rauch",
       "text": "Rauch aus der Wohnung 3. OG links",
       "bild": "overlays/rauch.png",
-      "breite": 390,
-      "hoehe": 292,
-      "yaw": -0.2,
-      "pitch": 0.7,
+      "breite": 340,
+      "hoehe": 255,
+      "yaw": -0.71,
+      "pitch": 0.91,
       "sichtbarWenn": {
         "bereich": "whg_darueber",
         "rauchMindestens": 1
@@ -431,10 +434,10 @@
       "art": "feuer",
       "text": "Flammen hinter dem Fenster der Wohnung 3. OG links",
       "bild": "overlays/feuer.png",
-      "breite": 117,
-      "hoehe": 130,
-      "yaw": -0.26,
-      "pitch": 0.55,
+      "breite": 140,
+      "hoehe": 140,
+      "yaw": -0.78,
+      "pitch": 0.81,
       "sichtbarWenn": {
         "bereich": "whg_darueber",
         "feuerMindestens": 1
@@ -451,8 +454,8 @@
       "betreubar": true,
       "marker": {
         "punkt": "vorne",
-        "yaw": 0.62,
-        "pitch": -0.2
+        "yaw": 0.55,
+        "pitch": -0.25
       },
       "aussagen": [
         {
@@ -499,8 +502,8 @@
       "betreubar": true,
       "marker": {
         "punkt": "eingang",
-        "yaw": 0.6,
-        "pitch": -0.05
+        "yaw": 2.59,
+        "pitch": -0.26
       },
       "aussagen": [
         {
@@ -522,8 +525,8 @@
       "betreubar": true,
       "markerNachRettung": {
         "punkt": "vorne",
-        "yaw": -0.9,
-        "pitch": -0.1
+        "yaw": -1.13,
+        "pitch": -0.37
       },
       "aussagen": [
         {
@@ -544,8 +547,8 @@
       "betreubar": true,
       "markerNachRettung": {
         "punkt": "vorne",
-        "yaw": -1.0,
-        "pitch": -0.15
+        "yaw": -1.13,
+        "pitch": -0.5
       },
       "aussagen": [
         {
@@ -563,13 +566,13 @@
       "betreubar": true,
       "marker": {
         "punkt": "rueckseite",
-        "yaw": -0.37,
-        "pitch": 0.52
+        "yaw": -0.2,
+        "pitch": 0.65
       },
       "markerNachRettung": {
         "punkt": "rueckseite",
-        "yaw": 0.8,
-        "pitch": -0.1
+        "yaw": 0.65,
+        "pitch": -0.39
       },
       "aussagen": [
         {
@@ -588,13 +591,13 @@
       "aktiv": false,
       "marker": {
         "punkt": "vorne",
-        "yaw": -0.42,
-        "pitch": 0.52
+        "yaw": -0.53,
+        "pitch": 0.9
       },
       "markerNachRettung": {
         "punkt": "vorne",
-        "yaw": -1.1,
-        "pitch": -0.1
+        "yaw": -1.13,
+        "pitch": -0.64
       },
       "aussagen": [
         {
