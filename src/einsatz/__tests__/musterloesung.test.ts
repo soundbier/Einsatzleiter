@@ -16,8 +16,6 @@ const VORRANG: Record<string, string[]> = {
   'kellerbrand-gewerbe': ['mr_keller', 'wasser_hof', 'kuehlen', 'brand_keller'],
   'vu-landstrasse': ['absichern', 'brandschutz', 'unterbauen', 'umfeld', 'rettung_beifahrer', 'batterie', 'erstoeffnung', 'rettung'],
   'unwetter-baum': ['strom_aus', 'absichern', 'posten', 'baum_sichern', 'zugang', 'rettung', 'umfeld'],
-  'gefahrgut-spedition': ['mr_fahrer', 'absperren', 'dekon', 'brandschutz', 'mr_stapler', 'niederschlagen'],
-  'bma-seniorenheim': ['erkunden', 'mr', 'brand', 'raeumen', 'wasser'],
 };
 
 /** Gibt den Folgezustand nur zurück, wenn der Befehl ausgeführt wurde. */
