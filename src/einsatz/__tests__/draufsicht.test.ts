@@ -62,6 +62,19 @@ describe('Draufsicht', () => {
     expect(kegel()).toBe(10);
   });
 
+  it('zeigt einen Betreuer nur einmal und Eingeklemmte im Fahrzeug', () => {
+    let s = aufloesen(zimmer, { fest: grundlage(wuerfelVon(zimmer)) }).szenario;
+    let z = starte(s, fz as FahrzeugDaten, { fahrzeuge: ['LF 20'], modus: 'B' });
+    z = befehl(befehl(z, { art: 'gehe', punktId: 'eingang' }), { art: 'betreuung', personId: 'anruferin' });
+    z = befehl(z, { art: 'betreuung', personId: 'nachbar' });
+    const betreute = figuren(z).filter((f) => f.tat?.endsWith('betreut'));
+    expect(betreute.map((f) => f.betreut)).toEqual([true, false]);
+
+    s = aufloesen(vu, { fest: grundlage(wuerfelVon(vu)) }).szenario;
+    z = befehl(starte(s, fz as FahrzeugDaten, { fahrzeuge: ['LF 20'], modus: 'B' }), { art: 'gehe', punktId: 'fahrerseite' });
+    expect(figuren(z).find((f) => f.id === 'fahrer')?.ort).toEqual(s.lageplan!.personen!.fahrer);
+  });
+
   it('führt die Menschenrettung in den Keller', () => {
     const s = aufloesen(keller, { fest: grundlage(wuerfelVon(keller)) }).szenario;
     let z = starte(s, fz as FahrzeugDaten, { fahrzeuge: ['LF 20'], modus: 'B' });

@@ -85,7 +85,8 @@ interface Szene {
   figuren: Figur[];
   schlaeuche: Schlauch[];
   dinge: Ding[];
-  leitern: { von: Ort; bis: Ort; drehleiter: boolean }[];
+  /** `drehleiter`: instanzId des Fahrzeugs, dessen Leiter ausgefahren ist */
+  leitern: { von: Ort; bis: Ort; drehleiter?: string }[];
   /** Löschfortschritt je Bereich, 0–1 */
   geloescht: Record<string, number>;
 }
@@ -144,7 +145,7 @@ export function szene(z: Zustand): Szene {
       if (arbeit.leiter && a.status !== 'erledigt') {
         const dl = aktion.wege.find((w) => w.id === a.weg)?.zusatzkraefte?.map((k) => z.fahrzeuge.find((f) => f.vorOrt && f.typ === k.fahrzeug)).find((f) => f);
         const [fuss, kopf] = arbeit.leiter;
-        if (dl || passiert(teil, fuss)) leitern.push({ von: dl ? stellplatz(dl.instanzId) : fuss, bis: kopf, drehleiter: !!dl });
+        if (dl || passiert(teil, fuss)) leitern.push({ von: dl ? stellplatz(dl.instanzId) : fuss, bis: kopf, drehleiter: dl?.instanzId });
       }
       // Suchweg auf und ab, am Ende wieder am Ausgangspunkt
       if (da && arbeit.art === 'suchen' && arbeit.orte && a.status === 'laeuft') {
@@ -184,6 +185,7 @@ export function szene(z: Zustand): Szene {
   if (z.sicherheitstrupp && !z.sicherheitstrupp.ids.some((i) => z.mannschaft.find((m) => m.id === i)?.aufgabe.art === 'einsatz')) {
     aus.push(figur('sicherung', `Sicherung: ${z.sicherheitstrupp.name}`, 'sicherung', plan.punkte[z.szenario.sicherheitstrupp!.punkt], { pa: true, tat: 'steht bereit' }));
   }
+  const gezeigt = new Set<string>();
   for (const p of z.szenario.personen) {
     const st = z.personen.find((x) => x.id === p.id)!;
     const punkt = personMarker(st, p)?.punkt;
@@ -191,7 +193,10 @@ export function szene(z: Zustand): Szene {
     if (!punkt || !st.aktiv || st.status === 'verborgen' || st.status === 'uebergeben' || unterwegs.has(p.id)) continue;
     if (st.status !== 'gerettet' && !z.besucht.includes(punkt)) continue;
     const betreuer = z.mannschaft.find((m) => m.aufgabe.art === 'betreuung' && m.aufgabe.personIds.includes(p.id));
-    aus.push(figur(p.id, p.name, 'person', plan.punkte[punkt], { betreut: !!betreuer, tat: betreuer && `${mitgliedName(z, betreuer.id)} betreut` }));
+    // wer mehrere betreut, steht nur bei einer Person
+    const dabei = !!betreuer && !gezeigt.has(betreuer.id);
+    if (betreuer) gezeigt.add(betreuer.id);
+    aus.push(figur(p.id, p.name, 'person', (st.status !== 'gerettet' && plan.personen?.[p.id]) || plan.punkte[punkt], { betreut: dabei, tat: betreuer && `${mitgliedName(z, betreuer.id)} betreut` }));
   }
   return { figuren: aus, schlaeuche, dinge: [...dinge.values()], leitern, geloescht };
 }
@@ -275,7 +280,7 @@ function linie(l: NonNullable<Lageplan['linien']>[number]): string {
 const kellerBild = (plan: Lageplan) => plan.keller!.raeume.map((r) =>
   `${rechteck(r.x, r.y, r.breite, r.hoehe, '#2c313a', 'stroke="#c9b99b" stroke-width=".5"')}<text class="ds-ortstext"${r.breite < 7 && r.hoehe <= 2 * r.breite ? ' style="font-size:1.1px"' : ''} x="${r.x + r.breite / 2}" y="${r.y + r.hoehe / 2 + 0.6}"${r.hoehe > 2 * r.breite ? ` transform="rotate(-90 ${r.x + r.breite / 2} ${r.y + r.hoehe / 2})"` : ''}>${esc(r.text)}</text>`).join('');
 
-function fahrzeugBild(typ: string): string {
+function fahrzeugBild(typ: string, leiterAusgefahren = false): string {
   const rtw = /RTW|NEF/.test(typ);
   const dlk = typ.startsWith('DLK');
   const b = dlk || /LF 20|HLF|TLF/.test(typ) ? 15 : /ELW|TSF|MTF/.test(typ) || rtw ? 11 : 13;
@@ -287,7 +292,7 @@ function fahrzeugBild(typ: string): string {
     + rechteck(-l - 3.6, -2.8, 3.2, 5.6, rtw ? '#dc2626' : '#a8151b', 'rx=".6"') + rechteck(-l - 1.2, -2.5, 0.9, 5, '#9fd3f5', 'rx=".3"')
     + rechteck(l, -3.1, b, 0.55, rtw ? '#dc2626' : '#fde047') + rechteck(l, 2.55, b, 0.55, rtw ? '#dc2626' : '#fde047')
     + (dlk
-      ? `<g stroke="#e5e7eb" stroke-width=".35" fill="none"><path d="M${l - 1} -1.2H${-l - 2}M${l - 1} 1.2H${-l - 2}${Array.from({ length: 9 }, (_, i) => `M${l + i * 1.5} -1.2v2.4`).join('')}"/></g>`
+      ? leiterAusgefahren ? kreis(0, 0, 2, '#8f1117', 'stroke="#e5e7eb" stroke-width=".3"') : `<g stroke="#e5e7eb" stroke-width=".35" fill="none"><path d="M${l - 1} -1.2H${-l - 2}M${l - 1} 1.2H${-l - 2}${Array.from({ length: 9 }, (_, i) => `M${l + i * 1.5} -1.2v2.4`).join('')}"/></g>`
       : rechteck(l + 1, -2, b - 6, 4, '#8f1117', 'rx=".4"') + (rtw ? rechteck(-1.6, -0.5, 3, 1, '#dc2626') + rechteck(-0.6, -1.5, 1, 3, '#dc2626') : rechteck(l + 1.6, -1.1, b - 7.2, 0.5, '#cbd5e1') + rechteck(l + 1.6, 0.6, b - 7.2, 0.5, '#cbd5e1')))
     + [-2.4, 1.2].map((y) => `<g class="ds-blau">${kreis(-l - 3, y + 0.6, 2.2, '#3b82f6', 'opacity=".35"')}${rechteck(-l - 3.5, y, 1, 1.2, '#60a5fa', 'rx=".3"')}</g>`).join('');
 }
@@ -406,17 +411,17 @@ export function erstelleDraufsicht(el: HTMLElement, start: Zustand): (z: Zustand
   };
 
   return (z) => {
+    const s = szene(z);
     setze(teil('fahrzeuge'), z.fahrzeuge.map((f, i) => {
       if (!f.vorOrt) return '';
       const [x, y] = plan.stellplaetze[i % plan.stellplaetze.length];
-      return `<g transform="translate(${x} ${y})">${fahrzeugBild(f.typ)}<g class="ds-schild" transform="translate(0 6)"><rect x="-5.5" y="-1.6" width="11" height="2.3" rx=".6" stroke="#ef4444"/><text y="0">${esc(fahrzeugName(z, f))}</text></g></g>`;
+      return `<g transform="translate(${x} ${y})">${fahrzeugBild(f.typ, s.leitern.some((x) => x.drehleiter === f.instanzId))}<g class="ds-schild" transform="translate(0 6)"><rect x="-5.5" y="-1.6" width="11" height="2.3" rx=".6" stroke="#ef4444"/><text y="0">${esc(fahrzeugName(z, f))}</text></g></g>`;
     }).join('') + z.externe.filter((e) => e.vorOrt).map((e, i) => {
       const [x, y] = plan.rettungsmittel?.[i] ?? [88 - i * 13, 57];
       return `<g transform="translate(${x} ${y})">${fahrzeugBild(e.typ)}</g>`;
     }).join(''));
 
     const l = lage(z);
-    const s = szene(z);
     const effekte = plan.effekte.filter((e) => !e.sichtbarWenn || pruefe(e.sichtbarWenn, l));
     setze(teil('effekte'), effekte.map(effekt).join(''));
     effekte.forEach((e, i) => {
@@ -426,7 +431,7 @@ export function erstelleDraufsicht(el: HTMLElement, start: Zustand): (z: Zustand
     });
     setze(teil('wechsel'), plan.objekte.filter((o) => o.sichtbarWenn && pruefe(o.sichtbarWenn, l)).map(objekt).join(''));
     setze(teil('dinge'), s.dinge.map(dingBild).join(''));
-    setze(teil('leitern'), s.leitern.map((x) => leiterBild([x.von, x.bis], x.drehleiter)).join(''));
+    setze(teil('leitern'), s.leitern.map((x) => leiterBild([x.von, x.bis], !!x.drehleiter)).join(''));
     const [hx, hy] = plan.punkte[z.standort];
     setze(teil('hier'), `<g transform="translate(${hx} ${hy})">${kreis(0, 0, 2.6, 'none', 'class="ds-hier"')}${kreis(0, 0, 0.6, '#fff')}</g>`);
 

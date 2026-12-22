@@ -656,7 +656,7 @@
           40
         ],
         [
-          47,
+          50,
           27
         ]
       ],
@@ -690,8 +690,8 @@
       ],
       "lueftung": [
         [
-          53,
-          39
+          58.5,
+          40
         ]
       ],
       "mr_3og/treppenraum": [
@@ -859,8 +859,14 @@
       "lueftung": {
         "art": "lueften",
         "ziel": [
-          50.5,
-          36
+          49,
+          32
+        ],
+        "orte": [
+          [
+            55.5,
+            38.6
+          ]
         ]
       },
       "mr_3og/treppenraum": {
@@ -963,6 +969,16 @@
         ],
         "text": "sucht Wohnung ab"
       }
+    },
+    "personen": {
+      "fenster": [
+        58,
+        17.5
+      ],
+      "oben": [
+        41,
+        33.5
+      ]
     }
   },
   "sicherheitstrupp": {

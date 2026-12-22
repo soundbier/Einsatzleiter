@@ -42,9 +42,11 @@ export function dingBild({ arbeit: a, bei, anteil, orte }: Ding): string {
       return orte.map((o) => an(o, rechteck(-0.9, -0.6, 1.8, 1.2, '#b7833f', 'stroke="#4a2f10" stroke-width=".2"') + rechteck(-0.6, -0.9, 0.5, 1.8, '#d6a35c') + rechteck(0.2, -0.9, 0.5, 1.8, '#d6a35c'))).join('');
     case 'hydrant':
       return an(ziel, rechteck(-0.25, -1.6, 0.5, 1.8, '#d4a017', 'stroke="#3f2f05" stroke-width=".12"') + rechteck(-1, -1.8, 2, 0.5, '#d4a017', 'rx=".2" stroke="#3f2f05" stroke-width=".12"'));
-    case 'lueften':
-      return an(bei, [3.2, 5.4, 7.6].map((x, i) => `<path class="ds-wehen" style="animation-delay:${i * 0.25}s" d="M${x}-1.3L${x + 1.1} 0 ${x} 1.3" fill="none" stroke="#bae6fd" stroke-width=".4" stroke-linecap="round"/>`).join('')
-        + rechteck(0.4, -1.5, 1.6, 3, '#1f2937', 'rx=".3" stroke="#f59e0b" stroke-width=".3"') + rechteck(1.9, -1.2, 0.3, 2.4, '#9ca3af'), dreh);
+    case 'lueften': {
+      const platz = a.orte?.[0] ?? bei;
+      return an(platz, [3.2, 5.4, 7.6].map((x, i) => `<path class="ds-wehen" style="animation-delay:${i * 0.25}s" d="M${x}-1.3L${x + 1.1} 0 ${x} 1.3" fill="none" stroke="#bae6fd" stroke-width=".4" stroke-linecap="round"/>`).join('')
+        + rechteck(0.4, -1.5, 1.6, 3, '#1f2937', 'rx=".3" stroke="#f59e0b" stroke-width=".3"') + rechteck(1.9, -1.2, 0.3, 2.4, '#9ca3af'), winkel(platz, ziel));
+    }
     case 'licht':
       return an(bei, `<path d="M0 0L${abstand(bei, ziel) + 5}-8V8Z" fill="url(#ds-licht)"/>`
         + rechteck(-1.2, -0.9, 1.6, 1.8, '#374151', 'stroke="#05070b" stroke-width=".15"') + rechteck(0.4, -1.1, 0.5, 0.9, '#fef9c3') + rechteck(0.4, 0.2, 0.5, 0.9, '#fef9c3'), dreh);
