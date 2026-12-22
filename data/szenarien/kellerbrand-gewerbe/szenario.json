@@ -174,7 +174,15 @@
   "alarm": {
     "stichwort": "F2 – Kellerbrand, unklare Lage",
     "meldebild": "Dichter Rauch aus Lichtschächten, Hausmeister vor Ort",
-    "adresse": "Industrieweg 8"
+    "adresse": "Industrieweg 8",
+    "kalteLage": [
+      {"titel": "Zeit", "text": "Werktag, 15:40 Uhr – Betrieb läuft noch"},
+      {"titel": "Wetter", "text": "8 °C, bedeckt, schwacher Wind"},
+      {"titel": "Objekt", "text": "Gewerbegebäude mit EG und zwei Obergeschossen, unterkellert (Lager, Werkstatt)"},
+      {"titel": "Personen", "text": "Mitarbeiter im Haus möglich, genaue Zahl unbekannt"},
+      {"titel": "Anfahrt", "text": "Industriegebiet, Zufahrt über den Innenhof"},
+      {"titel": "Löschwasser", "text": "Überflurhydrant laut Hydrantenplan an der Zufahrt"}
+    ]
   },
   "maxSpielzeit": 3600,
   "zustaende": [

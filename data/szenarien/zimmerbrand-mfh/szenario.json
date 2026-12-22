@@ -198,7 +198,15 @@
   "alarm": {
     "stichwort": "F2 Y – Zimmerbrand, Menschenleben in Gefahr",
     "meldebild": "Rauch aus Fenster 2. OG, Anruferin meldet Bewohner vermisst{DLK_HINWEIS}",
-    "adresse": "Musterstraße 12"
+    "adresse": "Musterstraße 12",
+    "kalteLage": [
+      {"titel": "Zeit", "text": "Werktag, 17:20 Uhr – Feierabendverkehr"},
+      {"titel": "Wetter", "text": "4 °C, trocken, schwacher Wind"},
+      {"titel": "Objekt", "text": "Mehrfamilienhaus, EG und drei Obergeschosse, neun Wohnungen, kein Aufzug"},
+      {"titel": "Personen", "text": "Wohnhaus – um diese Zeit sind Bewohner zu erwarten"},
+      {"titel": "Anfahrt", "text": "Enge Wohnstraße, beidseitig beparkt"},
+      {"titel": "Löschwasser", "text": "Unterflurhydranten im Straßenbereich"}
+    ]
   },
   "maxSpielzeit": 3600,
   "zustaende": [

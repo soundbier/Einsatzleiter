@@ -219,6 +219,12 @@ export function pruefeSzenario(d: unknown, fz: FahrzeugDaten, dateien?: Set<stri
   p.str(d, 'id', '');
   p.str(d, 'titel', '');
   if (p.obj(d.alarm, 'alarm')) for (const k of ['stichwort', 'meldebild', 'adresse']) p.str(d.alarm as O, k, 'alarm');
+  if ((d.alarm as O | undefined)?.kalteLage !== undefined) {
+    p.liste(d.alarm as O, 'kalteLage', 'alarm').forEach((e, i) => {
+      const pf = `alarm.kalteLage[${i}]`;
+      if (p.obj(e, pf)) for (const k of ['titel', 'text']) p.str(e as O, k, pf);
+    });
+  }
   p.zahl(d, 'maxSpielzeit', '', { positiv: true, optional: true });
   const zustaende = p.liste(d, 'zustaende', '').filter((z): z is string => typeof z === 'string');
   if (zustaende.length < 2) p.melde('zustaende', 'mindestens 2 Zustände erwartet');
