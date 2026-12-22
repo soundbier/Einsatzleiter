@@ -9,7 +9,7 @@ const S = fest(mvp);
 const ZIEL_FENSTER = 'Person 2. OG (Fenster Rückseite)';
 const at: EinheitWahl = { art: 'trupp', fahrzeug: 'f1', trupp: 'angriffstrupp' };
 const neu = (modus: 'A' | 'B' = 'A') => starte(S, FZ, { fahrzeuge: ['HLF 20'], modus });
-const mitSicherung = (z: Zustand) => befehl(z, { art: 'sicherungstrupp', einheit: { art: 'trupp', fahrzeug: 'f1', trupp: 'wassertrupp' }, mittel: ['pa'] });
+const mitSicherung = (z: Zustand) => befehl(z, { art: 'sicherheitstrupp', einheit: { art: 'trupp', fahrzeug: 'f1', trupp: 'wassertrupp' }, mittel: ['pa'] });
 const dlkMa = (z: Zustand) => z.mannschaft.find((m) => m.rolle === 'Ma' && z.fahrzeuge.find((f) => f.instanzId === m.fahrzeug)?.typ === 'DLK 23/12');
 
 describe('Wege mit eigenen Mitteln, Voraussetzungen und Zusatzkräften', () => {
@@ -30,9 +30,9 @@ describe('Wege mit eigenen Mitteln, Voraussetzungen und Zusatzkräften', () => {
     expect(letzte(z, 'befehl')).toMatchObject({ ausgefuehrt: false, fehlend: ['Mittel: Fluchthaube'] });
   });
 
-  it('über den Treppenraum ist Innenangriff → Softblock ohne Sicherungstrupp', () => {
+  it('über den Treppenraum ist Innenangriff → Softblock ohne Sicherheitstrupp', () => {
     const z = befehl(neu(), { art: 'auftrag', einheit: at, auftrag: 'Menschenrettung', mittel: ['pa', 'fluchthaube'], ziel: ZIEL_FENSTER, weg: 'über den Treppenraum' });
-    expect(letzte(z, 'rueckmeldung')).toMatchObject({ text: expect.stringContaining('Kein Sicherungstrupp') });
+    expect(letzte(z, 'rueckmeldung')).toMatchObject({ text: expect.stringContaining('Kein Sicherheitstrupp') });
   });
 
   it('über die Drehleiter bindet automatisch den Maschinisten der DLK und gibt ihn danach frei', () => {
@@ -76,7 +76,7 @@ describe('Wege mit eigenen Mitteln, Voraussetzungen und Zusatzkräften', () => {
 
   it('Modus B über Drehleiter: der DLK-Maschinist wird nicht in den Trupp gezogen', () => {
     let z = laufe(neu('B'), 420);
-    for (const t of ['angriffstrupp', 'wassertrupp', 'schlauchtrupp']) z = befehl(z, { art: 'sicherungstrupp', einheit: { art: 'trupp', fahrzeug: 'f1', trupp: t }, mittel: ['pa'] });
+    for (const t of ['angriffstrupp', 'wassertrupp', 'schlauchtrupp']) z = befehl(z, { art: 'sicherheitstrupp', einheit: { art: 'trupp', fahrzeug: 'f1', trupp: t }, mittel: ['pa'] });
     z = befehl(z, { art: 'aktion', aktionId: 'mr_3og', wegId: 'dlk' });
     const a = z.auftraege.at(-1)!;
     expect(a.einheit).not.toContain(dlkMa(z)!.id);

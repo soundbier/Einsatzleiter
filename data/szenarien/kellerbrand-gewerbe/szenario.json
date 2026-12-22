@@ -161,8 +161,12 @@
       "brand_keller": [[15.9, 32.3], [15.9, 4.7], [45.8, 4.7], [45.8, 18.9], [39.9, 18.9], [39.9, 23.8]],
       "kuehlen": [[15.9, 32.3], [15.9, 4.7], [45.8, 4.7], [45.8, 14.0], [55.7, 14.0]],
       "brand_eg": [[52.1, 30.7], [52.1, 24.4], [40.7, 21.9]],
-      "lueftung_eg": [[49.4, 29.5]]
+      "lueftung_eg": [[15.9, 32.3], [15.9, 4.7], [41.5, 4.7]]
     }
+  },
+  "sicherheitstrupp": {
+    "ziel": "Kellerabgang",
+    "punkt": "kellerabgang"
   },
   "alarm": {
     "stichwort": "F2 – Kellerbrand, unklare Lage",
@@ -423,16 +427,16 @@
     {
       "id": "wasser_hof",
       "auftrag": "Wasserversorgung",
-      "ziel": "Hydrant im Hof",
+      "ziel": "Überflurhydrant im Hof",
       "einheit": "trupp",
       "standardEinheit": "schlauchtrupp",
       "mittel": {
         "erforderlich": [
-          "standrohr",
+          "hydrantenschluessel",
           "b-schlauch"
         ],
         "optionen": [
-          "standrohr",
+          "hydrantenschluessel",
           "b-schlauch"
         ]
       },
@@ -446,12 +450,8 @@
       "standardWeg": "hofweg",
       "voraussetzung": null,
       "rueckmeldungWennNicht": null,
-      "wirkungen": [
-        {
-          "meldung": "Wasserversorgung sichergestellt."
-        }
-      ],
-      "rueckmeldung": "Schlauchtrupp: Wasserversorgung steht.",
+      "wirkungen": [],
+      "rueckmeldung": "Wasserversorgung steht.",
       "nachEnde": "frei",
       "knopf": "Wasserversorgung aufbauen",
       "wasser": "versorgung"
@@ -494,7 +494,7 @@
           "status": "gerettet"
         }
       ],
-      "rueckmeldung": "Angriffstrupp: Mitarbeiter {FUNDORT} gefunden und ins Freie gebracht.",
+      "rueckmeldung": "Mitarbeiter {FUNDORT} gefunden und ins Freie gebracht.",
       "nachEnde": "frei",
       "knopf": "Menschenrettung Keller",
       "nurWenn": {
@@ -533,12 +533,9 @@
         {
           "bereich": "keller",
           "feuer": 0
-        },
-        {
-          "meldung": "Feuer im Keller gelöscht."
         }
       ],
-      "rueckmeldung": "Wassertrupp: Feuer aus.",
+      "rueckmeldung": "Feuer im Keller gelöscht.",
       "nachEnde": "gebunden",
       "knopf": "Brandbekämpfung Keller",
       "wasser": "verbrauch"
@@ -574,12 +571,8 @@
       "standardWeg": "abgang",
       "voraussetzung": null,
       "rueckmeldungWennNicht": null,
-      "wirkungen": [
-        {
-          "meldung": "Gasflaschen werden mit einem C-Rohr gekühlt."
-        }
-      ],
-      "rueckmeldung": "Angriffstrupp: Gasflaschen gefunden, wir kühlen.",
+      "wirkungen": [],
+      "rueckmeldung": "Gasflaschen gefunden, wir kühlen mit einem C-Rohr.",
       "nachEnde": "gebunden",
       "knopf": "Gasflaschen kühlen",
       "wasser": "verbrauch"
@@ -619,12 +612,9 @@
         {
           "bereich": "eg",
           "feuer": 0
-        },
-        {
-          "meldung": "Feuer im Erdgeschoss gelöscht."
         }
       ],
-      "rueckmeldung": "Schlauchtrupp: Feuer im Erdgeschoss aus.",
+      "rueckmeldung": "Feuer im Erdgeschoss aus.",
       "nachEnde": "gebunden",
       "knopf": "Brandbekämpfung Erdgeschoss",
       "wasser": "verbrauch"

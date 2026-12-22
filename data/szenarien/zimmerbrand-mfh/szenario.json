@@ -189,6 +189,10 @@
       "mr_darueber/dlk": [[41, 40], [41, 30]]
     }
   },
+  "sicherheitstrupp": {
+    "ziel": "Hauseingang",
+    "punkt": "eingang"
+  },
   "alarm": {
     "stichwort": "F2 Y – Zimmerbrand, Menschenleben in Gefahr",
     "meldebild": "Rauch aus Fenster 2. OG, Anruferin meldet Bewohner vermisst{DLK_HINWEIS}",
@@ -647,12 +651,8 @@
       "standardWeg": "gehweg",
       "voraussetzung": null,
       "rueckmeldungWennNicht": null,
-      "wirkungen": [
-        {
-          "meldung": "Wasserversorgung vom Hydranten steht."
-        }
-      ],
-      "rueckmeldung": "Schlauchtrupp: Wasserversorgung hergestellt.",
+      "wirkungen": [],
+      "rueckmeldung": "Wasserversorgung hergestellt.",
       "nachEnde": "frei",
       "knopf": {
         "$je": "hydrant",
@@ -728,8 +728,8 @@
           ],
           "rueckmeldung": {
             "$je": "vermisste",
-            "zwei": "Angriffstrupp: Frau und Kind über die Drehleiter gerettet und am Boden.",
-            "eins": "Angriffstrupp: Kind über die Drehleiter gerettet und am Boden."
+            "zwei": "Frau und Kind über die Drehleiter gerettet und am Boden.",
+            "eins": "Kind über die Drehleiter gerettet und am Boden."
           },
           "knopf": "Menschenrettung Wohnung 2. OG links über Drehleiter"
         }
@@ -752,8 +752,8 @@
       ],
       "rueckmeldung": {
         "$je": "vermisste",
-        "zwei": "Angriffstrupp: Frau und Kind {FUNDORT} gefunden und ins Freie gebracht.",
-        "eins": "Angriffstrupp: Kind {FUNDORT} gefunden und ins Freie gebracht."
+        "zwei": "Frau und Kind {FUNDORT} gefunden und ins Freie gebracht.",
+        "eins": "Kind {FUNDORT} gefunden und ins Freie gebracht."
       },
       "nachEnde": "frei",
       "knopf": "Menschenrettung Wohnung 2. OG links"
@@ -784,12 +784,8 @@
       "standardWeg": "treppenraum",
       "voraussetzung": null,
       "rueckmeldungWennNicht": null,
-      "wirkungen": [
-        {
-          "meldung": "Rauchschutzvorhang an der Wohnungstür 2. OG links gesetzt."
-        }
-      ],
-      "rueckmeldung": "Rauchschutzvorhang gesetzt.",
+      "wirkungen": [],
+      "rueckmeldung": "Rauchschutzvorhang an der Wohnungstür 2. OG links gesetzt.",
       "nachEnde": "frei",
       "knopf": "Rauchschutzvorhang Wohnungstür 2. OG"
     },
@@ -842,12 +838,9 @@
         {
           "bereich": "whg",
           "feuer": 0
-        },
-        {
-          "meldung": "Feuer in der Wohnung 2. OG links aus, Nachlöscharbeiten laufen."
         }
       ],
-      "rueckmeldung": "Wassertrupp: Feuer aus.",
+      "rueckmeldung": "Feuer in der Wohnung 2. OG links aus, Nachlöscharbeiten laufen.",
       "nachEnde": "gebunden",
       "knopf": "Brandbekämpfung Wohnung 2. OG links",
       "wasser": "verbrauch"
@@ -959,7 +952,7 @@
             "yaw": -1.13,
             "pitch": -0.77
           },
-          "rueckmeldung": "Trupp: Person aus dem 2. OG mit Fluchthaube über den Treppenraum ins Freie gebracht.",
+          "rueckmeldung": "Person aus dem 2. OG mit Fluchthaube über den Treppenraum ins Freie gebracht.",
           "knopf": "Menschenrettung 2. OG Mitte über Treppenraum (Fluchthaube)"
         },
         {
@@ -969,7 +962,7 @@
           "erforderlich": [
             "steckleiter"
           ],
-          "rueckmeldung": "Trupp: Person vom Fenster 2. OG über die Steckleiter gerettet und am Boden.",
+          "rueckmeldung": "Person vom Fenster 2. OG über die Steckleiter gerettet und am Boden.",
           "knopf": "Menschenrettung 2. OG Mitte über Steckleiter"
         }
       ],
@@ -982,7 +975,7 @@
           "status": "gerettet"
         }
       ],
-      "rueckmeldung": "Drehleiter: Person vom Fenster 2. OG gerettet und am Boden.",
+      "rueckmeldung": "Person vom Fenster 2. OG über die Drehleiter gerettet und am Boden.",
       "nachEnde": "frei",
       "knopf": "Menschenrettung 2. OG Mitte über Drehleiter"
     },
@@ -1021,12 +1014,9 @@
         {
           "bereich": "whg_nachbar",
           "feuer": 0
-        },
-        {
-          "meldung": "Feuer in der Wohnung 2. OG rechts aus."
         }
       ],
-      "rueckmeldung": "Trupp: Feuer in der Wohnung 2. OG rechts aus.",
+      "rueckmeldung": "Feuer in der Wohnung 2. OG rechts aus.",
       "nachEnde": "gebunden",
       "knopf": "Brandbekämpfung Wohnung 2. OG rechts",
       "wasser": "verbrauch"
@@ -1066,12 +1056,9 @@
         {
           "bereich": "whg_darueber",
           "feuer": 0
-        },
-        {
-          "meldung": "Feuer in der Wohnung 3. OG links aus."
         }
       ],
-      "rueckmeldung": "Trupp: Feuer in der Wohnung 3. OG links aus.",
+      "rueckmeldung": "Feuer in der Wohnung 3. OG links aus.",
       "nachEnde": "gebunden",
       "knopf": "Brandbekämpfung Wohnung 3. OG links",
       "wasser": "verbrauch"
@@ -1131,7 +1118,7 @@
           "status": "gerettet"
         }
       ],
-      "rueckmeldung": "Trupp: Bewohnerin aus der Wohnung 3. OG links gerettet und im Freien.",
+      "rueckmeldung": "Bewohnerin aus der Wohnung 3. OG links gerettet und im Freien.",
       "nachEnde": "frei",
       "knopf": "Menschenrettung Wohnung 3. OG links"
     }

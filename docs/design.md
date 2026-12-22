@@ -335,7 +335,7 @@ Für die Nachalarmierung enthält die Liste zusätzlich zu den 7 wählbaren Fahr
           "id": "dlk", "label": "über die Drehleiter", "dauer": 300,
           "voraussetzung": { "fahrzeugVorOrt": "DLK 23/12" }, "rueckmeldungWennNicht": "Ohne Drehleiter geht das nicht.",
           "zusatzkraefte": [ { "fahrzeug": "DLK 23/12", "rolle": "Ma", "aufgabe": "Drehleiter bedienen" } ],
-          "rueckmeldung": "Angriffstrupp: Kind über die Drehleiter gerettet.",
+          "rueckmeldung": "Kind über die Drehleiter gerettet.",
           "knopf": "Menschenrettung Wohnung 2. OG über Drehleiter"
         }
       ],
@@ -343,11 +343,13 @@ Für die Nachalarmierung enthält die Liste zusätzlich zu den 7 wählbaren Fahr
       "voraussetzung": null,
       "rueckmeldungWennNicht": null,
       "wirkungen": [ { "person": "p2", "status": "gerettet" } ],
-      "rueckmeldung": "Angriffstrupp: Kind gefunden und ins Freie gebracht.",
+      "rueckmeldung": "Kind gefunden und ins Freie gebracht.",
       "nachEnde": "frei",
       "knopf": "Angriffstrupp: Menschenrettung Wohnung 2. OG"
     }
   ],
+
+`sicherheitstrupp: { ziel, punkt }` nennt den Bereitstellungsort des Sicherheitstrupps (Pflicht, sobald ein Innenangriff möglich ist; fehlt er, gibt es den Befehl nicht, z. B. beim Verkehrsunfall). Der `rueckmeldung` stellt die Simulation die eingesetzte Einheit voran.
 
 Wege können die Angaben der Aktion je Weg ergänzen oder ersetzen (alle optional): `erforderlich` (ersetzt `mittel.erforderlich`), `voraussetzung` + `rueckmeldungWennNicht` (zusätzlich zur Aktion), `innenangriff` (ersetzt den Wert der Aktion), `zusatzkraefte` (werden beim Befehl automatisch mitgebunden, z. B. Maschinist der DLK; ist keiner frei, wird abgelehnt), `rueckmeldung` (ersetzt die der Aktion), `markerNachRettung` (wo über diesen Weg Gerettete danach stehen) und `knopf` (eigener Aktionsknopf in Modus B). Ohne Wegangabe in Modus A nimmt die Einheit den Standardweg, sonst den ersten Weg, der mit den genannten Mitteln und der Lage machbar ist.
 

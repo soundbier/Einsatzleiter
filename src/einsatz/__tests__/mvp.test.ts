@@ -13,15 +13,15 @@ describe('MVP-Szenario: Durchspiel von Alarm bis Feedback', () => {
     z = befehl(z, { art: 'nachalarmRettungsdienst' });
     z = befehl(z, { art: 'nachalarmRettungsdienst' });
     z = befehl(z, { art: 'aktion', aktionId: 'brand_whg' });
-    expect(z.protokoll.at(-1)).toMatchObject({ text: expect.stringContaining('Kein Sicherungstrupp') });
-    z = befehl(z, { art: 'sicherungstrupp' });
+    expect(z.protokoll.at(-1)).toMatchObject({ text: expect.stringContaining('Kein Sicherheitstrupp') });
+    z = befehl(z, { art: 'sicherheitstrupp' });
     for (const a of ['wasser_hydrant', 'mr_whg']) z = befehl(z, { art: 'aktion', aktionId: a });
     z = laufe(z, 185); // Menschenrettung fertig (180 s), Angriffstrupp frei
     z = befehl(z, { art: 'aktion', aktionId: 'brand_whg' });
     z = laufe(z, 240); // DLK ab 420 s
     z = befehl(z, { art: 'aktion', aktionId: 'mr_3og' });
     z = befehl(z, { art: 'aktion', aktionId: 'lueftung' });
-    expect(z.auftraege.at(-1)!.einheit).toEqual(['f1-WTF', 'f1-WTM']); // Sicherungstrupp stellt den Lüfter
+    expect(z.auftraege.at(-1)!.einheit).toEqual(['f1-WTF', 'f1-WTM']); // Sicherheitstrupp stellt den Lüfter
     z = laufe(z, 300);
     for (const p of ['kind', 'mutter', 'fenster']) z = befehl(z, { art: 'uebergabe', personId: p });
     z = laufe(z, 1);
@@ -47,7 +47,7 @@ describe('MVP-Szenario: Durchspiel von Alarm bis Feedback', () => {
 
     // Befehle nach FwDV 3 – einer ohne Weg (unvollständig, aber ausgeführt)
     z = befehl(z, { art: 'auftrag', einheit: trupp('schlauchtrupp'), auftrag: 'Wasserversorgung', mittel: ['standrohr', 'b-schlauch'], ziel: 'Hydrant vor dem Haus' });
-    z = befehl(z, { art: 'sicherungstrupp', einheit: trupp('wassertrupp'), mittel: ['pa'] });
+    z = befehl(z, { art: 'sicherheitstrupp', einheit: trupp('wassertrupp'), mittel: ['pa'] });
     z = befehl(z, { art: 'betreuung', personId: 'anruferin' });
     z = befehl(z, { art: 'nachalarmRettungsdienst' });
     z = befehl(z, { art: 'nachalarmRettungsdienst' });
@@ -82,7 +82,7 @@ describe('MVP-Szenario: Durchspiel von Alarm bis Feedback', () => {
     expect(s.alarm.meldebild).toContain('Drehleiter');
     expect(s.personen.map((p) => p.id)).not.toContain('mutter');
     let z = starte(s, FZ, { fahrzeuge: ['HLF 20', 'LF 20'], modus: 'B' });
-    z = befehl(z, { art: 'sicherungstrupp' });
+    z = befehl(z, { art: 'sicherheitstrupp' });
     for (const a of ['wasser_hydrant', 'mr_whg']) z = befehl(z, { art: 'aktion', aktionId: a });
     z = laufe(z, 185);
     for (const a of ['brand_whg', 'brand_nachbar']) z = befehl(z, { art: 'aktion', aktionId: a });
@@ -112,7 +112,7 @@ describe('MVP-Szenario: Durchspiel von Alarm bis Feedback', () => {
     z = befehl(z, { art: 'nachalarmRettungsdienst' });
     z = befehl(z, { art: 'nachalarmRettungsdienst' });
     z = befehl(z, { art: 'nachalarmRettungsdienst' });
-    z = befehl(z, { art: 'sicherungstrupp' });
+    z = befehl(z, { art: 'sicherheitstrupp' });
     for (const a of ['wasser_hydrant', 'mr_whg', 'brand_whg', 'mr_3og']) z = befehl(z, { art: 'aktion', aktionId: a });
     z = laufe(z, 185);
     for (const a of ['mr_darueber', 'brand_darueber']) z = befehl(z, { art: 'aktion', aktionId: a });

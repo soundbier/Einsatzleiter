@@ -34,6 +34,24 @@ describe('Szenario vu-landstrasse', () => {
     expect(letzte(z, 'rueckmeldung')).toMatchObject({ text: expect.stringMatching(/Erst das Fahrzeug sichern/) });
   });
 
+  it('kennt keinen Sicherheitstrupp', () => {
+    const z = befehl(laufe(neu(), 1), { art: 'sicherheitstrupp' });
+    expect(z.sicherheitstrupp).toBeNull();
+    expect(letzte(z, 'befehl')).toMatchObject({ ausgefuehrt: false });
+    expect(JSON.stringify(vu)).not.toContain('Hauseingang');
+  });
+
+  it('meldet jeden Auftrag einmal und mit der eingesetzten Einheit', () => {
+    let z = befehl(laufe(neu(), 1), { art: 'auftrag', einheit: { art: 'trupp', fahrzeug: 'f1', trupp: 'angriffstrupp' }, auftrag: 'Betriebsstoffe binden', mittel: ['oelbindemittel'], ziel: 'Fahrbahn' });
+    z = laufe(z, 121);
+    expect(z.protokoll.flatMap((e) => ('text' in e && e.text.includes('gebunden.') ? [e.text] : []))).toEqual(['Angriffstrupp: Auslaufende Betriebsstoffe gebunden.']);
+  });
+
+  it('Umfeld absuchen entfällt, wenn die Beifahrerin schon gerettet ist', () => {
+    const z = befehl(tue(laufe(neu(), 1), 'rettung_beifahrer', 121), { art: 'aktion', aktionId: 'umfeld' });
+    expect(letzte(z, 'befehl')).toMatchObject({ ausgefuehrt: false });
+  });
+
   it('Entstehungsbrand wird ohne Brandschutz zum Fahrzeugbrand', () => {
     const z = laufe(neu({ brand: 'entstehung' }), 301);
     expect(ausgeloest(z)).toContain('r_fahrzeugbrand');

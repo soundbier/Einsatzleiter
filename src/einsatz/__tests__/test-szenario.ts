@@ -11,6 +11,7 @@ export function testSzenario(): Szenario {
     titel: 'Test',
     alarm: { stichwort: 'F1', meldebild: 'Test', adresse: 'Teststraße 1' },
     maxSpielzeit: 3600,
+    sicherheitstrupp: { ziel: 'Hauseingang', punkt: 'a' },
     zustaende: ['unverletzt', 'leicht', 'schwer', 'kritisch'],
     punkte: [
       { id: 'a', name: 'Vorne', beschreibung: 'Vorderseite', bild: 'bilder/a.jpg', start: true, verbindungen: [{ ziel: 'b', label: 'Nach hinten', yaw: 1.5, pitch: -0.1 }] },

@@ -17,7 +17,7 @@ describe('Szenario kellerbrand-gewerbe', () => {
   it('lässt sich in Modus B bis zur Endbedingung durchspielen (Grundlage)', () => {
     let z = starte(fest(kb), FZ, { fahrzeuge: ['HLF 20'], modus: 'B' });
     z = laufe(z, 185);
-    z = befehl(z, { art: 'sicherungstrupp' });
+    z = befehl(z, { art: 'sicherheitstrupp' });
     for (const a of ['wasser_hof', 'mr_keller']) z = befehl(z, { art: 'aktion', aktionId: a });
     z = laufe(z, 185); // Menschenrettung fertig, Angriffstrupp frei
     z = befehl(z, { art: 'aktion', aktionId: 'brand_keller' });
@@ -43,7 +43,7 @@ describe('Szenario kellerbrand-gewerbe', () => {
     expect(s.personen.find((p) => p.id === 'hausmeister')!.aussagen.map((a) => a.text).join(' ')).toMatch(/draußen/);
     let z = starte(s, FZ, { fahrzeuge: ['HLF 20'], modus: 'B' });
     z = laufe(z, 185);
-    z = befehl(z, { art: 'sicherungstrupp' });
+    z = befehl(z, { art: 'sicherheitstrupp' });
     for (const a of ['wasser_hof', 'brand_keller']) z = befehl(z, { art: 'aktion', aktionId: a });
     z = laufe(z, 165);
     z = befehl(z, { art: 'aktion', aktionId: 'lueftung_eg' });
@@ -60,7 +60,7 @@ describe('Szenario kellerbrand-gewerbe', () => {
 
   it('Gasflaschen mit Kühlung: keine Verschlechterung', () => {
     let z = starte(fest(kb, { gefahrstoff: 'gasflaschen' }), FZ, { fahrzeuge: ['HLF 20'], modus: 'B' });
-    z = befehl(z, { art: 'sicherungstrupp' });
+    z = befehl(z, { art: 'sicherheitstrupp' });
     z = befehl(z, { art: 'aktion', aktionId: 'kuehlen' });
     z = laufe(z, 300);
     expect(ausgeloest(z)).not.toContain('r_gasflaschen');
@@ -77,7 +77,7 @@ describe('Szenario kellerbrand-gewerbe', () => {
     z = laufe(z, 790);
     expect(ausgeloest(z)).toContain('r_ins_eg');
     expect(bereich(z, 'eg').feuer).toBeGreaterThanOrEqual(1);
-    z = befehl(z, { art: 'sicherungstrupp' });
+    z = befehl(z, { art: 'sicherheitstrupp' });
     for (const a of ['wasser_hof', 'mr_keller', 'brand_keller']) z = befehl(z, { art: 'aktion', aktionId: a });
     z = laufe(z, 185);
     z = befehl(z, { art: 'aktion', aktionId: 'brand_eg' });
