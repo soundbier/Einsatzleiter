@@ -41,6 +41,17 @@ Deutsche Wohnstraße im Herbst, später Nachmittag, geschlossene graue Wolkendec
 - Jahreszeit überall Herbst, auch auf der Rückseite.
 - Es brennt nur das 2. OG; das 1. OG bleibt unversehrt.
 
+## Zusätzliche Standorte
+Rendere aus derselben Szene auch diese neuen Panoramen; Bezeichnung für die App in Klammern. Es gibt keine Vorlage: Baue die dort sichtbaren Bereiche genauso detailliert aus wie den Rest. Gerendert wird nur, was oben für Feuer, Rauch und Personen erlaubt ist, soweit hier nichts anderes steht.
+- uebersicht.jpg (Anfahrt Wohnstraße) – Fahrbahn, etwa 35 m vor dem Haus, Blick die Straße entlang: Rauch über den Dächern, enge Durchfahrt zwischen parkenden Autos, mögliche Aufstellfläche der Drehleiter. Keine Person.
+- hofeinfahrt.jpg (Hofeinfahrt) – in der schmalen Zufahrt neben dem Haus: Engstelle, Seitenwand, Übergang von Straße zu Garten. Keine Person.
+- treppenraum-2og.jpg (Treppenraum 2. OG) – Podest vor der Brandwohnung: geschlossene Wohnungstür links mit Rauchspuren am Türspalt, dünner Rauch unter der Decke, Blick nach unten und zum 3. OG. Keine Person.
+- keller.jpg (Kellerflur) – Kellertreppe, Verschläge, Hausanschlüsse für Gas, Wasser und Strom. Rauchfrei, keine Person.
+
+Zusätzlicher Zustand GELÖSCHT, gleiche Kamera, ohne Feuer und Rauch, Fenster verrußt, nasse Fassade: vorne-geloescht.jpg, rueckseite-geloescht.jpg, uebersicht-geloescht.jpg, treppenraum-2og-geloescht.jpg.
+
+Findest du beim Bauen weitere Standorte, die für die Erkundung nützlich sind, schlage sie mir in Schritt 1 mit einer Vorschau vor.
+
 ## Fotorealismus
 - 1 Blender-Einheit = 1 m, reale Maße. Keine perfekten Kanten: Bevels, leichte Unebenheiten, Schmutz, Moos, Risse, Laufspuren, Flicken.
 - PBR-Material mit mindestens 2K-Texturen (Albedo, Roughness, Normal), nahe der Kamera 4K und echtes Displacement. Keine sichtbare Kachelung. Fenster als Glas mit Tiefe, Vorhängen und einfachem Innenraum.
@@ -56,11 +67,12 @@ Deutsche Wohnstraße im Herbst, später Nachmittag, geschlossene graue Wolkendec
 - Alles außerhalb des Repos in ../blender-szenen/zimmerbrand-mfh/ ablegen (.blend, Texturen, Vorschauen, Endbilder).
 
 ## Ablauf
-1. Grobmodell mit allen Standorten. Vorschau je Standort in 1024 × 512, daneben die Vorlage. Hauptobjekte dürfen höchstens etwa 5° von den genannten Winkeln abweichen, außer unter „Bewusst anders als die Vorlage“. Zeige mir die Vergleiche und warte auf meine Freigabe.
+1. Grobmodell mit allen Standorten. Vorschau je Standort in 1024 × 512, daneben die Vorlage, falls vorhanden. Hauptobjekte dürfen höchstens etwa 5° von den genannten Winkeln abweichen, außer unter „Bewusst anders als die Vorlage“. Zeige mir die Vergleiche und warte auf meine Freigabe.
 2. Assets, Material, Vegetation, Licht. Vorschau in 2048 × 1024 rendern, selbst ansehen, mit der Vorlage vergleichen und die auffälligsten künstlichen Stellen beheben. Mindestens drei solcher Runden, dann mir zeigen und auf Freigabe warten.
 3. Endbilder in der Zielauflösung rendern.
 4. Marker berechnen: Setze für jeden Eintrag in szenario.json mit `yaw`/`pitch` (verbindungen, hinweise, personen inkl. markerNachRettung, overlays, aktionen; auch `blick`) ein Empty an die passende Stelle der Szene. Mit v = Zielpunkt minus Kameraposition im lokalen Koordinatensystem des EP-Empties gilt yaw = atan2(v.x, v.y) und pitch = atan2(v.z, hypot(v.x, v.y)), beides in Radiant. Ergebnis als marker.json mit altem und neuem Wert.
 5. Erst nach meiner Freigabe: JPEGs nach data/szenarien/zimmerbrand-mfh/bilder/ kopieren (gleiche Dateinamen), neue Werte in szenario.json eintragen, `npm run pruefen` ausführen.
+6. Zusätzliche Standorte nur nach eigener Freigabe einbauen: je Standort ein Eintrag in `punkte` (id, name, bild, beschreibung, blick, verbindungen mit yaw/pitch in beide Richtungen, passend zu den Laufwegen) und in `lageplan.punkte`; vorhandene Overlays (Feuer, Rauch) für die neuen Standorte ergänzen, wo sie sichtbar wären. Zusätzliche Zustände nach dem Löschen über `varianten` (Muster: pkw-brand), ausgewürfelte über `$je` (docs/design.md, Abschnitt 12). Danach `npm run pruefen` und `npm test`.
 
 ## Abnahme jedes Endbilds
 - Größe exakt Zielauflösung; Bild um die halbe Breite verschoben zeigt keine Naht; Zenit und Boden ohne Fehler.
@@ -108,6 +120,16 @@ Deutsches Gewerbegebiet im Herbst, Nachmittag, geschlossene helle Wolkendecke, w
 - Der Kellerabgang gehört zum Klinkergebäude: gleiche Rückfassade wie bei „rueckseite“, nur EG und zwei Obergeschosse (in der Vorlage fünf Reihen Fenster und grauer Waschbeton), dazu der Asphalt- und Betonbelag der übrigen Bilder.
 - Der Blick durch die Glastür bei „eingang“ zeigt den echten Hof der Szene.
 
+## Zusätzliche Standorte
+Rendere aus derselben Szene auch diese neuen Panoramen; Bezeichnung für die App in Klammern. Es gibt keine Vorlage: Baue die dort sichtbaren Bereiche genauso detailliert aus wie den Rest. Gerendert wird nur, was oben für Feuer, Rauch und Personen erlaubt ist, soweit hier nichts anderes steht.
+- strasse.jpg (Industrieweg) – Straße etwa 40 m vor der Zufahrt: Gesamtansicht, Zufahrt, Hydrant, Aufstellflächen. Keine Person.
+- giebel.jpg (Giebelseite Flügel B) – Umfahrung an der fensterlosen Giebelwand: Weg vom Hof zur Rückseite, Lichtschächte beider Fassaden an den Ecken. Keine Person.
+- rolltore.jpg (Unter dem Vordach) – vor den Rolltoren, eins halb offen mit Blick in die Garage: Werkbank, Regale, Fahrzeug, Durchgang zum Treppenraum. Keine Person.
+- treppenraum-1og.jpg (Treppenraum 1. OG) – Podest mit Bürotür und Glasbausteinfenster, Blick nach unten ins Foyer. Rauchfrei, keine Person.
+- kellerflur.jpg (Kellergang) – Fuß der Kellertreppe hinter der Stahltür: niedriger Gang mit Rohrleitungen, Türen zu Lager, Werkstatt und Heizraum. Leichter Rußbelag, kein Rauch, keine Person, keine Gefahrstoffe.
+
+Findest du beim Bauen weitere Standorte, die für die Erkundung nützlich sind, schlage sie mir in Schritt 1 mit einer Vorschau vor.
+
 ## Fotorealismus
 - 1 Blender-Einheit = 1 m, reale Maße. Keine perfekten Kanten: Bevels, leichte Unebenheiten, Schmutz, Moos, Risse, Laufspuren, Flicken.
 - PBR-Material mit mindestens 2K-Texturen (Albedo, Roughness, Normal), nahe der Kamera 4K und echtes Displacement. Keine sichtbare Kachelung. Fenster als Glas mit Tiefe, Vorhängen und einfachem Innenraum.
@@ -123,11 +145,12 @@ Deutsches Gewerbegebiet im Herbst, Nachmittag, geschlossene helle Wolkendecke, w
 - Alles außerhalb des Repos in ../blender-szenen/kellerbrand-gewerbe/ ablegen (.blend, Texturen, Vorschauen, Endbilder).
 
 ## Ablauf
-1. Grobmodell mit allen Standorten. Vorschau je Standort in 1024 × 512, daneben die Vorlage. Hauptobjekte dürfen höchstens etwa 5° von den genannten Winkeln abweichen, außer unter „Bewusst anders als die Vorlage“. Zeige mir die Vergleiche und warte auf meine Freigabe.
+1. Grobmodell mit allen Standorten. Vorschau je Standort in 1024 × 512, daneben die Vorlage, falls vorhanden. Hauptobjekte dürfen höchstens etwa 5° von den genannten Winkeln abweichen, außer unter „Bewusst anders als die Vorlage“. Zeige mir die Vergleiche und warte auf meine Freigabe.
 2. Assets, Material, Vegetation, Licht. Vorschau in 2048 × 1024 rendern, selbst ansehen, mit der Vorlage vergleichen und die auffälligsten künstlichen Stellen beheben. Mindestens drei solcher Runden, dann mir zeigen und auf Freigabe warten.
 3. Endbilder in der Zielauflösung rendern.
 4. Marker berechnen: Setze für jeden Eintrag in szenario.json mit `yaw`/`pitch` (verbindungen, hinweise, personen inkl. markerNachRettung, overlays, aktionen; auch `blick`) ein Empty an die passende Stelle der Szene. Mit v = Zielpunkt minus Kameraposition im lokalen Koordinatensystem des EP-Empties gilt yaw = atan2(v.x, v.y) und pitch = atan2(v.z, hypot(v.x, v.y)), beides in Radiant. Ergebnis als marker.json mit altem und neuem Wert.
 5. Erst nach meiner Freigabe: JPEGs nach data/szenarien/kellerbrand-gewerbe/bilder/ kopieren (gleiche Dateinamen), neue Werte in szenario.json eintragen, `npm run pruefen` ausführen.
+6. Zusätzliche Standorte nur nach eigener Freigabe einbauen: je Standort ein Eintrag in `punkte` (id, name, bild, beschreibung, blick, verbindungen mit yaw/pitch in beide Richtungen, passend zu den Laufwegen) und in `lageplan.punkte`; vorhandene Overlays (Feuer, Rauch) für die neuen Standorte ergänzen, wo sie sichtbar wären. Zusätzliche Zustände nach dem Löschen über `varianten` (Muster: pkw-brand), ausgewürfelte über `$je` (docs/design.md, Abschnitt 12). Danach `npm run pruefen` und `npm test`.
 
 ## Abnahme jedes Endbilds
 - Größe exakt Zielauflösung; Bild um die halbe Breite verschoben zeigt keine Naht; Zenit und Boden ohne Fehler.
@@ -174,6 +197,16 @@ Personen über je eine Collection pro Standort schalten: Ersthelfer nur in anfah
 ## Bewusst anders als die Vorlage
 - In den Vorlagen zeigt der Wagen mit der Front zur Kamera, dadurch ist die Seite zur Straße die Beifahrerseite. Hier ist er umgedreht wie oben beschrieben, damit der Fahrer tatsächlich zur Straße hin sitzt. In fahrerseite und beifahrerseite liegt der Baum deshalb seitenverkehrt zur Vorlage.
 
+## Zusätzliche Standorte
+Rendere aus derselben Szene auch diese neuen Panoramen; Bezeichnung für die App in Klammern. Es gibt keine Vorlage: Baue die dort sichtbaren Bereiche genauso detailliert aus wie den Rest. Gerendert wird nur, was oben für Feuer, Rauch und Personen erlaubt ist, soweit hier nichts anderes steht.
+- weitblick.jpg (Straße, 60 m vor der Unfallstelle) – rechte Spur, Blick zur Unfallstelle: Platz für Absicherung und Fahrzeugaufstellung. Keine Person.
+- gegenrichtung.jpg (Hinter der Unfallstelle) – Fahrbahn etwa 15 m hinter dem Baum, Blick zurück: eingedrückte Front von schräg vorn, Trümmerfeld. Keine Person.
+- fahrzeugfront.jpg (Fahrzeugfront am Baum) – Grasstreifen etwa 1,5 m neben Baum und Motorraum: gestauchte Haube, Verformung bis zum Fußraum, auslaufende Flüssigkeit. Fahrer hinter der gerissenen Scheibe sichtbar.
+- heck.jpg (Fahrzeugheck) – etwa 2 m hinter dem Wagen: geschlossene Heckklappe, Kindersitz durch die Heckscheibe, Blick auf beide Fahrzeugseiten. Außer dem Fahrer keine Person.
+- feld.jpg (Feldrand) – jenseits des rechten Grabens, Blick zurück zur Unfallstelle: Überblick über Böschung und Zugangswege. Die Frau im Graben ist hier sichtbar.
+
+Findest du beim Bauen weitere Standorte, die für die Erkundung nützlich sind, schlage sie mir in Schritt 1 mit einer Vorschau vor.
+
 ## Fotorealismus
 - 1 Blender-Einheit = 1 m, reale Maße. Keine perfekten Kanten: Bevels, leichte Unebenheiten, Schmutz, Moos, Risse, Laufspuren, Flicken.
 - PBR-Material mit mindestens 2K-Texturen (Albedo, Roughness, Normal), nahe der Kamera 4K und echtes Displacement. Keine sichtbare Kachelung. Fenster als Glas mit Tiefe, Vorhängen und einfachem Innenraum.
@@ -189,11 +222,12 @@ Personen über je eine Collection pro Standort schalten: Ersthelfer nur in anfah
 - Alles außerhalb des Repos in ../blender-szenen/vu-landstrasse/ ablegen (.blend, Texturen, Vorschauen, Endbilder).
 
 ## Ablauf
-1. Grobmodell mit allen Standorten. Vorschau je Standort in 1024 × 512, daneben die Vorlage. Hauptobjekte dürfen höchstens etwa 5° von den genannten Winkeln abweichen, außer unter „Bewusst anders als die Vorlage“. Zeige mir die Vergleiche und warte auf meine Freigabe.
+1. Grobmodell mit allen Standorten. Vorschau je Standort in 1024 × 512, daneben die Vorlage, falls vorhanden. Hauptobjekte dürfen höchstens etwa 5° von den genannten Winkeln abweichen, außer unter „Bewusst anders als die Vorlage“. Zeige mir die Vergleiche und warte auf meine Freigabe.
 2. Assets, Material, Vegetation, Licht. Vorschau in 2048 × 1024 rendern, selbst ansehen, mit der Vorlage vergleichen und die auffälligsten künstlichen Stellen beheben. Mindestens drei solcher Runden, dann mir zeigen und auf Freigabe warten.
 3. Endbilder in der Zielauflösung rendern.
 4. Marker berechnen: Setze für jeden Eintrag in szenario.json mit `yaw`/`pitch` (verbindungen, hinweise, personen inkl. markerNachRettung, overlays, aktionen; auch `blick`) ein Empty an die passende Stelle der Szene. Mit v = Zielpunkt minus Kameraposition im lokalen Koordinatensystem des EP-Empties gilt yaw = atan2(v.x, v.y) und pitch = atan2(v.z, hypot(v.x, v.y)), beides in Radiant. Ergebnis als marker.json mit altem und neuem Wert.
 5. Erst nach meiner Freigabe: JPEGs nach data/szenarien/vu-landstrasse/bilder/ kopieren (gleiche Dateinamen), neue Werte in szenario.json eintragen, `npm run pruefen` ausführen.
+6. Zusätzliche Standorte nur nach eigener Freigabe einbauen: je Standort ein Eintrag in `punkte` (id, name, bild, beschreibung, blick, verbindungen mit yaw/pitch in beide Richtungen, passend zu den Laufwegen) und in `lageplan.punkte`; vorhandene Overlays (Feuer, Rauch) für die neuen Standorte ergänzen, wo sie sichtbar wären. Zusätzliche Zustände nach dem Löschen über `varianten` (Muster: pkw-brand), ausgewürfelte über `$je` (docs/design.md, Abschnitt 12). Danach `npm run pruefen` und `npm test`.
 
 ## Abnahme jedes Endbilds
 - Größe exakt Zielauflösung; Bild um die halbe Breite verschoben zeigt keine Naht; Zenit und Boden ohne Fehler.
@@ -242,6 +276,17 @@ Personen über je eine Collection pro Standort schalten: Nachbarin nur in strass
 - Die Haustür steht in allen Bildern offen.
 - Jedes Bildpaar hat exakt dieselbe Kamera (in der Vorlage ist einfahrt-geloescht versetzt, in haus-geloescht fehlt die rechte Hecke). Prüfe das, indem du die Bildpaare überlagerst: Außerhalb von Fahrzeug, Rauch, Feuerschein und nassem Boden darf es keinen Unterschied geben.
 
+## Zusätzliche Standorte
+Rendere aus derselben Szene auch diese neuen Panoramen; Bezeichnung für die App in Klammern. Es gibt keine Vorlage: Baue die dort sichtbaren Bereiche genauso detailliert aus wie den Rest. Gerendert wird nur, was oben für Feuer, Rauch und Personen erlaubt ist, soweit hier nichts anderes steht.
+Jeweils in beiden Zuständen (BRAND und GELÖSCHT, Dateiname mit -geloescht):
+- anfahrt.jpg (Anfahrt Gartenweg) – Fahrbahn etwa 40 m vor dem Grundstück: Rauchsäule über den Häusern, Straßenbreite, Unterflurhydrant im Vordergrund. Keine Person.
+- carport.jpg (Unter dem Carport) – unter der Dachkante an der vom Feuer abgewandten Seite: Holzbalken, Abstand zum Pkw, Blick zum Wohnhaus. Holz nur leicht angerußt. Keine Person.
+- fahrzeugheck.jpg (Hinter dem PKW) – hinteres Ende der Einfahrt, etwa 4 m hinter dem Pkw: Heck, Hauswand mit Seitenfenstern, Straße im Hintergrund. Keine Person.
+- garten.jpg (Garten hinter dem Haus) – Terrassentür, Obergeschossfenster, Gartenweg zur Einfahrt; bei BRAND zieht Rauch über das Dach. Keine Person.
+- flur.jpg (Hausflur) – direkt hinter der Haustür: Garderobe, Treppe ins Obergeschoss, Blick durch die offene Tür nach draußen. Rauchfrei, keine Person.
+
+Findest du beim Bauen weitere Standorte, die für die Erkundung nützlich sind, schlage sie mir in Schritt 1 mit einer Vorschau vor.
+
 ## Fotorealismus
 - 1 Blender-Einheit = 1 m, reale Maße. Keine perfekten Kanten: Bevels, leichte Unebenheiten, Schmutz, Moos, Risse, Laufspuren, Flicken.
 - PBR-Material mit mindestens 2K-Texturen (Albedo, Roughness, Normal), nahe der Kamera 4K und echtes Displacement. Keine sichtbare Kachelung. Fenster als Glas mit Tiefe, Vorhängen und einfachem Innenraum.
@@ -257,11 +302,12 @@ Personen über je eine Collection pro Standort schalten: Nachbarin nur in strass
 - Alles außerhalb des Repos in ../blender-szenen/pkw-brand/ ablegen (.blend, Texturen, Vorschauen, Endbilder).
 
 ## Ablauf
-1. Grobmodell mit allen Standorten. Vorschau je Standort in 1024 × 512, daneben die Vorlage. Hauptobjekte dürfen höchstens etwa 5° von den genannten Winkeln abweichen, außer unter „Bewusst anders als die Vorlage“. Zeige mir die Vergleiche und warte auf meine Freigabe.
+1. Grobmodell mit allen Standorten. Vorschau je Standort in 1024 × 512, daneben die Vorlage, falls vorhanden. Hauptobjekte dürfen höchstens etwa 5° von den genannten Winkeln abweichen, außer unter „Bewusst anders als die Vorlage“. Zeige mir die Vergleiche und warte auf meine Freigabe.
 2. Assets, Material, Vegetation, Licht. Vorschau in 2048 × 1024 rendern, selbst ansehen, mit der Vorlage vergleichen und die auffälligsten künstlichen Stellen beheben. Mindestens drei solcher Runden, dann mir zeigen und auf Freigabe warten.
 3. Endbilder in der Zielauflösung rendern.
 4. Marker berechnen: Setze für jeden Eintrag in szenario.json mit `yaw`/`pitch` (verbindungen, hinweise, personen inkl. markerNachRettung, overlays, aktionen; auch `blick`) ein Empty an die passende Stelle der Szene. Mit v = Zielpunkt minus Kameraposition im lokalen Koordinatensystem des EP-Empties gilt yaw = atan2(v.x, v.y) und pitch = atan2(v.z, hypot(v.x, v.y)), beides in Radiant. Ergebnis als marker.json mit altem und neuem Wert.
 5. Erst nach meiner Freigabe: JPEGs nach data/szenarien/pkw-brand/bilder/ kopieren (gleiche Dateinamen), neue Werte in szenario.json eintragen, `npm run pruefen` ausführen.
+6. Zusätzliche Standorte nur nach eigener Freigabe einbauen: je Standort ein Eintrag in `punkte` (id, name, bild, beschreibung, blick, verbindungen mit yaw/pitch in beide Richtungen, passend zu den Laufwegen) und in `lageplan.punkte`; vorhandene Overlays (Feuer, Rauch) für die neuen Standorte ergänzen, wo sie sichtbar wären. Zusätzliche Zustände nach dem Löschen über `varianten` (Muster: pkw-brand), ausgewürfelte über `$je` (docs/design.md, Abschnitt 12). Danach `npm run pruefen` und `npm test`.
 
 ## Abnahme jedes Endbilds
 - Größe exakt Zielauflösung; Bild um die halbe Breite verschoben zeigt keine Naht; Zenit und Boden ohne Fehler.
@@ -307,6 +353,18 @@ Der Anwohner erscheint nur in strasse (eigene Collection), die Fahrerin sitzt in
 - Die Fahrerin sitzt vorne links am Steuer (in der Vorlage auf der Rückbank).
 - Der Stamm liegt sichtbar auf dem Dach (in der Vorlage teils dahinter).
 
+## Zusätzliche Standorte
+Rendere aus derselben Szene auch diese neuen Panoramen; Bezeichnung für die App in Klammern. Es gibt keine Vorlage: Baue die dort sichtbaren Bereiche genauso detailliert aus wie den Rest. Gerendert wird nur, was oben für Feuer, Rauch und Personen erlaubt ist, soweit hier nichts anderes steht.
+- anfahrt.jpg (Anfahrt Waldstraße) – Fahrbahn etwa 40 m vor dem Baum: Hindernis, Freileitung und Linde im Überblick, Platz für Absicherung. Keine Person.
+- gegenseite.jpg (Hinter dem Baum) – Fahrbahn jenseits des Stamms, Blick zurück: Beifahrerseite des Pkw, Unterseite der Krone, Zugang von dort. Außer der Fahrerin keine Person.
+- fahrzeugfront.jpg (Fahrzeugfront) – etwa 2 m vor der Front beim Wurzelteller: Stamm auf dem Dach, zerborstene Frontscheibe, Fahrerin dahinter sichtbar.
+- krone.jpg (Baumkrone und Mast) – am Rand der Krone unter dem Holzmast: Verlauf der Leitung, gespannte Äste. Keine Person.
+- boeschung.jpg (Hinter dem Gebüsch) – Trampelpfad hinter dem Gebüsch, Blick zum Gehweg: dunkle, dichte Vegetation, Linde von hinten. Keine Person, kein Fahrrad.
+
+Zusätzlicher Zustand STROM, gleiche Kamera: Ein Leitungsseil ist abgerissen und hängt über die Äste bis auf die Motorhaube, kein Lichtbogen, Laterne aus. Als <punkt>-strom.jpg für strasse, pkw, gehweg, anfahrt, gegenseite, fahrzeugfront und krone.
+
+Findest du beim Bauen weitere Standorte, die für die Erkundung nützlich sind, schlage sie mir in Schritt 1 mit einer Vorschau vor.
+
 ## Fotorealismus
 - 1 Blender-Einheit = 1 m, reale Maße. Keine perfekten Kanten: Bevels, leichte Unebenheiten, Schmutz, Moos, Risse, Laufspuren, Flicken.
 - PBR-Material mit mindestens 2K-Texturen (Albedo, Roughness, Normal), nahe der Kamera 4K und echtes Displacement. Keine sichtbare Kachelung. Fenster als Glas mit Tiefe, Vorhängen und einfachem Innenraum.
@@ -322,11 +380,12 @@ Der Anwohner erscheint nur in strasse (eigene Collection), die Fahrerin sitzt in
 - Alles außerhalb des Repos in ../blender-szenen/unwetter-baum/ ablegen (.blend, Texturen, Vorschauen, Endbilder).
 
 ## Ablauf
-1. Grobmodell mit allen Standorten. Vorschau je Standort in 1024 × 512, daneben die Vorlage. Hauptobjekte dürfen höchstens etwa 5° von den genannten Winkeln abweichen, außer unter „Bewusst anders als die Vorlage“. Zeige mir die Vergleiche und warte auf meine Freigabe.
+1. Grobmodell mit allen Standorten. Vorschau je Standort in 1024 × 512, daneben die Vorlage, falls vorhanden. Hauptobjekte dürfen höchstens etwa 5° von den genannten Winkeln abweichen, außer unter „Bewusst anders als die Vorlage“. Zeige mir die Vergleiche und warte auf meine Freigabe.
 2. Assets, Material, Vegetation, Licht. Vorschau in 2048 × 1024 rendern, selbst ansehen, mit der Vorlage vergleichen und die auffälligsten künstlichen Stellen beheben. Mindestens drei solcher Runden, dann mir zeigen und auf Freigabe warten.
 3. Endbilder in der Zielauflösung rendern.
 4. Marker berechnen: Setze für jeden Eintrag in szenario.json mit `yaw`/`pitch` (verbindungen, hinweise, personen inkl. markerNachRettung, overlays, aktionen; auch `blick`) ein Empty an die passende Stelle der Szene. Mit v = Zielpunkt minus Kameraposition im lokalen Koordinatensystem des EP-Empties gilt yaw = atan2(v.x, v.y) und pitch = atan2(v.z, hypot(v.x, v.y)), beides in Radiant. Ergebnis als marker.json mit altem und neuem Wert.
 5. Erst nach meiner Freigabe: JPEGs nach data/szenarien/unwetter-baum/bilder/ kopieren (gleiche Dateinamen), neue Werte in szenario.json eintragen, `npm run pruefen` ausführen.
+6. Zusätzliche Standorte nur nach eigener Freigabe einbauen: je Standort ein Eintrag in `punkte` (id, name, bild, beschreibung, blick, verbindungen mit yaw/pitch in beide Richtungen, passend zu den Laufwegen) und in `lageplan.punkte`; vorhandene Overlays (Feuer, Rauch) für die neuen Standorte ergänzen, wo sie sichtbar wären. Zusätzliche Zustände nach dem Löschen über `varianten` (Muster: pkw-brand), ausgewürfelte über `$je` (docs/design.md, Abschnitt 12). Danach `npm run pruefen` und `npm test`.
 
 ## Abnahme jedes Endbilds
 - Größe exakt Zielauflösung; Bild um die halbe Breite verschoben zeigt keine Naht; Zenit und Boden ohne Fehler.
