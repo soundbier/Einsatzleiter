@@ -1276,6 +1276,167 @@
       }
     }
   ],
+  "hinweise": [
+    {
+      "id": "brandfenster",
+      "punkt": "vorne",
+      "name": "Brandfenster",
+      "befund": "Scheibe geborsten, Rauch und Hitze ziehen an der Fassade nach oben zur Wohnung im 3. OG.",
+      "wichtig": true,
+      "yaw": -0.79,
+      "pitch": 0.48,
+      "sichtbarWenn": {
+        "bereich": "whg",
+        "feuerMindestens": 1
+      },
+      "fragen": [
+        "GF2-027",
+        "GF2-033"
+      ]
+    },
+    {
+      "id": "hydrant",
+      "punkt": "vorne",
+      "name": "Hydrant",
+      "befund": "{HYDRANT_LAGE}",
+      "wichtig": true,
+      "yaw": -0.73,
+      "pitch": -0.75,
+      "fragen": [
+        "GF1-093",
+        "GF1-097"
+      ]
+    },
+    {
+      "id": "strasse_eng",
+      "punkt": "vorne",
+      "name": "Parkende Autos",
+      "befund": "Beidseitig beparkt. Die Fahrspur vor dem Haus muss für die Drehleiter frei bleiben.",
+      "wichtig": true,
+      "yaw": 1.53,
+      "pitch": -0.35,
+      "fragen": [
+        "GF1-006"
+      ]
+    },
+    {
+      "id": "klingel",
+      "punkt": "eingang",
+      "name": "Klingeltableau",
+      "befund": "Neun Parteien, drei davon im 2. OG. Links steht „K.“.",
+      "wichtig": true,
+      "yaw": -0.83,
+      "pitch": -0.13,
+      "fragen": [
+        "GF1-073"
+      ]
+    },
+    {
+      "id": "haustuer",
+      "punkt": "eingang",
+      "name": "Haustür",
+      "befund": "Steht offen und lässt sich feststellen – geeignete Zuluftöffnung für den Lüfter.",
+      "wichtig": false,
+      "yaw": 0.52,
+      "pitch": -0.17
+    },
+    {
+      "id": "treppenauge",
+      "punkt": "treppenraum",
+      "name": "Rauch im Treppenauge",
+      "befund": "Dünne Rauchschicht unter der Decke, im Erdgeschoss ist die Sicht noch frei.",
+      "wichtig": true,
+      "yaw": 0.16,
+      "pitch": 1.0,
+      "sichtbarWenn": {
+        "alle": [
+          {
+            "bereich": "treppenraum",
+            "rauchMindestens": 1
+          },
+          {
+            "nicht": {
+              "bereich": "treppenraum",
+              "rauchMindestens": 2
+            }
+          }
+        ]
+      },
+      "fragen": [
+        "GF1-082",
+        "GF2-032"
+      ]
+    },
+    {
+      "id": "treppenauge_dicht",
+      "punkt": "treppenraum",
+      "name": "Rauch im Treppenauge",
+      "befund": "Dichter Rauch bis ins Erdgeschoss. Der Treppenraum ist ohne Atemschutz kein Rettungsweg mehr.",
+      "wichtig": true,
+      "yaw": 0.16,
+      "pitch": 1.0,
+      "sichtbarWenn": {
+        "bereich": "treppenraum",
+        "rauchMindestens": 2
+      },
+      "fragen": [
+        "GF1-082",
+        "GF2-070"
+      ]
+    },
+    {
+      "id": "podestfenster",
+      "punkt": "treppenraum",
+      "name": "Fenster im Treppenraum",
+      "befund": "Geschlossen, lässt sich von Hand öffnen – mögliche Rauchabzugsöffnung.",
+      "wichtig": true,
+      "yaw": 0.74,
+      "pitch": 0.39,
+      "fragen": [
+        "GF2-045",
+        "GF2-055"
+      ]
+    },
+    {
+      "id": "zaehler",
+      "punkt": "treppenraum",
+      "name": "Gas- und Stromzähler",
+      "befund": "Absperrhähne und Sicherungen sind beschriftet und frei zugänglich.",
+      "wichtig": true,
+      "yaw": -0.69,
+      "pitch": -0.15,
+      "fragen": [
+        "GF1-063",
+        "GF2-093"
+      ]
+    },
+    {
+      "id": "hintertuer",
+      "punkt": "rueckseite",
+      "name": "Hintertür",
+      "befund": "Führt in denselben Treppenraum – kein zweiter Rettungsweg.",
+      "wichtig": true,
+      "yaw": 0.06,
+      "pitch": -0.12,
+      "fragen": [
+        "GF2-070",
+        "GF2-071"
+      ]
+    },
+    {
+      "id": "rasen",
+      "punkt": "rueckseite",
+      "name": "Rasenfläche",
+      "befund": "Weich und nur über die schmale Zufahrt erreichbar. Tragbare Leitern lassen sich hier aufstellen, die Drehleiter nicht.",
+      "wichtig": true,
+      "yaw": 0.0,
+      "pitch": -0.55,
+      "fragen": [
+        "GF2-070",
+        "GF2-072"
+      ]
+    }
+  ],
   "personen": [
     {
       "id": "anruferin",
@@ -2387,7 +2548,9 @@
       "bis": 150,
       "fragen": [
         "GF1-084",
-        "GF1-086"
+        "GF1-086",
+        "GF1-085",
+        "GF1-083"
       ]
     },
     {
@@ -2400,7 +2563,8 @@
       "bis": 180,
       "fragen": [
         "GF1-064",
-        "GF1-063"
+        "GF1-063",
+        "GF1-065"
       ]
     },
     {
@@ -2413,7 +2577,9 @@
       "bis": 240,
       "fragen": [
         "GF2-032",
-        "GF2-070"
+        "GF2-070",
+        "GF2-058",
+        "GF2-026"
       ]
     },
     {
@@ -2426,7 +2592,9 @@
       "bis": 180,
       "fragen": [
         "GF1-076",
-        "GF1-096"
+        "GF1-096",
+        "GF1-094",
+        "GF1-097"
       ]
     },
     {
@@ -2438,7 +2606,8 @@
       },
       "bis": 240,
       "fragen": [
-        "GF1-073"
+        "GF1-073",
+        "GF1-078"
       ]
     },
     {
@@ -2450,7 +2619,8 @@
       },
       "bis": 240,
       "fragen": [
-        "GF1-077"
+        "GF1-077",
+        "GF2-061"
       ]
     },
     {
@@ -2462,7 +2632,9 @@
       },
       "bis": 300,
       "fragen": [
-        "GF1-077"
+        "GF1-077",
+        "GF1-072",
+        "GF1-071"
       ]
     },
     {
@@ -2475,7 +2647,10 @@
       "bis": 480,
       "fragen": [
         "GF1-065",
-        "GF2-033"
+        "GF2-033",
+        "GF1-024",
+        "GF2-027",
+        "GF1-027"
       ]
     },
     {
@@ -2488,7 +2663,9 @@
       "bis": 600,
       "fragen": [
         "GF2-070",
-        "GF2-072"
+        "GF2-072",
+        "GF2-071",
+        "GF1-066"
       ]
     },
     {
@@ -2501,7 +2678,9 @@
       "bis": 480,
       "fragen": [
         "GF1-063",
-        "GF2-033"
+        "GF2-033",
+        "GF2-029",
+        "GF2-027"
       ],
       "nurWenn": {
         "anfang": "nachbar_brennt"
@@ -2524,7 +2703,8 @@
       },
       "bis": 360,
       "fragen": [
-        "GF1-073"
+        "GF1-073",
+        "GF2-006"
       ],
       "nurWenn": {
         "treppe_person": "ja"
@@ -2545,7 +2725,10 @@
       "fragen": [
         "GF2-054",
         "GF2-055",
-        "GF2-056"
+        "GF2-056",
+        "GF2-050",
+        "GF2-052",
+        "GF2-057"
       ]
     },
     {
@@ -2561,7 +2744,10 @@
       },
       "fragen": [
         "GF1-007",
-        "GF1-077"
+        "GF1-077",
+        "GF1-002",
+        "GF1-079",
+        "GF1-080"
       ]
     }
   ],

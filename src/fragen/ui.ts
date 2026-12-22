@@ -2,7 +2,7 @@ import katalog from '../../data/fragen.csv?raw';
 import { esc } from '../shared/html.ts';
 import { icon } from '../shared/icons.ts';
 import { speicher } from '../shared/speicher.ts';
-import { filtere, waehle, type Filter } from './auswahl.ts';
+import { filtere, mitGemischtenAntworten, waehle, type Filter } from './auswahl.ts';
 import { bewerte, fachVon, ladeLernstand, speichereLernstand, type Lernstand } from './lernstand.ts';
 import { pruefeFragen, type Buchstabe, type Frage } from './validierung.ts';
 
@@ -62,7 +62,8 @@ export function zeigeFragenmodus(ziel: HTMLElement, ids: string[] = []): () => v
   }
 
   function naechste(): void {
-    aktuell = waehle(gefiltert(), lernstand, aktuell?.id);
+    const frage = waehle(gefiltert(), lernstand, aktuell?.id);
+    aktuell = frage && mitGemischtenAntworten(frage);
     aufgeloest = false;
     gewaehlt = new Set();
     zeichneKarte();
@@ -70,11 +71,11 @@ export function zeigeFragenmodus(ziel: HTMLElement, ids: string[] = []): () => v
 
   function antwortListe(q: Frage, mehrfach: boolean): string {
     return q.antworten
-      .map(({ buchstabe, text }) => {
+      .map(({ buchstabe, text }, i) => {
         const klasse = aufgeloest ? `${q.richtig.includes(buchstabe) ? 'richtig' : 'falsch'}${gewaehlt.has(buchstabe) ? ' gewaehlt' : ''}` : '';
         const marke = mehrfach
           ? `<input type="checkbox" value="${buchstabe}" ${aufgeloest ? 'disabled' : ''} ${gewaehlt.has(buchstabe) ? 'checked' : ''} />`
-          : `<span class="buchstabe">${buchstabe.toUpperCase()}</span>`;
+          : `<span class="buchstabe">${'ABCD'[i]}</span>`;
         const tag = mehrfach ? 'label' : 'button';
         const attr = mehrfach ? '' : ` type="button" data-antwort="${buchstabe}" ${aufgeloest ? 'disabled' : ''}`;
         return `<${tag} class="antwort ${klasse}"${attr}>${marke} ${esc(text)}</${tag}>`;
@@ -98,7 +99,7 @@ export function zeigeFragenmodus(ziel: HTMLElement, ids: string[] = []): () => v
       inhalt = '<button type="button" class="knopf" data-aktion="aufdecken">Antwort aufdecken</button>';
     }
     const ergebnisText = ergebnis === undefined ? '' : `<p class="ergebnis ${ergebnis ? 'richtig' : 'falsch'}">${ergebnis ? 'Richtig' : 'Falsch'}</p>`;
-    const loesung = aufgeloest && q.musterloesung ? `<div class="musterloesung"><strong>Musterlösung</strong><p>${esc(q.musterloesung)}</p></div>` : '';
+    const loesung = aufgeloest && q.musterloesung ? `<div class="musterloesung"><strong>Musterlösung</strong><p>${esc(q.musterloesung)}</p>${q.erklaerung ? `<strong>Praxis (Ergänzung, nicht aus der Lernunterlage)</strong><p>${esc(q.erklaerung)}</p>` : ''}</div>` : '';
     const frei = q.typ === 'frei' && aufgeloest && ergebnis === undefined
       ? `<div class="reihe"><button type="button" class="knopf" data-aktion="gewusst">Gewusst</button>
          <button type="button" class="knopf leise" data-aktion="nicht-gewusst">Nicht gewusst</button></div>`
@@ -132,7 +133,7 @@ export function zeigeFragenmodus(ziel: HTMLElement, ids: string[] = []): () => v
       for (const q of fragen) if (box.checked && q.lehrgang === box.value) filter.kategorien.add(q.kategorie);
     }
     zeichneFilter();
-    if (!aktuell || !gefiltert().includes(aktuell)) naechste();
+    if (!aktuell || !gefiltert().some((q) => q.id === aktuell!.id)) naechste();
   });
 
   seite.addEventListener('click', (e) => {
@@ -141,7 +142,7 @@ export function zeigeFragenmodus(ziel: HTMLElement, ids: string[] = []): () => v
     filter.kategorien.clear();
     if (k.dataset.alle) for (const q of fragen) if (filter.lehrgaenge.has(q.lehrgang)) filter.kategorien.add(q.kategorie);
     zeichneFilter();
-    if (!aktuell || !gefiltert().includes(aktuell)) naechste();
+    if (!aktuell || !gefiltert().some((q) => q.id === aktuell!.id)) naechste();
   });
 
   // Tastatur: 1–4 bzw. A–D wählt eine Antwort, Enter prüft, deckt auf oder geht weiter.

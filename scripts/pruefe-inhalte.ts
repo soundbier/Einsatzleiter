@@ -46,8 +46,10 @@ if (fz !== undefined) {
       if (s === undefined) continue;
       const r2 = pruefeSzenarioRoh(s, fz as FahrzeugDaten, new Set(dateienIn(ordner)));
       if ((s as { id?: unknown }).id !== e.name) r2.fehler.push(`id: muss dem Ordnernamen „${e.name}“ entsprechen`);
-      for (const m of (s as { soll?: { id: string; fragen?: string[] }[] }).soll ?? []) {
-        for (const f of m.fragen ?? []) if (!fragen.has(f)) r2.fehler.push(`soll „${m.id}“: Frage „${f}“ fehlt in fragen.csv`);
+      type MitFragen = { id: string; fragen?: string[] }[];
+      const { soll = [], hinweise = [] } = s as { soll?: MitFragen; hinweise?: MitFragen };
+      for (const [art, liste] of [['soll', soll], ['hinweis', hinweise]] as const) {
+        for (const m of liste) for (const f of m.fragen ?? []) if (!fragen.has(f)) r2.fehler.push(`${art} „${m.id}“: Frage „${f}“ fehlt in fragen.csv`);
       }
       bericht(pfad, r2.fehler, r2.hinweise);
     }

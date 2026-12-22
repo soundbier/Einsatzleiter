@@ -1,16 +1,14 @@
 // Prüfungsmodus ohne DOM: Fragen ziehen, Antworten bewerten, Ergebnis je Kategorie.
+import { mische, mitGemischtenAntworten } from './auswahl.ts';
 import type { Buchstabe, Frage } from './validierung.ts';
 
 export type Antworten = Record<string, Buchstabe[]>;
 
-/** Zieht `anzahl` verschiedene Fragen gleichverteilt; Karteikarten (`frei`) lassen sich nicht automatisch werten. */
+/** Zieht `anzahl` verschiedene Fragen gleichverteilt, je mit gemischten Antworten; Karteikarten (`frei`) lassen sich nicht automatisch werten. */
 export function zieheFragen(fragen: Frage[], anzahl: number, zufall = Math.random): Frage[] {
-  const pool = fragen.filter((q) => q.typ !== 'frei');
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(zufall() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  return pool.slice(0, anzahl);
+  return mische(fragen.filter((q) => q.typ !== 'frei'), zufall)
+    .slice(0, anzahl)
+    .map((q) => mitGemischtenAntworten(q, zufall));
 }
 
 /** Richtig nur, wenn genau die richtigen Antworten gewählt sind. */

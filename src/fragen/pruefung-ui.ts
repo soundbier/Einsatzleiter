@@ -129,7 +129,7 @@ export function zeigePruefung(ziel: HTMLElement): () => void {
       <section class="fb-karte"><h3>${icon('liste')}Nach Kategorie</h3><table>${e.kategorien.map((k) =>
         `<tr><td>${esc(k.name)}</td><td><progress max="${k.gesamt}" value="${k.richtig}" aria-hidden="true"></progress></td><td class="mono">${k.richtig}/${k.gesamt}</td></tr>`).join('')}</table></section>
       <section class="fb-karte fb-zeit"><h3>${icon('buch')}Falsch oder offen</h3>${e.falsche.length ? `<ul class="fb-liste pruefung-fehler">${e.falsche.map((q) =>
-        `<li><div><b>${esc(q.frage)}</b><small>Deine Antwort: ${esc(texte(q, antworten[q.id] ?? []) || 'keine')}</small><small class="loesung">Richtig: ${esc(texte(q, q.richtig))}</small>${q.musterloesung ? `<small>${esc(q.musterloesung)}</small>` : ''}</div></li>`).join('')}</ul>` : `<p class="fb-leer">${icon('haken')}Alles richtig.</p>`}</section>
+        `<li><div><b>${esc(q.frage)}</b><small>Deine Antwort: ${esc(texte(q, antworten[q.id] ?? []) || 'keine')}</small><small class="loesung">Richtig: ${esc(texte(q, q.richtig))}</small>${q.musterloesung ? `<small>${esc(q.musterloesung)}</small>` : ''}${q.erklaerung ? `<small>Praxis: ${esc(q.erklaerung)}</small>` : ''}</div></li>`).join('')}</ul>` : `<p class="fb-leer">${icon('haken')}Alles richtig.</p>`}</section>
       <div class="fb-knoepfe"><button type="button" class="knopf leise" data-drucken>${icon('drucken')}Als PDF speichern</button>${e.falsche.length ? `<a class="knopf leise" href="#/fragen?ids=${e.falsche.map((q) => encodeURIComponent(q.id)).join(',')}">Diese Fragen üben</a>` : ''}<button type="button" class="knopf" data-neu>Neue Prüfung ${icon('pfeil')}</button></div>
     </main>`;
     ziel.querySelector('[data-neu]')!.addEventListener('click', start);

@@ -478,7 +478,11 @@
       "pitch": -0.25,
       "name": "Fahrzeugheck",
       "befund": "{ANTRIEB}",
-      "wichtig": true
+      "wichtig": true,
+      "fragen": [
+        "GF1-025",
+        "GF1-033"
+      ]
     },
     {
       "id": "carport",
@@ -487,7 +491,11 @@
       "pitch": -0.1,
       "name": "Carport",
       "befund": "{CARPORT}",
-      "wichtig": true
+      "wichtig": true,
+      "fragen": [
+        "GF1-067",
+        "GF1-023"
+      ]
     },
     {
       "id": "hydrant",
@@ -496,7 +504,11 @@
       "pitch": 0.1,
       "name": "Hydrantenschild",
       "befund": "Unterflurhydrant etwa 40 m entfernt.",
-      "wichtig": true
+      "wichtig": true,
+      "fragen": [
+        "GF1-093",
+        "GF1-097"
+      ]
     },
     {
       "id": "fenster",
@@ -505,7 +517,54 @@
       "pitch": 0.6,
       "name": "Fenster im Obergeschoss",
       "befund": "Gekippt – der Rauch zieht ins Haus.",
-      "wichtig": true
+      "wichtig": true,
+      "fragen": [
+        "GF2-027",
+        "GF2-033"
+      ]
+    },
+    {
+      "id": "rauchrichtung",
+      "punkt": "strasse",
+      "name": "Rauchfahne",
+      "befund": "Der Wind drückt den Rauch zum Wohnhaus. Fahrzeuge und Trupps auf die windzugewandte Seite.",
+      "wichtig": true,
+      "yaw": 0.57,
+      "pitch": 0.7,
+      "sichtbarWenn": {
+        "bereich": "pkw",
+        "feuerMindestens": 1
+      },
+      "fragen": [
+        "GF1-082",
+        "GF1-016"
+      ]
+    },
+    {
+      "id": "pflaster",
+      "punkt": "einfahrt",
+      "name": "Pflaster",
+      "befund": "Fällt zur Straße ab: Löschwasser und Betriebsstoffe laufen in den Rinnstein.",
+      "wichtig": true,
+      "yaw": 0.15,
+      "pitch": -0.85,
+      "fragen": [
+        "GF1-025",
+        "GF1-023"
+      ]
+    },
+    {
+      "id": "haustuer",
+      "punkt": "haus",
+      "name": "Haustür",
+      "befund": "Steht offen, Rauch kann in den Flur ziehen. Geschlossen hält sie ihn draußen.",
+      "wichtig": true,
+      "yaw": 0.06,
+      "pitch": 0.05,
+      "fragen": [
+        "GF2-033",
+        "GF1-067"
+      ]
     }
   ],
   "aktionen": [
@@ -1071,7 +1130,10 @@
       "fragen": [
         "GF1-063",
         "GF1-065",
-        "GF1-082"
+        "GF1-082",
+        "GF1-022",
+        "GF1-028",
+        "GF1-030"
       ]
     },
     {
@@ -1088,7 +1150,8 @@
       },
       "fragen": [
         "GF1-067",
-        "GF1-065"
+        "GF1-065",
+        "GF2-033"
       ]
     },
     {
@@ -1101,7 +1164,9 @@
       "bis": 240,
       "fragen": [
         "GF1-064",
-        "GF1-073"
+        "GF1-073",
+        "GF2-012",
+        "GF2-014"
       ]
     },
     {
@@ -1135,7 +1200,9 @@
       "bis": 240,
       "fragen": [
         "GF1-096",
-        "GF1-076"
+        "GF1-076",
+        "GF1-094",
+        "GF1-095"
       ]
     },
     {
@@ -1147,7 +1214,9 @@
       },
       "bis": 300,
       "fragen": [
-        "GF1-077"
+        "GF1-077",
+        "GF1-072",
+        "GF1-071"
       ]
     },
     {
@@ -1171,7 +1240,9 @@
         ]
       },
       "fragen": [
-        "GF1-027"
+        "GF1-027",
+        "GF1-024",
+        "GF1-078"
       ]
     },
     {
@@ -1187,7 +1258,10 @@
       },
       "fragen": [
         "GF1-007",
-        "GF1-077"
+        "GF1-077",
+        "GF1-002",
+        "GF1-079",
+        "GF1-080"
       ]
     }
   ],

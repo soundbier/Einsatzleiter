@@ -3,7 +3,7 @@ import { parseCsv } from '../shared/csv.ts';
 export const SPALTEN = [
   'id', 'lehrgang', 'kategorie', 'typ', 'frage',
   'antwort_a', 'antwort_b', 'antwort_c', 'antwort_d',
-  'richtig', 'musterloesung', 'quelle', 'stand',
+  'richtig', 'musterloesung', 'erklaerung', 'quelle', 'stand',
 ] as const;
 
 export type Buchstabe = 'a' | 'b' | 'c' | 'd';
@@ -19,6 +19,8 @@ export interface Frage {
   antworten: { buchstabe: Buchstabe; text: string }[];
   richtig: Buchstabe[];
   musterloesung: string;
+  /** eigene Ergänzung (Warum, typischer Irrtum, Einsatzbezug), nicht aus der Lernunterlage */
+  erklaerung: string;
   quelle: string;
   stand: string;
 }
@@ -91,7 +93,7 @@ export function pruefeFragen(text: string): Ergebnis {
     if (fehler.length === vorher) {
       fragen.push({
         id: f.id, lehrgang: f.lehrgang, kategorie: f.kategorie, typ: f.typ as Frage['typ'], frage: f.frage,
-        antworten, richtig: richtigRoh as Buchstabe[], musterloesung: f.musterloesung, quelle: f.quelle, stand: f.stand,
+        antworten, richtig: richtigRoh as Buchstabe[], musterloesung: f.musterloesung, erklaerung: f.erklaerung, quelle: f.quelle, stand: f.stand,
       });
     }
   }
