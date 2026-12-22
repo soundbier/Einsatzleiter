@@ -175,12 +175,10 @@
       "wasser_hydrant": {"$je": "hydrant", "ok": [[20, 41]], "zugeparkt": [[11, 45], [7, 19]]},
       "mr_whg/treppenraum": [[50, 40], [50, 27], [34, 20]],
       "mr_whg/steckleiter": [[34, 40], [34, 36], [34, 24]],
-      "mr_whg/dlk": [[82.5, 40], [82.5, 11], [34, 11], [34, 20]],
       "rauchschutz": [[50, 40], [47, 27]],
       "brand_whg/treppenraum": [[50, 40], [50, 27], [38, 27]],
       "brand_whg/steckleiter": [[34, 40], [34, 36], [36, 30]],
       "lueftung": [[53, 39]],
-      "mr_3og/dlk": [[82.5, 40], [82.5, 11], [58, 11], [58, 20]],
       "mr_3og/treppenraum": [[50, 40], [50, 27], [58, 20]],
       "mr_3og/steckleiter": [[82.5, 40], [82.5, 11], [58, 11], [58, 20]],
       "brand_nachbar": [[50, 40], [50, 27], [62, 31]],
@@ -271,7 +269,7 @@
       "id": "rueckseite",
       "name": "Gebäuderückseite",
       "bild": "bilder/rueckseite.jpg",
-      "beschreibung": "Garten mit Rasenfläche, über eine Hofeinfahrt erreichbar. Die Fläche wirkt für eine Drehleiter anfahrbar.",
+      "beschreibung": "Garten mit Rasenfläche, über eine Hofeinfahrt erreichbar. Der Weg ist schmal, der Rasen nicht befestigt – keine Aufstellfläche für die Drehleiter.",
       "verbindungen": [
         {
           "ziel": "vorne",
@@ -710,28 +708,6 @@
             "pa",
             "steckleiter"
           ]
-        },
-        {
-          "id": "dlk",
-          "label": "über die Drehleiter an der Gebäuderückseite (Küchenfenster)",
-          "dauer": 300,
-          "voraussetzung": {
-            "fahrzeugVorOrt": "DLK 23/12"
-          },
-          "rueckmeldungWennNicht": "Ohne Drehleiter vor Ort geht das nicht.",
-          "zusatzkraefte": [
-            {
-              "fahrzeug": "DLK 23/12",
-              "rolle": "Ma",
-              "aufgabe": "Drehleiter bedienen"
-            }
-          ],
-          "rueckmeldung": {
-            "$je": "vermisste",
-            "zwei": "Frau und Kind über die Drehleiter gerettet und am Boden.",
-            "eins": "Kind über die Drehleiter gerettet und am Boden."
-          },
-          "knopf": "Menschenrettung Wohnung 2. OG links über Drehleiter"
         }
       ],
       "standardWeg": "treppenraum",
@@ -922,23 +898,6 @@
       },
       "wege": [
         {
-          "id": "dlk",
-          "label": "über die Drehleiter an der Gebäuderückseite",
-          "dauer": 300,
-          "voraussetzung": {
-            "fahrzeugVorOrt": "DLK 23/12"
-          },
-          "rueckmeldungWennNicht": "Ohne Drehleiter vor Ort geht das nicht.",
-          "zusatzkraefte": [
-            {
-              "fahrzeug": "DLK 23/12",
-              "rolle": "Ma",
-              "aufgabe": "Drehleiter bedienen"
-            }
-          ],
-          "knopf": "Menschenrettung 2. OG Mitte über Drehleiter"
-        },
-        {
           "id": "treppenraum",
           "label": "über den Treppenraum",
           "dauer": 240,
@@ -966,7 +925,7 @@
           "knopf": "Menschenrettung 2. OG Mitte über Steckleiter"
         }
       ],
-      "standardWeg": "dlk",
+      "standardWeg": "treppenraum",
       "voraussetzung": null,
       "rueckmeldungWennNicht": null,
       "wirkungen": [
@@ -975,9 +934,9 @@
           "status": "gerettet"
         }
       ],
-      "rueckmeldung": "Person vom Fenster 2. OG über die Drehleiter gerettet und am Boden.",
+      "rueckmeldung": "Person aus dem 2. OG gerettet und in Sicherheit.",
       "nachEnde": "frei",
-      "knopf": "Menschenrettung 2. OG Mitte über Drehleiter"
+      "knopf": "Menschenrettung 2. OG Mitte"
     },
     {
       "id": "brand_nachbar",
