@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import kb from '../../../data/szenarien/kellerbrand-gewerbe/szenario.json';
 import { auswerten } from '../feedback/auswerten.ts';
 import { pruefeSzenarioRoh } from '../modell/validierung.ts';
-import { befehl, starte, type Zustand } from '../sim/index.ts';
+import { befehl, hinweiseAmStandort, starte, type Zustand } from '../sim/index.ts';
 import { fest, laufe } from './hilfen.ts';
 import { FZ } from './test-szenario.ts';
 
@@ -25,9 +25,16 @@ describe('Szenario kellerbrand-gewerbe', () => {
     expect(bereich(z, 'keller').feuer).toBe(0);
     z = befehl(z, { art: 'aktion', aktionId: 'lueftung_eg' });
     z = laufe(z, 95);
+    expect(hinweiseAmStandort(z).map((h) => h.id)).not.toContain('lichtschaechte');
     z = befehl(z, { art: 'uebergabe', personId: 'mitarbeiter' });
     z = laufe(z, 1);
     expect(z.beendet?.grund).toBe('endbedingung');
+  });
+
+  it('zeigt das Warnschild nur bei Gefahrstoff', () => {
+    const schilder = (g: string) => fest(kb, { gefahrstoff: g }).hinweise!.filter((h) => h.id.startsWith('warnschild')).map((h) => h.id);
+    expect(schilder('keiner')).toEqual([]);
+    expect(schilder('gasflaschen')).toEqual(['warnschild']);
   });
 
   it('ohne Vermissten: löschen und lüften reicht, Hausmeister sagt „alle draußen“', () => {

@@ -198,6 +198,11 @@ describe('Ende und Feedback', () => {
     expect(f.unvollstaendig).toEqual([expect.objectContaining({ fehlend: ['Weg'], ausgefuehrt: true })]);
     expect(f.erkundung).toMatchObject({ besucht: ['Vorne'], nichtBesucht: ['Hinten'], wichtigeAussagen: { gehoert: 1, gesamt: 1 } });
   });
+  it('Feedback nennt übersehene wichtige Hinweise', () => {
+    expect(auswerten(neu()).erkundung.hinweise).toEqual({ untersucht: [], uebersehen: ['Fenster'] });
+    const z = befehl(neu(), { art: 'untersuchen', hinweisId: 'h1' });
+    expect(auswerten(z).erkundung.hinweise).toEqual({ untersucht: ['Fenster'], uebersehen: [] });
+  });
   it('Verschlechterung erscheint im Feedback; Abbruch beendet mit Grund', () => {
     let z = laufe(neu(), 100);
     z = befehl(z, { art: 'abbruch' });

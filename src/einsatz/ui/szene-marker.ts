@@ -1,11 +1,12 @@
 // Welche Marker das Panorama am aktuellen Standort zeigt – reine Funktion ohne DOM, damit testbar.
 import { pruefe } from '../modell/bedingungen.ts';
-import { personenAmStandort, type Zustand } from '../sim/index.ts';
+import { hinweiseAmStandort, personenAmStandort, type Zustand } from '../sim/index.ts';
 import { lage, personMarker } from '../sim/zustand.ts';
 
 export type SzeneMarker =
   | { art: 'weg'; id: string; ziel: string; label: string; yaw: number; pitch: number }
   | { art: 'person'; id: string; personId: string; name: string; yaw: number; pitch: number; angesprochen: boolean; betreut: boolean; gerettet: boolean }
+  | { art: 'hinweis'; id: string; hinweisId: string; name: string; yaw: number; pitch: number; untersucht: boolean }
   | { art: 'overlay'; id: string; overlayArt: 'rauch' | 'feuer' | 'gefahr'; text: string; bild: string; breite: number; hoehe: number; yaw: number; pitch: number };
 
 export function szeneMarker(z: Zustand): SzeneMarker[] {
@@ -19,10 +20,11 @@ export function szeneMarker(z: Zustand): SzeneMarker[] {
     const m = personMarker(st, p)!;
     return { art: 'person', id: `person:${p.id}`, personId: p.id, name: p.name, yaw: m.yaw, pitch: m.pitch, angesprochen: st.angesprochen, betreut: st.betreut, gerettet };
   });
+  const hinweise: SzeneMarker[] = hinweiseAmStandort(z).map((h) => ({ art: 'hinweis', id: `hinweis:${h.id}`, hinweisId: h.id, name: h.name, yaw: h.yaw, pitch: h.pitch, untersucht: z.untersucht.includes(h.id) }));
   const overlays: SzeneMarker[] = s.overlays.flatMap((o, i) =>
     o.punkt === punkt.id && (!o.sichtbarWenn || pruefe(o.sichtbarWenn, l))
       ? [{ art: 'overlay' as const, id: `overlay:${i}`, overlayArt: o.art, text: o.text, bild: o.bild, breite: o.breite, hoehe: o.hoehe, yaw: o.yaw, pitch: o.pitch }]
       : [],
   );
-  return [...wege, ...personen, ...overlays];
+  return [...wege, ...personen, ...hinweise, ...overlays];
 }

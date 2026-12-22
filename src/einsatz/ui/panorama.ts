@@ -24,6 +24,8 @@ function markerKonfig(m: SzeneMarker, url: (pfad: string) => string): MarkerConf
       const klasse = ['pano-person', m.angesprochen && 'angesprochen', m.betreut && 'betreut', m.gerettet && 'gerettet'].filter(Boolean).join(' ');
       return { id: m.id, position, html: `<button type="button" class="${klasse}" data-marker="${esc(m.id)}" aria-label="${esc(m.name)} ansprechen"><i></i>${esc(m.name)}</button>`, anchor: 'center left', data: m, tooltip: { content: 'Ansprechen', position: 'top center' } };
     }
+    case 'hinweis':
+      return { id: m.id, position, html: `<button type="button" class="pano-hinweis${m.untersucht ? ' untersucht' : ''}" data-marker="${esc(m.id)}" aria-label="${esc(m.name)} untersuchen">${icon('auge')}${esc(m.name)}</button>`, anchor: 'center center', data: m };
     case 'overlay':
       return { id: m.id, position, imageLayer: url(m.bild), size: { width: m.breite, height: m.hoehe }, tooltip: esc(m.text), data: m };
   }

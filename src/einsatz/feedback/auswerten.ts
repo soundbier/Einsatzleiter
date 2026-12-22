@@ -26,6 +26,8 @@ export interface Feedback {
     nichtBesucht: string[];
     angesprochen: string[];
     nichtAngesprochen: string[];
+    /** Namen; `uebersehen` nennt nur wichtige, nicht untersuchte Hinweise */
+    hinweise: { untersucht: string[]; uebersehen: string[] };
     wichtigeAussagen: { gehoert: number; gesamt: number };
   };
 }
@@ -64,6 +66,10 @@ export function auswerten(z: Zustand): Feedback {
       nichtBesucht: s.punkte.filter((p) => !z.besucht.includes(p.id)).map((p) => p.name),
       angesprochen: angesprochen.map((p) => p.name),
       nichtAngesprochen: erreichbar.filter((p) => !angesprochen.includes(p)).map((p) => p.name),
+      hinweise: {
+        untersucht: (s.hinweise ?? []).filter((h) => z.untersucht.includes(h.id)).map((h) => h.name),
+        uebersehen: (s.hinweise ?? []).filter((h) => h.wichtig && !z.untersucht.includes(h.id)).map((h) => h.name),
+      },
       wichtigeAussagen: { gehoert: wichtig(angesprochen), gesamt: wichtig(erreichbar) },
     },
   };
