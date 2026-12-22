@@ -11,6 +11,8 @@ import { ladeEinstellungen, ladeVerlauf } from './einsatz/vorbereitung.ts';
 import { fachVon, ladeLernstand } from './fragen/lernstand.ts';
 import { icon } from './shared/icons.ts';
 import { esc } from './shared/html.ts';
+import { speicher } from './shared/speicher.ts';
+import { darfVerlassen } from './shared/verlassen.ts';
 import { themaKnopf, verdrahteThema } from './shared/thema.ts';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -28,7 +30,7 @@ function kopf(titel?: string): string {
 const tag = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit' });
 
 function verlaufHtml(): string {
-  const verlauf = ladeVerlauf(localStorage).slice(0, 3);
+  const verlauf = ladeVerlauf(speicher).slice(0, 3);
   if (!verlauf.length) return '<p class="verlauf-leer">Noch kein Einsatz gefahren. Hier stehen später deine letzten Ergebnisse.</p>';
   return `<ul class="verlauf">${verlauf.map((v) => {
     const ton = v.grund === 'endbedingung' ? 'gut' : v.grund === 'zeit' ? 'warn' : 'aus';
@@ -42,7 +44,7 @@ function verlaufHtml(): string {
 
 function startseite(): string {
   const { fragen } = pruefeFragen(katalog);
-  const lernstand = ladeLernstand(localStorage);
+  const lernstand = ladeLernstand(speicher);
   const bearbeitet = fragen.filter((q) => lernstand[q.id]);
   const neu = fragen.length - bearbeitet.length;
   const imFach = (...f: number[]) => bearbeitet.filter((q) => f.includes(fachVon(lernstand, q.id))).length;
@@ -52,7 +54,7 @@ function startseite(): string {
     { klasse: 'wackelt', name: 'Wiederholen', n: imFach(1) },
     { klasse: 'neu', name: 'Neu', n: neu },
   ];
-  const e = ladeEinstellungen(localStorage, WAEHLBARE_TYPEN);
+  const e = ladeEinstellungen(speicher, WAEHLBARE_TYPEN);
   return `${kopf()}
   <main class="start">
     <section class="modus-karte einsatz" aria-labelledby="start-einsatz">
@@ -99,14 +101,20 @@ const SEITEN: Record<Route, (ziel: HTMLElement) => (() => void) | void> = {
 };
 
 let aufraeumen: (() => void) | void;
+let gezeigterHash = location.hash;
 
 function render(): void {
+  gezeigterHash = location.hash;
   aufraeumen?.();
   aufraeumen = SEITEN[parseRoute(location.hash)](app);
 }
 
 verdrahteThema();
-window.addEventListener('hashchange', render);
+window.addEventListener('hashchange', () => {
+  if (location.hash === gezeigterHash) return;
+  if (darfVerlassen()) render();
+  else history.pushState(null, '', gezeigterHash || '#/');
+});
 render();
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {

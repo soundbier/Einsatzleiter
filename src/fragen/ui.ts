@@ -1,6 +1,7 @@
 import katalog from '../../data/fragen.csv?raw';
 import { esc } from '../shared/html.ts';
 import { icon } from '../shared/icons.ts';
+import { speicher } from '../shared/speicher.ts';
 import { filtere, waehle, type Filter } from './auswahl.ts';
 import { bewerte, fachVon, ladeLernstand, speichereLernstand, type Lernstand } from './lernstand.ts';
 import { pruefeFragen, type Buchstabe, type Frage } from './validierung.ts';
@@ -12,7 +13,7 @@ export function zeigeFragenmodus(ziel: HTMLElement): () => void {
   const { fragen, fehler } = pruefeFragen(katalog);
   for (const f of fehler) console.warn(`fragen.csv Zeile ${f.zeile}: ${f.meldung}`);
 
-  let lernstand: Lernstand = ladeLernstand(localStorage);
+  let lernstand: Lernstand = ladeLernstand(speicher);
   const filter: Filter = {
     lehrgaenge: new Set(fragen.map((q) => q.lehrgang)),
     kategorien: new Set(fragen.map((q) => q.kategorie)),
@@ -113,7 +114,7 @@ export function zeigeFragenmodus(ziel: HTMLElement): () => void {
 
   function werte(gewusst: boolean): void {
     lernstand = bewerte(lernstand, aktuell!.id, gewusst);
-    speichereLernstand(localStorage, lernstand);
+    speichereLernstand(speicher, lernstand);
     aufgeloest = true;
     zeichneFilter();
     zeichneKarte(gewusst);

@@ -61,6 +61,8 @@ export interface Auftrag {
   start: number;
   ende: number;
   status: AuftragStatus;
+  /** Vorab-Teilaufgabe: ID des Hauptauftrags; bricht mit ihm ab */
+  vorabZu?: string;
   /** Fahrzeug, aus dem der Auftrag Löschwasser bezieht (Modus „Wasser realistisch“) */
   quelle?: string;
   /** Fahrzeug, von dem aus gelöscht bzw. zu dem die Wasserversorgung gelegt wird */

@@ -36,6 +36,14 @@ describe('Vorab: Rauchschutzvorhang beim Auftrag', () => {
     z = laufe(z, 60);
     expect(z.personen.find((p) => p.id === 'v1')!.status).toBe('gerettet');
   });
+  it('Rückzug vor dem Setzen bricht auch den Vorhang ab und gibt das Mittel frei', () => {
+    let z = laufe(rettung(neu(), ['pa', 'rauchschutzvorhang']), 10);
+    z = befehl(z, { art: 'zurueckziehen', mitglied: z.auftraege.find((a) => a.aktionId === 'rettung')!.einheit[0] });
+    z = laufe(z, 60);
+    expect(z.auftraege.map((a) => a.status)).toEqual(['abgebrochen', 'abgebrochen']);
+    expect(z.mittel.rauchschutzvorhang.gebunden).toBe(0);
+    expect(z.protokoll.some((e) => e.art === 'meldung' && e.text === 'Vorhang gesetzt.')).toBe(false);
+  });
   it('Vorab-Aktion schon erledigt → Vorhang ignoriert, keine Zusatzzeit', () => {
     let z = befehl(neu(), { art: 'auftrag', einheit: WT, auftrag: 'Rauchschutz', ziel: 'Raumtür', mittel: ['pa', 'rauchschutzvorhang'] });
     z = laufe(z, 30);
