@@ -12,6 +12,10 @@
 | Root directory | *(leer)* |
 | Node-Version | aus `.nvmrc` (22) – Cloudflare liest die Datei automatisch |
 
+Eigene Domain: Umgebungsvariable `SEITEN_URL` (z. B. `https://example.org`) setzen, sonst nutzt das Vorschaubild geteilter Links die Adresse des jeweiligen Deployments.
+
+`public/_headers` setzt die Sicherheits-Header und `noindex`. Cloudflare Web Analytics ausgeschaltet lassen: Die Datenschutzseite sagt zu, dass es keine Statistik gibt.
+
 Jeder Push auf einen Branch erzeugt eine Vorschau-URL, Pushes auf `main` die Produktion.
 
 ## Lokal (optional)
@@ -58,3 +62,7 @@ blender szene.blend --background --python tools/blender/render_panoramen.py
 ```
 
 3. `panoramen/<punkt-id>.jpg` (neben der .blend-Datei) nach `data/szenarien/<id>/bilder/` kopieren, `npm run pruefen` ausführen.
+
+## Lizenz
+
+Alle Rechte vorbehalten, siehe [LICENSE](LICENSE).

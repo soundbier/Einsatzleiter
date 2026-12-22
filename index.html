@@ -5,22 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#18181b" />
     <title>Einsatzleiter-Trainer</title>
+    <meta name="description" content="Privates Übungsprojekt für Feuerwehr-Gruppenführer: Fragen, Prüfung und Einsatz-Planspiel in 360°." />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content="Einsatzleiter-Trainer" />
+    <meta property="og:description" content="Privates Übungsprojekt für Feuerwehr-Gruppenführer: Fragen, Prüfung und Einsatz-Planspiel in 360°." />
+    <meta property="og:image" content="%SEITEN_URL%/vorschau.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Einsatzleiter-Trainer" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/png" href="/icons/icon-192.png" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-    <script>
-      (function () {
-        var t = null;
-        try { t = localStorage.getItem('elt.thema'); } catch (e) { /* Speicher gesperrt */ }
-        if (t !== 'hell' && t !== 'dunkel') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dunkel' : 'hell';
-        document.documentElement.dataset.thema = t;
-        // gleiche Werte wie --kopf in app.css (das Stylesheet ist hier noch nicht geladen)
-        if (t === 'dunkel') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0e0e10');
-      })();
-    </script>
+    <script src="/thema.js"></script>
   </head>
   <body>
     <div id="app"></div>
+    <noscript>
+      <p style="max-width: 40em; margin: 4em auto; padding: 0 1em; font-family: system-ui, sans-serif">
+        Der Einsatzleiter-Trainer braucht JavaScript. Bitte schalte es im Browser ein und lade die Seite neu.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

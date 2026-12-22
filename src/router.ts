@@ -1,4 +1,4 @@
-export type Route = 'start' | 'fragen' | 'pruefung' | 'einsatz' | 'alarm';
+export type Route = 'start' | 'fragen' | 'pruefung' | 'einsatz' | 'alarm' | 'ueber' | 'impressum' | 'datenschutz';
 
 const ROUTES: Record<string, Route> = {
   '': 'start',
@@ -8,6 +8,9 @@ const ROUTES: Record<string, Route> = {
   '#/pruefung': 'pruefung',
   '#/einsatz': 'einsatz',
   '#/alarm': 'alarm',
+  '#/ueber': 'ueber',
+  '#/impressum': 'impressum',
+  '#/datenschutz': 'datenschutz',
 };
 
 /** Ordnet einen location.hash einer Route zu (ohne `?…`); Unbekanntes führt zur Startseite. */

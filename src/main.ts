@@ -15,6 +15,8 @@ import { esc } from './shared/html.ts';
 import { exportiere, importiere } from './shared/sicherung.ts';
 import { speicher } from './shared/speicher.ts';
 import { darfVerlassen } from './shared/verlassen.ts';
+import { fehlerseite, meldeFehler } from './shared/fehler.ts';
+import { DATENSCHUTZ, fusszeile, IMPRESSUM, UEBER } from './seiten/infoseiten.ts';
 import { themaKnopf, verdrahteThema } from './shared/thema.ts';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -118,7 +120,7 @@ function startseite(): string {
       </div>
       <p class="sicherung-meldung" role="status">${esc(sicherungMeldung)}</p>
     </section>
-  </main>`;
+  </main>${fusszeile()}`;
 }
 
 /** Baut eine Seite mit Kopfzeile; der Rückgabewert räumt beim Seitenwechsel auf (z. B. Einsatz-Uhr). */
@@ -131,12 +133,38 @@ function mitKopf(titel: string, inhalt: (ziel: HTMLElement) => (() => void) | vo
   };
 }
 
+/** Wie `mitKopf`, zusätzlich mit Fußzeile. Der Einsatz hat keine: Er füllt den ganzen Bildschirm. */
+function mitFuss(titel: string, inhalt: (ziel: HTMLElement) => (() => void) | void) {
+  return (ziel: HTMLElement) => {
+    const ende = mitKopf(titel, inhalt)(ziel);
+    ziel.insertAdjacentHTML('beforeend', fusszeile());
+    return ende;
+  };
+}
+
+const infoseite = (titel: string, html: string) => mitFuss(titel, (z) => void (z.innerHTML = `<main class="info">${html}</main>`));
+
 const SEITEN: Record<Route, (ziel: HTMLElement) => (() => void) | void> = {
   start: zeigeStart,
-  fragen: mitKopf('Fragenmodus', (z) => zeigeFragenmodus(z, fragenIds(location.hash))),
-  pruefung: mitKopf('Prüfungsmodus', zeigePruefung),
+  fragen: mitFuss('Fragenmodus', (z) => zeigeFragenmodus(z, fragenIds(location.hash))),
+  pruefung: mitFuss('Prüfungsmodus', zeigePruefung),
+  ueber: infoseite('Über und Anleitung', UEBER),
+  impressum: infoseite('Impressum', IMPRESSUM),
+  datenschutz: infoseite('Datenschutz', DATENSCHUTZ),
   einsatz: mitKopf('Einsatzmodus', (z) => zeigeEinsatzmodus(z)),
   alarm: mitKopf('Einsatzmodus', (z) => zeigeEinsatzmodus(z, true)),
+};
+
+const NAME = 'Einsatzleiter-Trainer';
+const TITEL: Record<Route, string> = {
+  start: NAME,
+  fragen: `Fragen üben – ${NAME}`,
+  pruefung: `Prüfung – ${NAME}`,
+  einsatz: `Einsatz – ${NAME}`,
+  alarm: `Einsatz – ${NAME}`,
+  ueber: `Über und Anleitung – ${NAME}`,
+  impressum: `Impressum – ${NAME}`,
+  datenschutz: `Datenschutz – ${NAME}`,
 };
 
 let aufraeumen: (() => void) | void;
@@ -144,15 +172,35 @@ let gezeigterHash = location.hash;
 
 function render(): void {
   gezeigterHash = location.hash;
-  aufraeumen?.();
-  aufraeumen = SEITEN[parseRoute(location.hash)](app);
+  const route = parseRoute(location.hash);
+  document.title = TITEL[route];
+  try {
+    const vorher = aufraeumen;
+    aufraeumen = undefined;
+    vorher?.();
+    aufraeumen = SEITEN[route](app);
+  } catch (e) {
+    console.error(e);
+    app.innerHTML = kopf('Fehler') + fehlerseite();
+  }
 }
+
+window.addEventListener('error', (e) => {
+  // ohne `error`: Browserhinweise wie „ResizeObserver loop“, kein Absturz
+  if (e.error) meldeFehler();
+});
+window.addEventListener('unhandledrejection', meldeFehler);
+document.addEventListener('click', (e) => {
+  if ((e.target as HTMLElement).closest('[data-neu-laden]')) location.reload();
+});
 
 verdrahteThema();
 window.addEventListener('hashchange', () => {
   if (location.hash === gezeigterHash) return;
-  if (darfVerlassen()) render();
-  else history.pushState(null, '', gezeigterHash || '#/');
+  if (darfVerlassen()) {
+    render();
+    window.scrollTo(0, 0);
+  } else history.pushState(null, '', gezeigterHash || '#/');
 });
 render();
 
