@@ -90,6 +90,8 @@ export interface Punkt {
   beschreibung: string;
   /** Panorama, equirectangular 2:1, relativ zum Szenario-Ordner */
   bild: string;
+  /** Ersetzt Bild (und Beschreibung), solange `wenn` gilt; der erste Treffer zählt. Gleiche Kameraposition wie `bild`. */
+  varianten?: { wenn: Bedingung; bild: string; beschreibung?: string }[];
   start?: boolean;
   blick?: Blick;
   verbindungen: ({ ziel: string; label: string } & Blick)[];

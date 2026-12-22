@@ -10,8 +10,11 @@ import type { Blick } from '../modell/typen.ts';
 import type { SzeneMarker } from './szene-marker.ts';
 
 export interface Panorama {
-  /** Zeigt `bild` (wechselt nur, wenn es sich ändert) und ersetzt die Marker, wenn sie sich geändert haben. */
-  zeige(bild: string, blick: Blick | undefined, marker: SzeneMarker[], url: (pfad: string) => string): void;
+  /**
+   * Zeigt `bild` (wechselt nur, wenn es sich ändert) und ersetzt die Marker, wenn sie sich geändert haben.
+   * Ändert sich das Bild am selben Standort, bleiben Blickrichtung und Zoom erhalten.
+   */
+  zeige(standort: string, bild: string, blick: Blick | undefined, marker: SzeneMarker[], url: (pfad: string) => string): void;
   zerstoere(): void;
 }
 
@@ -60,18 +63,21 @@ export function erstellePanorama(container: HTMLElement, beiWahl: (m: SzeneMarke
   });
 
   let aktuellesBild = '';
+  let aktuellerStandort = '';
   let signatur = '';
   let geladen: Promise<unknown> = Promise.resolve();
 
   return {
-    zeige(bild, blick, marker, url) {
+    zeige(standort, bild, blick, marker, url) {
       const neueSignatur = JSON.stringify(marker);
       if (bild !== aktuellesBild) {
+        const gleicherOrt = standort === aktuellerStandort;
         aktuellesBild = bild;
+        aktuellerStandort = standort;
         signatur = '';
         markers.clearMarkers();
         geladen = viewer
-          .setPanorama(url(bild), { position: blick ?? { yaw: 0, pitch: 0 }, zoom: 20, transition: false, showLoader: true })
+          .setPanorama(url(bild), gleicherOrt ? { transition: { effect: 'fade', rotation: false, speed: 800 }, showLoader: false } : { position: blick ?? { yaw: 0, pitch: 0 }, zoom: 20, transition: false, showLoader: true })
           .catch((e: unknown) => console.error(`Panorama ${bild} nicht ladbar:`, e));
       }
       if (neueSignatur === signatur) return;

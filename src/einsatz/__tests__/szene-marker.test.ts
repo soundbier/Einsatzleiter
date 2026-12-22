@@ -1,10 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { befehl, starte } from '../sim/index.ts';
-import { szeneMarker } from '../ui/szene-marker.ts';
+import { szenenBild, szeneMarker } from '../ui/szene-marker.ts';
 import { laufe } from './hilfen.ts';
 import { FZ, testSzenario } from './test-szenario.ts';
 
 const neu = () => starte(testSzenario(), FZ, { fahrzeuge: ['LF 20'], modus: 'B' });
+
+describe('szenenBild', () => {
+  it('wechselt Bild und Beschreibung, sobald die Bedingung gilt', () => {
+    const s = testSzenario();
+    s.punkte[0].varianten = [{ wenn: { bereich: 'raum', feuerHoechstens: 0 }, bild: 'bilder/a-aus.jpg', beschreibung: 'Feuer aus' }];
+    let z = starte(s, FZ, { fahrzeuge: ['LF 20'], modus: 'B' });
+    expect(szenenBild(z)).toEqual({ bild: 'bilder/a.jpg', beschreibung: 'Vorderseite' });
+    z = laufe(befehl(z, { art: 'aktion', aktionId: 'loeschen' }), 31);
+    expect(szenenBild(z)).toEqual({ bild: 'bilder/a-aus.jpg', beschreibung: 'Feuer aus' });
+  });
+});
 
 describe('szeneMarker', () => {
   it('liefert Wege, sichtbare Personen und Overlays des aktuellen Punkts', () => {

@@ -527,6 +527,7 @@ Karteikarte (frei): Frage → [Antwort aufdecken] → Musterlösung → [gewusst
 
 ## 11. Ergänzungen aus Phase 4
 
+- **Bildvarianten:** `punkte[].varianten` (optional) ersetzt `bild` und ggf. `beschreibung`, solange `wenn` gilt (erster Treffer). Am selben Standort bleiben Blickrichtung und Zoom beim Wechsel erhalten.
 - **Bilder Pflicht:** `punkte[].bild` und `overlays[].bild` müssen angegeben sein und existieren. Verbindungen brauchen `yaw`/`pitch`, Overlays `breite`/`hoehe`.
 - **Overlays** sind Bild-Ebenen auf der Kugel (`imageLayer`): `breite`/`hoehe` in Pixeln des Panoramabilds (bezogen auf 4096 × 2048), zentriert auf `yaw`/`pitch`. Sie drehen und zoomen mit dem Panorama.
 - **Panorama-Modul** `src/einsatz/ui/panorama.ts` wird beim Ausrücken nachgeladen (eigener Chunk mit `three`). `szene-marker.ts` berechnet die Marker als reine Funktion (Wege, Personen am Standort, sichtbare Overlays).

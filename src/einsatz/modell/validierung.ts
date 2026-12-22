@@ -259,6 +259,15 @@ export function pruefeSzenario(d: unknown, fz: FahrzeugDaten, dateien?: Set<stri
     p.str(pt, 'name', pf);
     p.str(pt, 'beschreibung', pf);
     pruefeBild(p, pt, pf, dateien);
+    if (pt.varianten !== undefined) {
+      p.liste(pt, 'varianten', pf).forEach((v, j) => {
+        const pv = `${pf}.varianten[${j}]`;
+        if (!p.obj(v, pv)) return;
+        pruefeBedingung(p, v.wenn, `${pv}.wenn`, r);
+        pruefeBild(p, v, pv, dateien);
+        if (v.beschreibung !== undefined) p.str(v, 'beschreibung', pv);
+      });
+    }
     if (p.bool(pt, 'start', pf, true)) {
       starts++;
       start = id;

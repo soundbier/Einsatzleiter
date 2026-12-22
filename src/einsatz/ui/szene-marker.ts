@@ -9,6 +9,13 @@ export type SzeneMarker =
   | { art: 'hinweis'; id: string; hinweisId: string; name: string; yaw: number; pitch: number; untersucht: boolean }
   | { art: 'overlay'; id: string; overlayArt: 'rauch' | 'feuer' | 'gefahr'; text: string; bild: string; breite: number; hoehe: number; yaw: number; pitch: number };
 
+/** Bild und Beschreibung des aktuellen Standorts, je nach Lage (`punkte[].varianten`). */
+export function szenenBild(z: Zustand): { bild: string; beschreibung: string } {
+  const punkt = z.szenario.punkte.find((p) => p.id === z.standort)!;
+  const v = punkt.varianten?.find((x) => pruefe(x.wenn, lage(z)));
+  return { bild: v?.bild ?? punkt.bild, beschreibung: v?.beschreibung ?? punkt.beschreibung };
+}
+
 export function szeneMarker(z: Zustand): SzeneMarker[] {
   const s = z.szenario;
   const punkt = s.punkte.find((p) => p.id === z.standort)!;
