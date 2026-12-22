@@ -505,7 +505,11 @@
       "pitch": -0.1,
       "name": "Fahrbahn",
       "befund": "Schnell befahrene Allee in der Dämmerung, kein Warndreieck aufgestellt.",
-      "wichtig": true
+      "wichtig": true,
+      "fragen": [
+        "GF2-004",
+        "GF1-098"
+      ]
     },
     {
       "id": "lache",
@@ -514,7 +518,11 @@
       "pitch": -0.71,
       "name": "Flüssigkeit unter dem Fahrzeug",
       "befund": "Kühlwasser und Öl laufen Richtung Graben.",
-      "wichtig": true
+      "wichtig": true,
+      "fragen": [
+        "GF1-025",
+        "GF1-023"
+      ]
     },
     {
       "id": "antrieb",
@@ -523,7 +531,11 @@
       "pitch": -0.62,
       "name": "Fahrzeugfront",
       "befund": "{ANTRIEB}",
-      "wichtig": true
+      "wichtig": true,
+      "fragen": [
+        "GF2-086",
+        "GF1-068"
+      ]
     },
     {
       "id": "airbag",
@@ -532,7 +544,10 @@
       "pitch": -0.38,
       "name": "Airbags",
       "befund": "Frontairbags ausgelöst, Seitenairbags und Gurtstraffer teilweise noch scharf.",
-      "wichtig": true
+      "wichtig": true,
+      "fragen": [
+        "GF1-063"
+      ]
     },
     {
       "id": "kindersitz",
@@ -550,7 +565,45 @@
       "pitch": -0.79,
       "name": "Spuren im Gras",
       "befund": "Niedergedrücktes Gras führt in den Graben.",
-      "wichtig": true
+      "wichtig": true,
+      "fragen": [
+        "GF1-073"
+      ]
+    },
+    {
+      "id": "fahrertuer",
+      "punkt": "fahrerseite",
+      "name": "Fahrertür",
+      "befund": "Verklemmt, von Hand nicht zu öffnen – hydraulisches Rettungsgerät nötig.",
+      "wichtig": true,
+      "yaw": -0.25,
+      "pitch": -0.45,
+      "fragen": [
+        "GF1-053",
+        "GF1-048"
+      ]
+    },
+    {
+      "id": "beifahrertuer",
+      "punkt": "beifahrerseite",
+      "name": "Beifahrertür",
+      "befund": "Steht weit offen – Zugang für die Betreuung im Fahrzeug, sobald es gesichert ist.",
+      "wichtig": true,
+      "yaw": -0.38,
+      "pitch": -0.68,
+      "fragen": [
+        "GF1-058",
+        "GF1-064"
+      ]
+    },
+    {
+      "id": "boeschung",
+      "punkt": "graben",
+      "name": "Grabenböschung",
+      "befund": "Steil und feucht – für den Transport genug Kräfte einplanen.",
+      "wichtig": false,
+      "yaw": 1.88,
+      "pitch": -0.3
     }
   ],
   "aktionen": [
@@ -1196,7 +1249,9 @@
       "bis": 90,
       "fragen": [
         "GF1-063",
-        "GF1-098"
+        "GF1-098",
+        "GF2-003",
+        "GF2-004"
       ]
     },
     {
@@ -1215,7 +1270,9 @@
       },
       "bis": 180,
       "fragen": [
-        "GF1-063"
+        "GF1-063",
+        "GF1-025",
+        "GF1-022"
       ]
     },
     {
@@ -1259,7 +1316,8 @@
       },
       "bis": 240,
       "fragen": [
-        "GF1-073"
+        "GF1-073",
+        "GF1-078"
       ]
     },
     {
@@ -1271,7 +1329,9 @@
       },
       "bis": 240,
       "fragen": [
-        "GF1-057"
+        "GF1-057",
+        "GF1-052",
+        "GF1-058"
       ]
     },
     {
@@ -1283,7 +1343,9 @@
       },
       "bis": 300,
       "fragen": [
-        "GF1-077"
+        "GF1-077",
+        "GF1-072",
+        "GF1-071"
       ]
     },
     {
@@ -1295,7 +1357,8 @@
       },
       "bis": 420,
       "fragen": [
-        "GF1-068"
+        "GF1-068",
+        "GF2-086"
       ]
     },
     {
@@ -1312,7 +1375,10 @@
       },
       "fragen": [
         "GF1-064",
-        "GF1-066"
+        "GF1-066",
+        "GF1-053",
+        "GF1-048",
+        "GF1-047"
       ]
     },
     {
@@ -1328,7 +1394,10 @@
       },
       "fragen": [
         "GF1-007",
-        "GF1-077"
+        "GF1-077",
+        "GF1-002",
+        "GF1-079",
+        "GF1-080"
       ]
     }
   ],

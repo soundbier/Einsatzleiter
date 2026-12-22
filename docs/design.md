@@ -67,7 +67,7 @@ Build-Kette: `npm run build` = `pruefen` (beide Skripte) → `tsc --noEmit` → 
 UTF-8 (ohne BOM), Trennzeichen `;`, Feldbegrenzer `"` (Pflicht, wenn ein Feld `;`, `"` oder Zeilenumbruch enthält; `"` wird als `""` verdoppelt). Erste Zeile = Kopfzeile:
 
 ```
-id;lehrgang;kategorie;typ;frage;antwort_a;antwort_b;antwort_c;antwort_d;richtig;musterloesung;quelle;stand
+id;lehrgang;kategorie;typ;frage;antwort_a;antwort_b;antwort_c;antwort_d;richtig;musterloesung;erklaerung;quelle;stand
 ```
 
 | Spalte | Pflicht | Regel |
@@ -77,15 +77,16 @@ id;lehrgang;kategorie;typ;frage;antwort_a;antwort_b;antwort_c;antwort_d;richtig;
 | kategorie | ja | Sachgebiet laut PDF |
 | typ | ja | `sc` (genau eine richtige Antwort), `mc` oder `frei` |
 | frage | ja | wörtlich |
-| antwort_a … antwort_d | bei `sc`/`mc`: a und b Pflicht, c/d optional; bei `frei`: leer | wörtlich |
+| antwort_a … antwort_d | bei `sc`/`mc`: a und b Pflicht, c/d optional; bei `frei`: leer | richtige Antworten nach der Lernunterlage, falsche Antworten eigene Formulierung: plausibel, ähnlich lang, ohne verräterische Wörter wie „nur“ oder „ausschließlich“ |
 | richtig | bei `sc`/`mc` Pflicht, bei `frei` leer | Buchstaben `a`–`d`; bei `sc` genau einer, bei `mc` mehrere mit `,` (z. B. `a,c`); jeder Buchstabe muss auf eine nicht-leere Antwort zeigen |
-| musterloesung | bei `frei` Pflicht, bei `sc`/`mc` optional | wörtlich |
+| musterloesung | bei `frei` Pflicht, bei `sc`/`mc` optional | nach der Lernunterlage |
+| erklaerung | nein | eigene Ergänzung (Warum, typischer Irrtum, Einsatzbezug), **nicht** durch `quelle` belegt; erscheint als „Praxis“ |
 | quelle | ja | PDF-Dateiname + Seite, z. B. `GF_Fragenkatalog.pdf S. 4` |
 | stand | ja | Stand des Katalogs laut PDF |
 
 Prüfskript `scripts/pruefe-fragen.ts`: Spaltenzahl je Zeile, Pflichtfelder, doppelte IDs, `typ` gültig, `richtig` passt zu `typ` (siehe Tabelle). Ausgabe: Liste der Fehler mit Zeilennummer, Exit-Code 1 bei Fehlern. Dieselbe Validierungsfunktion nutzt die App beim Laden (ungültige Zeilen werden dann übersprungen und in der Konsole gemeldet).
 
-PDF-Umwandlung: einmalig durch mich (Claude) mit `pdftotext -layout` im Container plus Durchsicht; es wird nichts umformuliert. Das Werkzeug ist keine Repo-Abhängigkeit. `data/fragen.csv` enthält den Katalog aus den NABK-Lernunterlagen GF I und GF II (199 Fragen).
+PDF-Umwandlung: einmalig durch mich (Claude) mit `pdftotext -layout` im Container plus Durchsicht; die falschen Antworten wurden danach neu formuliert und Erklärungen ergänzt. Das Werkzeug ist keine Repo-Abhängigkeit. `data/fragen.csv` enthält den Katalog aus den NABK-Lernunterlagen GF I und GF II (199 Fragen).
 
 ### 4.2 Lernstand und Auswahl
 
@@ -96,6 +97,7 @@ PDF-Umwandlung: einmalig durch mich (Claude) mit `pdftotext -layout` im Containe
 
 ### 4.3 Bedienung
 
+- Die Antworten erscheinen bei jeder Frage in neuer Reihenfolge (`mitGemischtenAntworten`), in der Prüfung einmal je Durchgang. Der Buchstabe aus der CSV bleibt die interne Kennung, angezeigt wird die Position. Antworten und Musterlösungen dürfen deshalb nicht auf Buchstaben oder Reihenfolge verweisen.
 - `sc` bzw. `mc` mit genau einer richtigen Antwort: Klick auf eine Antwort löst sofort auf (grün/rot, richtige Antwort markiert, ggf. Musterlösung).
 - `mc` mit mehreren richtigen Antworten: Hinweis „Mehrere Antworten richtig“, Kästchen ankreuzen, „Prüfen“. Richtig nur bei exakt passender Menge.
 - `frei`: Karteikarte – Frage → „Antwort aufdecken“ → Musterlösung → „gewusst“ / „nicht gewusst“.
@@ -515,7 +517,7 @@ Karteikarte (frei): Frage → [Antwort aufdecken] → Musterlösung → [gewusst
 ## 10. Ergänzungen aus Phase 3
 
 - **Erkundung im Kern:** Befehle `gehe` (nur über `verbindungen`) `ansprechen` (nur Personen am aktuellen Standort) und `untersuchen` (nur sichtbare Hinweise am Standort). Ereignisse `erkundung`, `ansprechen` und `untersuchen`. Das Feedback wertet besuchte/nicht besuchte Punkte, angesprochene Personen, gehörte wichtige Aussagen sowie untersuchte und übersehene wichtige Hinweise aus.
-- **Hinweise** (optional, `hinweise` in szenario.json): `{ id, punkt, yaw, pitch, name, befund, wichtig, sichtbarWenn? }`, mit `nurWenn` je Würfel.
+- **Hinweise** (optional, `hinweise` in szenario.json): `{ id, punkt, yaw, pitch, name, befund, wichtig, sichtbarWenn?, fragen? }`, mit `nurWenn` je Würfel. `fragen` (IDs aus `fragen.csv`) werden vorgeschlagen, wenn ein wichtiger Hinweis nicht untersucht wurde.
 - **Textfelder für die Text-UI:** `punkte[].beschreibung` (Lagebeschreibung, später Alternativtext) und `overlays[].text`. `bild` ist bis Phase 4 optional (fehlende Angabe = Hinweis, angegebene aber fehlende Datei = Fehler).
 - **Mittel:** `fahrzeuge.json` hat `mittelJePerson` (z. B. `pa`: ein Gerät pro Truppmitglied, sonst 1 je Auftrag). Neues Mittel `rauchschutzvorhang`, Rollen-Kürzel `TF` (Truppführer, TLF 3000).
 - **Bedingungen/Wirkungen erweitert:** `feuerMindestens`, `rauchHoechstens`; Wirkungen `feuerStufe`, `rauch`. Personen-Status steigt nur, er fällt nie zurück.

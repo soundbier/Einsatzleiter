@@ -1221,7 +1221,11 @@
       "sichtbarWenn": {
         "bereich": "keller",
         "rauchMindestens": 1
-      }
+      },
+      "fragen": [
+        "GF2-033",
+        "GF2-032"
+      ]
     },
     {
       "id": "hydrant",
@@ -1245,7 +1249,10 @@
           "bereich": "eg",
           "rauchMindestens": 2
         }
-      }
+      },
+      "fragen": [
+        "GF2-027"
+      ]
     },
     {
       "id": "fenster_eg_rauch",
@@ -1258,7 +1265,11 @@
       "sichtbarWenn": {
         "bereich": "eg",
         "rauchMindestens": 2
-      }
+      },
+      "fragen": [
+        "GF2-027",
+        "GF2-033"
+      ]
     },
     {
       "id": "rolltore",
@@ -1280,7 +1291,11 @@
       "sichtbarWenn": {
         "bereich": "keller",
         "rauchMindestens": 1
-      }
+      },
+      "fragen": [
+        "GF2-032",
+        "GF2-056"
+      ]
     },
     {
       "nurWenn": {
@@ -1292,7 +1307,11 @@
       "befund": "Warnung: Druckgasflaschen.",
       "wichtig": true,
       "yaw": 0.36,
-      "pitch": -0.35
+      "pitch": -0.35,
+      "fragen": [
+        "GF1-014",
+        "GF1-067"
+      ]
     },
     {
       "nurWenn": {
@@ -1304,7 +1323,11 @@
       "befund": "Warnung: entzündbare Flüssigkeiten.",
       "wichtig": true,
       "yaw": 0.36,
-      "pitch": -0.35
+      "pitch": -0.35,
+      "fragen": [
+        "GF1-025",
+        "GF1-026"
+      ]
     },
     {
       "id": "gitterrost",
@@ -1326,7 +1349,11 @@
       "befund": "Zweiter Kellerzugang, die Tür ist verschlossen.",
       "wichtig": true,
       "yaw": 0.0,
-      "pitch": -0.39
+      "pitch": -0.39,
+      "fragen": [
+        "GF2-055",
+        "GF1-073"
+      ]
     },
     {
       "id": "schaechte_hinten",
@@ -1339,7 +1366,11 @@
       "sichtbarWenn": {
         "bereich": "keller",
         "rauchMindestens": 1
-      }
+      },
+      "fragen": [
+        "GF2-045",
+        "GF2-033"
+      ]
     },
     {
       "id": "feuerwehrplan",
@@ -1348,7 +1379,11 @@
       "befund": "Keller mit Lager, Werkstatt und Heizraum; ein Treppenabgang außen.",
       "wichtig": true,
       "yaw": -0.8,
-      "pitch": -0.01
+      "pitch": -0.01,
+      "fragen": [
+        "GF2-064",
+        "GF2-065"
+      ]
     },
     {
       "nurWenn": {
@@ -1360,7 +1395,11 @@
       "befund": "Im Plan eingetragen: Propangasflaschen.",
       "wichtig": true,
       "yaw": -0.8,
-      "pitch": -0.44
+      "pitch": -0.44,
+      "fragen": [
+        "GF2-067",
+        "GF1-020"
+      ]
     },
     {
       "nurWenn": {
@@ -1372,7 +1411,11 @@
       "befund": "Im Plan eingetragen: brennbare Flüssigkeiten.",
       "wichtig": true,
       "yaw": -0.8,
-      "pitch": -0.44
+      "pitch": -0.44,
+      "fragen": [
+        "GF2-067",
+        "GF1-031"
+      ]
     },
     {
       "id": "hauptschalter",
@@ -1404,7 +1447,11 @@
             }
           }
         ]
-      }
+      },
+      "fragen": [
+        "GF1-082",
+        "GF2-058"
+      ]
     },
     {
       "id": "eg_rauch_dicht",
@@ -1417,7 +1464,11 @@
       "sichtbarWenn": {
         "bereich": "eg",
         "rauchMindestens": 2
-      }
+      },
+      "fragen": [
+        "GF1-082",
+        "GF2-058"
+      ]
     }
   ],
   "personen": [
@@ -2048,7 +2099,9 @@
       "bis": 150,
       "fragen": [
         "GF1-084",
-        "GF1-086"
+        "GF1-086",
+        "GF1-085",
+        "GF1-083"
       ]
     },
     {
@@ -2061,7 +2114,8 @@
       "bis": 180,
       "fragen": [
         "GF1-064",
-        "GF1-063"
+        "GF1-063",
+        "GF1-065"
       ],
       "nurWenn": {
         "vermisst": "ja"
@@ -2077,7 +2131,9 @@
       "bis": 180,
       "fragen": [
         "GF1-076",
-        "GF1-096"
+        "GF1-096",
+        "GF1-094",
+        "GF1-095"
       ]
     },
     {
@@ -2090,7 +2146,9 @@
       "bis": 300,
       "fragen": [
         "GF2-064",
-        "GF2-067"
+        "GF2-067",
+        "GF2-065",
+        "GF2-066"
       ]
     },
     {
@@ -2102,7 +2160,9 @@
       },
       "bis": 300,
       "fragen": [
-        "GF1-077"
+        "GF1-077",
+        "GF1-072",
+        "GF1-071"
       ]
     },
     {
@@ -2115,7 +2175,10 @@
       "bis": 420,
       "fragen": [
         "GF1-065",
-        "GF2-033"
+        "GF2-033",
+        "GF2-028",
+        "GF2-030",
+        "GF1-074"
       ]
     },
     {
@@ -2128,7 +2191,9 @@
       "bis": 300,
       "fragen": [
         "GF1-063",
-        "GF1-067"
+        "GF1-067",
+        "GF1-015",
+        "GF1-019"
       ],
       "nurWenn": {
         "gefahrstoff": "gasflaschen"
@@ -2143,7 +2208,9 @@
       },
       "bis": 420,
       "fragen": [
-        "GF1-073"
+        "GF1-073",
+        "GF2-027",
+        "GF2-006"
       ]
     },
     {
@@ -2155,7 +2222,9 @@
       },
       "bis": 600,
       "fragen": [
-        "GF1-073"
+        "GF1-073",
+        "GF1-078",
+        "GF2-008"
       ],
       "nurWenn": {
         "vermisst": "nein"
@@ -2176,7 +2245,10 @@
       "fragen": [
         "GF2-054",
         "GF2-055",
-        "GF2-056"
+        "GF2-056",
+        "GF2-047",
+        "GF2-051",
+        "GF2-053"
       ]
     },
     {
@@ -2192,7 +2264,10 @@
       },
       "fragen": [
         "GF1-007",
-        "GF1-077"
+        "GF1-077",
+        "GF1-002",
+        "GF1-079",
+        "GF1-080"
       ]
     }
   ],

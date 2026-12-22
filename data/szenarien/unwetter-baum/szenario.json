@@ -274,7 +274,12 @@
       "pitch": -0.1,
       "name": "Freileitung",
       "befund": "{LEITUNG}",
-      "wichtig": true
+      "wichtig": true,
+      "fragen": [
+        "GF1-101",
+        "GF1-104",
+        "GF2-093"
+      ]
     },
     {
       "id": "linde",
@@ -283,7 +288,11 @@
       "pitch": 0.45,
       "name": "Angeschlagene Linde",
       "befund": "Tiefer Riss im Stamm. Sie kann bei der nächsten Böe auf die Einsatzstelle stürzen.",
-      "wichtig": true
+      "wichtig": true,
+      "fragen": [
+        "GF1-060",
+        "GF1-057"
+      ]
     },
     {
       "id": "stamm",
@@ -292,7 +301,11 @@
       "pitch": -0.05,
       "name": "Baumstamm",
       "befund": "Der Stamm steht unter Spannung und liegt nur lose auf dem Dach.",
-      "wichtig": true
+      "wichtig": true,
+      "fragen": [
+        "GF1-054",
+        "GF1-056"
+      ]
     },
     {
       "id": "fahrrad",
@@ -304,7 +317,48 @@
       "wichtig": true,
       "nurWenn": {
         "radfahrer": "ja"
-      }
+      },
+      "fragen": [
+        "GF1-073"
+      ]
+    },
+    {
+      "id": "verkehr",
+      "punkt": "strasse",
+      "name": "Fahrbahn",
+      "befund": "Nass und dunkel, Autos wenden dicht vor der Einsatzstelle.",
+      "wichtig": true,
+      "yaw": 2.5,
+      "pitch": -0.8,
+      "fragen": [
+        "GF2-004",
+        "GF1-098"
+      ]
+    },
+    {
+      "id": "wurzelteller",
+      "punkt": "pkw",
+      "name": "Wurzelteller",
+      "befund": "Hängt nur noch halb im Boden. Wird der Stamm durchtrennt, kann er zurückklappen.",
+      "wichtig": true,
+      "yaw": -1.1,
+      "pitch": 0.0,
+      "fragen": [
+        "GF1-058",
+        "GF1-060"
+      ]
+    },
+    {
+      "id": "heck",
+      "punkt": "pkw",
+      "name": "Fahrzeugheck",
+      "befund": "Das Dach ist hinten weniger eingedrückt – möglicher Zugang zur Fahrerin über das Heck.",
+      "wichtig": true,
+      "yaw": 0.45,
+      "pitch": -0.45,
+      "fragen": [
+        "GF1-066"
+      ]
     }
   ],
   "aktionen": [
@@ -776,7 +830,10 @@
       "fragen": [
         "GF1-068",
         "GF1-101",
-        "GF2-086"
+        "GF2-086",
+        "GF1-104",
+        "GF2-094",
+        "GF2-095"
       ],
       "nurWenn": {
         "strom": "ja"
@@ -792,7 +849,9 @@
       "bis": 120,
       "fragen": [
         "GF1-063",
-        "GF1-098"
+        "GF1-098",
+        "GF2-003",
+        "GF2-013"
       ]
     },
     {
@@ -805,7 +864,8 @@
       "bis": 300,
       "fragen": [
         "GF1-098",
-        "GF1-063"
+        "GF1-063",
+        "GF1-060"
       ]
     },
     {
@@ -817,7 +877,8 @@
       },
       "bis": 360,
       "fragen": [
-        "GF1-073"
+        "GF1-073",
+        "GF2-008"
       ]
     },
     {
@@ -829,7 +890,9 @@
       },
       "bis": 300,
       "fragen": [
-        "GF1-077"
+        "GF1-077",
+        "GF1-072",
+        "GF1-071"
       ]
     },
     {
@@ -881,7 +944,10 @@
       },
       "fragen": [
         "GF1-056",
-        "GF1-057"
+        "GF1-057",
+        "GF1-054",
+        "GF1-055",
+        "GF1-044"
       ]
     },
     {
@@ -897,7 +963,9 @@
       },
       "fragen": [
         "GF1-064",
-        "GF1-066"
+        "GF1-066",
+        "GF1-050",
+        "GF1-048"
       ]
     },
     {
@@ -913,7 +981,8 @@
         "status": "gefunden"
       },
       "fragen": [
-        "GF1-077"
+        "GF1-077",
+        "GF2-061"
       ],
       "nurWenn": {
         "radfahrer": "ja"
@@ -932,7 +1001,10 @@
       },
       "fragen": [
         "GF1-007",
-        "GF1-077"
+        "GF1-077",
+        "GF1-002",
+        "GF1-079",
+        "GF1-080"
       ]
     }
   ],

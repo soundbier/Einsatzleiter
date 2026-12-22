@@ -453,6 +453,7 @@ kbd {
 .musterloesung { margin: var(--abstand-4) 0; padding: var(--abstand-4) var(--abstand-5); border-radius: var(--radius-m); background: var(--flaeche-2); white-space: pre-line; }
 .musterloesung strong { color: var(--leise); font-size: var(--schrift-xs); font-weight: var(--gewicht-fett); }
 .musterloesung p { margin: var(--abstand-1) 0 0; }
+.musterloesung p + strong { display: block; margin-top: var(--abstand-4); }
 .weiter { margin-top: var(--abstand-2); }
 .quelle {
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--abstand-2) var(--abstand-4); margin: var(--abstand-8) 0 0;

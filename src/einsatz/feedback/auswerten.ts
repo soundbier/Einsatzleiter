@@ -45,12 +45,12 @@ export interface Feedback {
 
 /** Fragen zu Fehlern, die in jedem Szenario vorkommen können */
 const FRAGEN = {
-  befehl: ['GF1-076'],
+  befehl: ['GF1-076', 'GF1-011', 'GF1-075'],
   atemschutz: ['GF1-085', 'GF1-086', 'GF1-084'],
-  sicherheitstrupp: ['GF1-084'],
+  sicherheitstrupp: ['GF1-084', 'GF1-099'],
   meldung: ['GF1-077'],
-  erkundung: ['GF1-073'],
-  wasser: ['GF1-096'],
+  erkundung: ['GF1-073', 'GF1-072'],
+  wasser: ['GF1-096', 'GF1-095'],
 };
 
 function bewerteSoll(z: Zustand): (Feedback['soll'][number] & { fragen: string[] })[] {
@@ -76,6 +76,10 @@ export function auswerten(z: Zustand): Feedback {
     return st.aktiv && st.status !== 'verborgen' && (p.marker || p.markerNachRettung);
   });
   const untersucht = [...new Set((s.hinweise ?? []).filter((h) => z.untersucht.includes(h.id)).map((h) => h.name))];
+  // je Name einmal: ein Hinweis mit wechselndem Befund (z. B. Fenster mit/ohne Rauch) zählt nur einmal
+  const uebersehen = (s.hinweise ?? []).filter((h) => h.wichtig && z.verfuegbar.includes(h.id) && !untersucht.includes(h.name));
+  const uebersehenMitFragen = uebersehen.filter((h) => h.fragen?.length);
+  const namen = (hs: typeof uebersehen) => [...new Set(hs.map((h) => h.name))];
   const angesprochen = erreichbar.filter((p) => z.personen.find((x) => x.id === p.id)!.angesprochen);
   const nichtBesucht = s.punkte.filter((p) => !p.optional && !z.besucht.includes(p.id));
   const soll = bewerteSoll(z);
@@ -89,6 +93,7 @@ export function auswerten(z: Zustand): Feedback {
     ...(z.protokoll.some((e) => e.art === 'verschlechterung' && e.regelId === 'wassermangel') ? [{ grund: 'Löschwasser ausgegangen', ids: FRAGEN.wasser }] : []),
     ...(unvollstaendig ? [{ grund: 'Unvollständige Befehle', ids: FRAGEN.befehl }] : []),
     ...(nichtBesucht.length ? [{ grund: 'Einsatzstelle nicht vollständig erkundet', ids: FRAGEN.erkundung }] : []),
+    ...(uebersehenMitFragen.length ? [{ grund: `Nicht untersucht: ${namen(uebersehenMitFragen).join(', ')}`, ids: [...new Set(uebersehenMitFragen.flatMap((h) => h.fragen!))] }] : []),
   ];
   const wichtig = (ps: typeof erreichbar) => ps.reduce((n, p) => n + p.aussagen.filter((a) => a.wichtig).length, 0);
 
@@ -114,8 +119,7 @@ export function auswerten(z: Zustand): Feedback {
       nichtAngesprochen: erreichbar.filter((p) => !angesprochen.includes(p)).map((p) => p.name),
       hinweise: {
         untersucht,
-        // je Name einmal: ein Hinweis mit wechselndem Befund (z. B. Fenster mit/ohne Rauch) zählt nur einmal
-        uebersehen: [...new Set((s.hinweise ?? []).filter((h) => h.wichtig && z.verfuegbar.includes(h.id) && !untersucht.includes(h.name)).map((h) => h.name))],
+        uebersehen: namen(uebersehen),
       },
       wichtigeAussagen: { gehoert: wichtig(angesprochen), gesamt: wichtig(erreichbar) },
     },

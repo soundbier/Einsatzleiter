@@ -1,6 +1,6 @@
-id;lehrgang;kategorie;typ;frage;antwort_a;antwort_b;antwort_c;antwort_d;richtig;musterloesung;quelle;stand
-K-1;GF;Test;mc;Richtig zeigt auf leere Antwort;A;B;;;c;;TEST;TEST
-K-1;GF;Test;mc;Doppelte ID;A;B;;;a;;TEST;TEST
-K-3;GF;Test;quiz;Unbekannter Typ;;;;;;;TEST;TEST
-K-4;GF;Test;frei;Frei ohne Musterlösung;;;;;;;TEST;TEST
+id;lehrgang;kategorie;typ;frage;antwort_a;antwort_b;antwort_c;antwort_d;richtig;musterloesung;erklaerung;quelle;stand
+K-1;GF;Test;mc;Richtig zeigt auf leere Antwort;A;B;;;c;;;TEST;TEST
+K-1;GF;Test;mc;Doppelte ID;A;B;;;a;;;TEST;TEST
+K-3;GF;Test;quiz;Unbekannter Typ;;;;;;;;TEST;TEST
+K-4;GF;Test;frei;Frei ohne Musterlösung;;;;;;;;TEST;TEST
 K-5;GF;Test

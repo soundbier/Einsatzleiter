@@ -343,6 +343,7 @@ export function pruefeSzenario(d: unknown, fz: FahrzeugDaten, dateien?: Set<stri
       p.bool(h, 'wichtig', pf);
       pruefeBlick(p, h, pf);
       if (h.sichtbarWenn !== undefined) pruefeBedingung(p, h.sichtbarWenn, `${pf}.sichtbarWenn`, r);
+      if (h.fragen !== undefined) p.liste(h, 'fragen', pf).forEach((f, j) => { if (typeof f !== 'string') p.melde(`${pf}.fragen[${j}]`, 'Text erwartet'); });
     });
   }
 

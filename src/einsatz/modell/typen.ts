@@ -141,6 +141,8 @@ export interface Hinweis extends Marker {
   befund: string;
   wichtig: boolean;
   sichtbarWenn?: Bedingung;
+  /** IDs passender Fragen aus fragen.csv, vorgeschlagen, wenn ein wichtiger Hinweis übersehen wurde */
+  fragen?: string[];
 }
 
 /** Kraft, die bei einem Weg automatisch mitgebunden wird (z. B. Maschinist der Drehleiter). */
