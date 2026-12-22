@@ -97,6 +97,14 @@ describe('Wege mit eigenen Mitteln, Voraussetzungen und Zusatzkräften', () => {
     expect(letzte(z, 'befehl')).toMatchObject({ ausgefuehrt: false, fehlend: ['Mittel: Steckleiter'] });
   });
 
+  it('Älterer Herr: Rettung über die Steckleiter ohne Drehleiter', () => {
+    let z = befehl(neu('B'), { art: 'aktion', aktionId: 'mr_3og', wegId: 'steckleiter' });
+    expect(z.auftraege.at(-1)).toMatchObject({ aktionId: 'mr_3og', weg: 'steckleiter', mittel: { steckleiter: 1 } });
+    z = laufe(z, 365);
+    expect(z.personen.find((p) => p.id === 'fenster')!.status).toBe('gerettet');
+    expect(z.protokoll.some((e) => e.art === 'rueckmeldung' && e.text.includes('über die Steckleiter gerettet'))).toBe(true);
+  });
+
   it('Validierung: Zusatzkraft mit Rolle, die das Fahrzeug nicht hat', () => {
     const s = structuredClone(S);
     s.aktionen.find((a) => a.id === 'mr_3og')!.wege[0].zusatzkraefte = [{ fahrzeug: 'DLK 23/12', rolle: 'ATF', aufgabe: 'x' }];

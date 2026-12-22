@@ -182,6 +182,7 @@
       "lueftung": [[53, 39]],
       "mr_3og/dlk": [[82.5, 40], [82.5, 11], [58, 11], [58, 20]],
       "mr_3og/treppenraum": [[50, 40], [50, 27], [58, 20]],
+      "mr_3og/steckleiter": [[82.5, 40], [82.5, 11], [58, 11], [58, 20]],
       "brand_nachbar": [[50, 40], [50, 27], [62, 31]],
       "brand_darueber": [[50, 40], [50, 27], [42, 20]],
       "mr_darueber/treppenraum": [[50, 40], [50, 27], [31, 30]],
@@ -922,7 +923,8 @@
         "erforderlich": [],
         "optionen": [
           "pa",
-          "fluchthaube"
+          "fluchthaube",
+          "steckleiter"
         ]
       },
       "wege": [
@@ -959,6 +961,16 @@
           },
           "rueckmeldung": "Trupp: Person aus dem 2. OG mit Fluchthaube über den Treppenraum ins Freie gebracht.",
           "knopf": "Menschenrettung 2. OG Mitte über Treppenraum (Fluchthaube)"
+        },
+        {
+          "id": "steckleiter",
+          "label": "über die Steckleiter an der Gebäuderückseite",
+          "dauer": 360,
+          "erforderlich": [
+            "steckleiter"
+          ],
+          "rueckmeldung": "Trupp: Person vom Fenster 2. OG über die Steckleiter gerettet und am Boden.",
+          "knopf": "Menschenrettung 2. OG Mitte über Steckleiter"
         }
       ],
       "standardWeg": "dlk",
