@@ -26,7 +26,12 @@
     "fluchthaube": "Fluchthaube",
     "b-schlauch": "B-Schlauch (Länge)",
     "standrohr": "Standrohr",
-    "rauchschutzvorhang": "Rauchschutzvorhang"
+    "rauchschutzvorhang": "Rauchschutzvorhang",
+    "rettungssatz": "Hydraulischer Rettungssatz",
+    "unterbaumaterial": "Unterbaumaterial",
+    "stromerzeuger": "Stromerzeuger mit Beleuchtung",
+    "verkehrssicherung": "Verkehrssicherungsmaterial",
+    "oelbindemittel": "Ölbindemittel"
   },
   "mittelJePerson": [
     "pa"
@@ -154,6 +159,11 @@
           "id": "standrohr",
           "anzahl": 1,
           "unsicher": true
+        },
+        {
+          "id": "verkehrssicherung",
+          "anzahl": 1,
+          "unsicher": true
         }
       ],
       "pumpe": true
@@ -209,6 +219,11 @@
         },
         {
           "id": "standrohr",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "verkehrssicherung",
           "anzahl": 1,
           "unsicher": true
         }
@@ -304,6 +319,26 @@
           "id": "rauchschutzvorhang",
           "anzahl": 1,
           "unsicher": true
+        },
+        {
+          "id": "unterbaumaterial",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "stromerzeuger",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "verkehrssicherung",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "oelbindemittel",
+          "anzahl": 1,
+          "unsicher": true
         }
       ],
       "wassertank": {
@@ -394,6 +429,31 @@
         },
         {
           "id": "rauchschutzvorhang",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "rettungssatz",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "unterbaumaterial",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "stromerzeuger",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "verkehrssicherung",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "oelbindemittel",
           "anzahl": 1,
           "unsicher": true
         }

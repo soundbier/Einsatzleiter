@@ -3,3 +3,4 @@ dist/
 *.log
 .DS_Store
 tools/platzhalter/ausgabe/
+__pycache__/
