@@ -371,7 +371,10 @@ kbd {
 }
 
 /* ---------- Fußzeile, Textseiten, Fehler ---------- */
+/* Auf kurzen Seiten steht die Fußzeile am unteren Fensterrand, auf langen am Ende des Inhalts. */
+#app:has(> .fuss) { min-height: 100vh; min-height: 100dvh; }
 .fuss {
+  position: sticky; top: 100vh;
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--abstand-1) var(--abstand-6);
   padding: var(--abstand-4) var(--abstand-6); border-top: var(--linie-breite) solid var(--linie); background: var(--flaeche);
   color: var(--leise); font-size: var(--schrift-s);
