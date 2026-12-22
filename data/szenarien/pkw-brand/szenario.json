@@ -108,18 +108,28 @@
       "name": "Gartenweg",
       "bild": "bilder/strasse.jpg",
       "beschreibung": "Anliegerstraße vor dem Grundstück. In der Einfahrt brennt ein PKW, schwarzer Rauch zieht Richtung Wohnhaus. {CARPORT}",
+      "varianten": [
+        {
+          "wenn": {
+            "bereich": "pkw",
+            "feuerHoechstens": 0
+          },
+          "bild": "bilder/strasse-geloescht.jpg",
+          "beschreibung": "Anliegerstraße vor dem Grundstück. In der Einfahrt steht der ausgebrannte PKW, das Pflaster ist nass."
+        }
+      ],
       "verbindungen": [
         {
           "ziel": "einfahrt",
           "label": "In die Einfahrt",
-          "yaw": 0.35,
-          "pitch": -0.45
+          "yaw": 0.15,
+          "pitch": -0.5
         },
         {
           "ziel": "haus",
           "label": "Zum Hauseingang",
-          "yaw": -0.75,
-          "pitch": -0.35
+          "yaw": -0.7,
+          "pitch": -0.3
         }
       ],
       "start": true,
@@ -133,6 +143,16 @@
       "name": "Einfahrt",
       "bild": "bilder/einfahrt.jpg",
       "beschreibung": "Der PKW brennt im Vollbrand, Reifen platzen. {CARPORT}",
+      "varianten": [
+        {
+          "wenn": {
+            "bereich": "pkw",
+            "feuerHoechstens": 0
+          },
+          "bild": "bilder/einfahrt-geloescht.jpg",
+          "beschreibung": "Der PKW ist gelöscht und ausgebrannt, Löschwasser steht auf dem Pflaster."
+        }
+      ],
       "verbindungen": [
         {
           "ziel": "strasse",
@@ -143,12 +163,12 @@
         {
           "ziel": "haus",
           "label": "Zum Hauseingang",
-          "yaw": -1.3,
-          "pitch": -0.35
+          "yaw": -1.1,
+          "pitch": -0.25
         }
       ],
       "blick": {
-        "yaw": 0,
+        "yaw": 0.2,
         "pitch": -0.1
       }
     },
@@ -156,7 +176,17 @@
       "id": "haus",
       "name": "Hauseingang",
       "bild": "bilder/haus.jpg",
-      "beschreibung": "Hauseingang des Einfamilienhauses, die Haustür steht offen. Ein Mann sitzt auf der Treppe und hält seine Hand.",
+      "beschreibung": "Hauseingang des Einfamilienhauses, die Haustür steht offen. Ein Mann sitzt auf der Treppe und hält seine Hand. Rechts brennt der PKW in voller Ausdehnung.",
+      "varianten": [
+        {
+          "wenn": {
+            "bereich": "pkw",
+            "feuerHoechstens": 0
+          },
+          "bild": "bilder/haus-geloescht.jpg",
+          "beschreibung": "Hauseingang des Einfamilienhauses, die Haustür steht offen. Ein Mann sitzt auf der Treppe und hält seine Hand."
+        }
+      ],
       "verbindungen": [
         {
           "ziel": "strasse",
@@ -167,8 +197,8 @@
         {
           "ziel": "einfahrt",
           "label": "In die Einfahrt",
-          "yaw": 1.2,
-          "pitch": -0.4
+          "yaw": 1.45,
+          "pitch": -0.5
         }
       ],
       "blick": {
@@ -201,51 +231,23 @@
     {
       "punkt": "strasse",
       "art": "rauch",
-      "text": "Schwarzer Rauch aus dem PKW",
+      "text": "Leichter Rauch aus dem PKW",
       "bild": "overlays/rauch.png",
       "breite": 260,
       "hoehe": 195,
-      "yaw": 0.35,
-      "pitch": 0.08,
+      "yaw": 0.6,
+      "pitch": 0.05,
       "sichtbarWenn": {
         "alle": [
           {
             "bereich": "pkw",
-            "rauchMindestens": 1
+            "feuerHoechstens": 0
           },
           {
             "bereich": "pkw",
-            "rauchHoechstens": 1
+            "rauchMindestens": 1
           }
         ]
-      }
-    },
-    {
-      "punkt": "strasse",
-      "art": "rauch",
-      "text": "Schwarzer Rauch aus dem PKW",
-      "bild": "overlays/rauch.png",
-      "breite": 560,
-      "hoehe": 420,
-      "yaw": 0.35,
-      "pitch": 0.2,
-      "sichtbarWenn": {
-        "bereich": "pkw",
-        "rauchMindestens": 2
-      }
-    },
-    {
-      "punkt": "strasse",
-      "art": "feuer",
-      "text": "PKW in Vollbrand",
-      "bild": "overlays/feuer.png",
-      "breite": 300,
-      "hoehe": 300,
-      "yaw": 0.35,
-      "pitch": -0.08,
-      "sichtbarWenn": {
-        "bereich": "pkw",
-        "feuerMindestens": 1
       }
     },
     {
@@ -255,8 +257,8 @@
       "bild": "overlays/rauch.png",
       "breite": 260,
       "hoehe": 195,
-      "yaw": 0.85,
-      "pitch": 0.1,
+      "yaw": 1.3,
+      "pitch": 0.35,
       "sichtbarWenn": {
         "alle": [
           {
@@ -277,8 +279,8 @@
       "bild": "overlays/rauch.png",
       "breite": 560,
       "hoehe": 420,
-      "yaw": 0.85,
-      "pitch": 0.22,
+      "yaw": 1.3,
+      "pitch": 0.42,
       "sichtbarWenn": {
         "bereich": "carport",
         "rauchMindestens": 2
@@ -291,8 +293,8 @@
       "bild": "overlays/feuer.png",
       "breite": 240,
       "hoehe": 240,
-      "yaw": 0.85,
-      "pitch": 0.05,
+      "yaw": 1.3,
+      "pitch": 0.1,
       "sichtbarWenn": {
         "bereich": "carport",
         "feuerMindestens": 1
@@ -301,51 +303,23 @@
     {
       "punkt": "einfahrt",
       "art": "rauch",
-      "text": "Schwarzer Rauch aus dem PKW",
+      "text": "Leichter Rauch aus dem PKW",
       "bild": "overlays/rauch.png",
       "breite": 260,
       "hoehe": 195,
-      "yaw": 0,
-      "pitch": 0.12,
+      "yaw": 0.2,
+      "pitch": 0.05,
       "sichtbarWenn": {
         "alle": [
           {
             "bereich": "pkw",
-            "rauchMindestens": 1
+            "feuerHoechstens": 0
           },
           {
             "bereich": "pkw",
-            "rauchHoechstens": 1
+            "rauchMindestens": 1
           }
         ]
-      }
-    },
-    {
-      "punkt": "einfahrt",
-      "art": "rauch",
-      "text": "Schwarzer Rauch aus dem PKW",
-      "bild": "overlays/rauch.png",
-      "breite": 560,
-      "hoehe": 420,
-      "yaw": 0,
-      "pitch": 0.24,
-      "sichtbarWenn": {
-        "bereich": "pkw",
-        "rauchMindestens": 2
-      }
-    },
-    {
-      "punkt": "einfahrt",
-      "art": "feuer",
-      "text": "PKW in Vollbrand",
-      "bild": "overlays/feuer.png",
-      "breite": 520,
-      "hoehe": 520,
-      "yaw": 0,
-      "pitch": -0.08,
-      "sichtbarWenn": {
-        "bereich": "pkw",
-        "feuerMindestens": 1
       }
     },
     {
@@ -356,7 +330,7 @@
       "breite": 260,
       "hoehe": 195,
       "yaw": 0.95,
-      "pitch": 0.15,
+      "pitch": 0.35,
       "sichtbarWenn": {
         "alle": [
           {
@@ -378,7 +352,7 @@
       "breite": 560,
       "hoehe": 420,
       "yaw": 0.95,
-      "pitch": 0.27,
+      "pitch": 0.42,
       "sichtbarWenn": {
         "bereich": "carport",
         "rauchMindestens": 2
@@ -392,7 +366,7 @@
       "breite": 380,
       "hoehe": 380,
       "yaw": 0.95,
-      "pitch": 0.05,
+      "pitch": 0.1,
       "sichtbarWenn": {
         "bereich": "carport",
         "feuerMindestens": 1
@@ -401,51 +375,23 @@
     {
       "punkt": "haus",
       "art": "rauch",
-      "text": "Schwarzer Rauch aus dem PKW",
+      "text": "Leichter Rauch aus dem PKW",
       "bild": "overlays/rauch.png",
       "breite": 260,
       "hoehe": 195,
-      "yaw": 1.2,
-      "pitch": 0.05,
+      "yaw": 1.42,
+      "pitch": 0.03,
       "sichtbarWenn": {
         "alle": [
           {
             "bereich": "pkw",
-            "rauchMindestens": 1
+            "feuerHoechstens": 0
           },
           {
             "bereich": "pkw",
-            "rauchHoechstens": 1
+            "rauchMindestens": 1
           }
         ]
-      }
-    },
-    {
-      "punkt": "haus",
-      "art": "rauch",
-      "text": "Schwarzer Rauch aus dem PKW",
-      "bild": "overlays/rauch.png",
-      "breite": 560,
-      "hoehe": 420,
-      "yaw": 1.2,
-      "pitch": 0.16999999999999998,
-      "sichtbarWenn": {
-        "bereich": "pkw",
-        "rauchMindestens": 2
-      }
-    },
-    {
-      "punkt": "haus",
-      "art": "feuer",
-      "text": "PKW in Vollbrand",
-      "bild": "overlays/feuer.png",
-      "breite": 260,
-      "hoehe": 260,
-      "yaw": 1.2,
-      "pitch": -0.12,
-      "sichtbarWenn": {
-        "bereich": "pkw",
-        "feuerMindestens": 1
       }
     }
   ],
@@ -459,8 +405,8 @@
       "betreubar": true,
       "marker": {
         "punkt": "strasse",
-        "yaw": -0.3,
-        "pitch": -0.25
+        "yaw": -1.86,
+        "pitch": -0.05
       },
       "aussagen": [
         {
@@ -482,13 +428,13 @@
       "betreubar": true,
       "marker": {
         "punkt": "haus",
-        "yaw": -0.25,
-        "pitch": -0.35
+        "yaw": -0.2,
+        "pitch": -0.2
       },
       "markerNachRettung": {
         "punkt": "strasse",
-        "yaw": -1.2,
-        "pitch": -0.35
+        "yaw": -1.0,
+        "pitch": -0.65
       },
       "aussagen": [
         {
@@ -510,8 +456,8 @@
       "betreubar": true,
       "markerNachRettung": {
         "punkt": "strasse",
-        "yaw": -1.6,
-        "pitch": -0.35
+        "yaw": -1.45,
+        "pitch": -0.45
       },
       "aussagen": [
         {
@@ -528,8 +474,8 @@
     {
       "id": "fahrzeugtyp",
       "punkt": "einfahrt",
-      "yaw": -0.35,
-      "pitch": -0.45,
+      "yaw": -0.1,
+      "pitch": -0.25,
       "name": "Fahrzeugheck",
       "befund": "{ANTRIEB}",
       "wichtig": true
@@ -537,8 +483,8 @@
     {
       "id": "carport",
       "punkt": "einfahrt",
-      "yaw": 1.15,
-      "pitch": -0.3,
+      "yaw": 1.0,
+      "pitch": -0.1,
       "name": "Carport",
       "befund": "{CARPORT}",
       "wichtig": true
@@ -546,8 +492,8 @@
     {
       "id": "hydrant",
       "punkt": "strasse",
-      "yaw": -1.9,
-      "pitch": -0.6,
+      "yaw": 2.0,
+      "pitch": 0.1,
       "name": "Hydrantenschild",
       "befund": "Unterflurhydrant etwa 40 m entfernt.",
       "wichtig": true
@@ -555,8 +501,8 @@
     {
       "id": "fenster",
       "punkt": "haus",
-      "yaw": -0.7,
-      "pitch": 0.25,
+      "yaw": -0.75,
+      "pitch": 0.6,
       "name": "Fenster im Obergeschoss",
       "befund": "Gekippt – der Rauch zieht ins Haus.",
       "wichtig": true

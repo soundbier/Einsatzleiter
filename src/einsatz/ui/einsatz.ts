@@ -19,7 +19,7 @@ import { WAEHLBARE_TYPEN, zeigeStartmenue } from './startmenue.ts';
 import { ladeEinstellungen, ladeVerlauf, merkeEinsatz, speichereEinstellungen, zieheSzenario } from '../vorbereitung.ts';
 import type { Panorama } from './panorama.ts';
 import { erstelleDraufsicht } from './draufsicht.ts';
-import { szeneMarker, type SzeneMarker } from './szene-marker.ts';
+import { szenenBild, szeneMarker, type SzeneMarker } from './szene-marker.ts';
 
 const TAKT_MS = 250;
 /** Längere Lücken (Standby, blockierter Tab) zählen nicht als Einsatzzeit */
@@ -286,7 +286,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement, sofort = false): () => void
         const befund = z.untersucht.includes(h.id);
         return `<li class="person"><strong>${esc(h.name)}</strong> ${mitBedienung && !befund ? `<button type="button" class="knopf klein" data-untersuchen="${h.id}">Untersuchen</button>` : ''}${befund ? `<p class="befund">${esc(h.befund)}</p>` : ''}</li>`;
       });
-      return `<p class="lage">${esc(punkt.beschreibung)}</p>
+      return `<p class="lage">${esc(szenenBild(z).beschreibung)}</p>
         ${sicht.length ? `<ul class="sicht">${sicht.map((o) => `<li class="${o.art}">${esc(o.text)}</li>`).join('')}</ul>` : ''}
         ${personen.length ? `<h3>${icon('personen')}Personen</h3><ul class="personen">${personen.join('')}</ul>` : ''}
         ${hinweise.length ? `<h3>${icon('auge')}Untersuchen</h3><ul class="personen">${hinweise.join('')}</ul>` : ''}
@@ -301,7 +301,7 @@ export function zeigeEinsatzmodus(ziel: HTMLElement, sofort = false): () => void
         return;
       }
       setze(teil('lagetext'), lageText(false));
-      panorama?.zeige(punkt.bild, punkt.blick, szeneMarker(z), (pfad) => bildUrl(z.szenario.id, pfad));
+      panorama?.zeige(punkt.id, szenenBild(z).bild, punkt.blick, szeneMarker(z), (pfad) => bildUrl(z.szenario.id, pfad));
       zeichnePopup();
     }
 

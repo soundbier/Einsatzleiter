@@ -56,6 +56,14 @@ describe('Validierung', () => {
     expect(pruefeSzenario(s, FZ).fehler).toEqual(expect.arrayContaining(['punkte[1].bild: Text erwartet', 'overlays[0].bild: Text erwartet']));
   });
 
+  it('prüft Bildvarianten', () => {
+    const s = testSzenario() as unknown as Record<string, any>;
+    s.punkte[0].varianten = [{ wenn: { bereich: 'nix', feuerHoechstens: 0 }, bild: 'bilder/x.jpg' }];
+    const { fehler } = pruefeSzenario(s, FZ, new Set(['bilder/a.jpg', 'bilder/b.jpg', 'overlays/rauch.png']));
+    expect(fehler).toHaveLength(2);
+    expect(fehler).toEqual(expect.arrayContaining([expect.stringContaining('varianten[0].wenn'), expect.stringContaining('varianten[0].bild')]));
+  });
+
   it('Panorama braucht Positionen: Verbindungen mit yaw/pitch, Overlays mit Größe', () => {
     const s = testSzenario() as unknown as Record<string, any>;
     delete s.punkte[0].verbindungen[0].yaw;
