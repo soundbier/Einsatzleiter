@@ -237,7 +237,13 @@ export interface Szenario {
   schemaVersion: 1;
   id: string;
   titel: string;
-  alarm: { stichwort: string; meldebild: string; adresse: string };
+  alarm: {
+    stichwort: string;
+    meldebild: string;
+    adresse: string;
+    /** Vorab bekannte Informationen (Zeit, Wetter, Objekt …) */
+    kalteLage?: { titel: string; text: string }[];
+  };
   maxSpielzeit?: number;
   /** Bereitstellung des Sicherheitstrupps; fehlt bei Einsätzen ohne Innenangriff (dann kein solcher Befehl) */
   sicherheitstrupp?: { ziel: string; punkt: string };
