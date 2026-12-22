@@ -114,7 +114,7 @@
       "id": "fahrerseite",
       "name": "Fahrerseite",
       "bild": "bilder/fahrerseite.jpg",
-      "beschreibung": "Die Fahrertür ist tief eingedrückt, der Fahrer ist im Fußraum eingeklemmt. {PATIENT}",
+      "beschreibung": "Die Front ist am Baum eingedrückt, die Motorhaube gestaucht, die Fahrertür geschlossen. Der Fahrer sitzt am Steuer und ist im Fußraum eingeklemmt. {PATIENT}",
       "verbindungen": [
         {
           "ziel": "anfahrt",
