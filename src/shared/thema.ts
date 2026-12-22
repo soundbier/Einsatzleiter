@@ -1,5 +1,6 @@
 // Hell/Dunkel: gespeicherte Wahl, sonst Systemeinstellung. index.html setzt das Attribut schon vor dem ersten Zeichnen.
 import { icon } from './icons.ts';
+import { speicher } from './speicher.ts';
 
 export type Thema = 'hell' | 'dunkel';
 export const THEMA_SCHLUESSEL = 'elt.thema';
@@ -10,7 +11,7 @@ export function aktuellesThema(): Thema {
 
 export function setzeThema(t: Thema): void {
   document.documentElement.dataset.thema = t;
-  localStorage.setItem(THEMA_SCHLUESSEL, t);
+  speicher.setItem(THEMA_SCHLUESSEL, t);
   // Browserleiste in der Farbe der Kopfzeile (Token --kopf aus app.css)
   const kopf = getComputedStyle(document.documentElement).getPropertyValue('--kopf').trim();
   if (kopf) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', kopf);

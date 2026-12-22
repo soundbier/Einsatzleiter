@@ -131,13 +131,13 @@ function fuehreAus(z: Zustand, modus: 'A' | 'B', aktion: Aktion, ids: string[], 
   if (z.wasserModus && aktion.wasser === 'verbrauch' && !quelle) return nein('Kein Löschwasser – erst Wasserversorgung aufbauen!');
 
   binde(z, gesamt, 1);
+  const id = neueId(z, 'a');
   if (vorab) {
     z.auftraege.push({
       id: neueId(z, 'a'), aktionId: vorabAktion!.id, einheitName: name, einheit: [], mittel: bedarfVorab,
-      weg: vorabAktion!.standardWeg, start: z.zeit, ende: z.zeit + vorab.dauer, status: 'laeuft',
+      weg: vorabAktion!.standardWeg, start: z.zeit, ende: z.zeit + vorab.dauer, status: 'laeuft', vorabZu: id,
     });
   }
-  const id = neueId(z, 'a');
   for (const m of mitglieder) m!.aufgabe = { art: 'einsatz', auftragId: id };
   zusatz.ids.forEach((zid, i) => (z.mannschaft.find((m) => m.id === zid)!.aufgabe = { art: 'einsatz', auftragId: id, als: zusatz.als[i] }));
   z.auftraege.push({ id, aktionId: aktion.id, einheitName: name, einheit: ids, mittel: bedarf, weg: weg.id, start: z.zeit, ende: z.zeit + weg.dauer + (vorab?.dauer ?? 0), status: 'laeuft', quelle: quelle?.instanzId, fahrzeug: (gewaehlt ?? versorgt ?? quelle)?.instanzId });
@@ -239,6 +239,9 @@ function gibFrei(z: Zustand, auftragId: string, status: 'erledigt' | 'abgebroche
   a.status = status;
   binde(z, a.mittel, -1);
   for (const m of z.mannschaft) if (m.aufgabe.art === 'einsatz' && m.aufgabe.auftragId === a.id) m.aufgabe = { art: 'frei' };
+  if (status === 'abgebrochen') {
+    for (const v of z.auftraege) if (v.vorabZu === a.id && v.status === 'laeuft') gibFrei(z, v.id, 'abgebrochen');
+  }
 }
 
 function beende(z: Zustand, grund: EndeGrund): void {
