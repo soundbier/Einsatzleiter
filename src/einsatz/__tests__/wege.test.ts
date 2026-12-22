@@ -6,6 +6,10 @@ import { fest, laufe, letzte } from './hilfen.ts';
 import { FZ } from './test-szenario.ts';
 
 const S = fest(mvp);
+// Das Szenario hat an der Rückseite keine DLK. Für die Tests der Zusatzkraft-Mechanik wird der Weg ergänzt.
+const dlkWeg = (label: string) => ({ id: 'dlk', label, dauer: 300, voraussetzung: { fahrzeugVorOrt: 'DLK 23/12' }, rueckmeldungWennNicht: 'Ohne Drehleiter vor Ort geht das nicht.', zusatzkraefte: [{ fahrzeug: 'DLK 23/12', rolle: 'Ma', aufgabe: 'Drehleiter bedienen' }] });
+S.aktionen.find((a) => a.id === 'mr_whg')!.wege.push(dlkWeg('über die Drehleiter an der Gebäuderückseite (Küchenfenster)'));
+S.aktionen.find((a) => a.id === 'mr_3og')!.wege.unshift(dlkWeg('über die Drehleiter an der Gebäuderückseite'));
 const ZIEL_FENSTER = 'Person 2. OG (Fenster Rückseite)';
 const at: EinheitWahl = { art: 'trupp', fahrzeug: 'f1', trupp: 'angriffstrupp' };
 const neu = (modus: 'A' | 'B' = 'A') => starte(S, FZ, { fahrzeuge: ['HLF 20'], modus });
