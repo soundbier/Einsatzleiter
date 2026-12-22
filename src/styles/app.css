@@ -370,6 +370,31 @@ kbd {
   .start-knoepfe .knopf { flex: 1 1 100%; }
 }
 
+/* ---------- Fußzeile, Textseiten, Fehler ---------- */
+.fuss {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--abstand-1) var(--abstand-6);
+  padding: var(--abstand-4) var(--abstand-6); border-top: var(--linie-breite) solid var(--linie); background: var(--flaeche);
+  color: var(--leise); font-size: var(--schrift-s);
+}
+.fuss p { margin: 0; }
+.fuss nav { display: flex; flex-wrap: wrap; gap: 0 var(--abstand-5); }
+.fuss a { display: inline-flex; align-items: center; min-height: var(--ziel); color: var(--text-2); }
+.fuss a:hover { color: var(--text); }
+.info { max-width: var(--breite-lesen); margin: 0 auto; padding: var(--abstand-10) var(--abstand-6) var(--abstand-16); overflow-wrap: break-word; }
+.info h2 { margin: 0 0 var(--abstand-4); font-size: var(--schrift-2xl); line-height: var(--zeile-eng); }
+.info h3 { margin: var(--abstand-8) 0 var(--abstand-2); font-size: var(--schrift-l); line-height: var(--zeile-eng); }
+.info p { margin: 0 0 var(--abstand-3); }
+.info ul, .info ol { margin: 0 0 var(--abstand-3); padding-left: var(--abstand-6); }
+.info li { margin-bottom: var(--abstand-1); }
+.fehler-knoepfe { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--abstand-2); }
+.fehler-hinweis {
+  position: fixed; right: var(--abstand-4); bottom: var(--abstand-4); left: var(--abstand-4); z-index: 400;
+  max-width: var(--breite-popup); margin-left: auto; padding: var(--abstand-4);
+  border: var(--linie-breite) solid var(--rot); border-radius: var(--radius-l); background: var(--flaeche); box-shadow: var(--schatten-2);
+}
+.fehler-hinweis p { margin: 0 0 var(--abstand-3); }
+.fehler-hinweis .fehler-knoepfe { justify-content: flex-start; }
+
 /* ---------- Fragenmodus ---------- */
 .fragen { display: grid; grid-template-columns: var(--breite-filter) minmax(0, 1fr); align-items: start; min-height: calc(100vh - var(--kopf-hoehe)); }
 .filter-schalter { display: none; }
@@ -1052,7 +1077,7 @@ progress { height: var(--abstand-2); accent-color: var(--akzent); }
 
 /* Druck bzw. „Als PDF speichern“: immer hell, ohne Bedienung, Protokoll in voller Länge */
 @media print {
-  .kopf, .fb-knoepfe, .fb-fragen .knopf { display: none; }
+  .kopf, .fuss, .fehler-hinweis, .fb-knoepfe, .fb-fragen .knopf { display: none; }
   body { background: none; }
   .feedback { max-width: none; padding: 0; }
   .fb-karte, .kennzahl { box-shadow: none; }

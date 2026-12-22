@@ -19,7 +19,7 @@ describe('parseRoute', () => {
     expect(fragenIds('#/fragen')).toEqual([]);
   });
   it('erzeugt passende Links', () => {
-    for (const r of ['start', 'fragen', 'pruefung', 'einsatz', 'alarm'] as const) {
+    for (const r of ['start', 'fragen', 'pruefung', 'einsatz', 'alarm', 'ueber', 'impressum', 'datenschutz'] as const) {
       expect(parseRoute(routeHref(r))).toBe(r);
     }
   });

@@ -1,0 +1,13 @@
+Copyright (c) 2026 soundbier. Alle Rechte vorbehalten.
+
+Der Quellcode ist öffentlich einsehbar. Weitergabe, Veränderung und
+Weiterverwendung brauchen die vorherige Zustimmung des Rechteinhabers.
+
+Nicht erfasst sind Inhalte und Bestandteile Dritter. Für sie gelten die Rechte
+und Lizenzen ihrer jeweiligen Inhaber:
+
+- Fragen in data/fragen.csv auf Grundlage der NABK-Lernunterlagen GF I und GF II
+- Icons in src/shared/icons.ts: Lucide, siehe public/lizenz-lucide.txt
+- npm-Pakete: Lizenztexte stehen nach dem Build in dist/lizenzen.txt
+
+Die Software wird ohne Gewähr bereitgestellt.
