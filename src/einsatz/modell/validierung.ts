@@ -142,6 +142,7 @@ interface Refs {
   bereiche: Set<string>;
   aktionen: Set<string>;
   fahrzeuge: Set<string>;
+  hinweise: Set<string>;
   zustaende: string[];
 }
 
@@ -174,6 +175,10 @@ function pruefeBedingung(p: Pruefer, b: unknown, pfad: string, r: Refs): void {
   else if (hat('fahrzeugVorOrt')) p.ref(b.fahrzeugVorOrt, r.fahrzeuge, `${pfad}.fahrzeugVorOrt`, 'Fahrzeugtyp');
   else if (hat('rettungsdienstVorOrt')) p.bool(b, 'rettungsdienstVorOrt', pfad);
   else if (hat('alleBetroffenen')) p.wahl(b, 'alleBetroffenen', pfad, PERSON_STATUS);
+  else if (k.length === 1 && ['sicherheitstruppSteht', 'lagemeldung', 'zugfuehrerVorOrt', 'uebergeben'].includes(k[0])) p.bool(b, k[0], pfad);
+  else if (hat('nachgefordert')) { if (b.nachgefordert !== 'RTW') p.ref(b.nachgefordert, r.fahrzeuge, `${pfad}.nachgefordert`, 'Fahrzeugtyp'); }
+  else if (hat('besucht')) p.ref(b.besucht, r.punkte, `${pfad}.besucht`, 'Punkt');
+  else if (hat('untersucht')) p.ref(b.untersucht, r.hinweise, `${pfad}.untersucht`, 'Hinweis');
   else p.melde(pfad, `unbekannte Bedingung {${k.join(', ')}}`);
 }
 
@@ -237,6 +242,7 @@ export function pruefeSzenario(d: unknown, fz: FahrzeugDaten, dateien?: Set<stri
     bereiche: ids('bereiche'),
     aktionen: ids('aktionen'),
     fahrzeuge: new Set(fz.fahrzeuge.map((f) => f.typ)),
+    hinweise: d.hinweise === undefined ? new Set() : ids('hinweise'),
     zustaende,
   };
   ids('regeln');
@@ -317,17 +323,17 @@ export function pruefeSzenario(d: unknown, fz: FahrzeugDaten, dateien?: Set<stri
 
   // Hinweise
   if (d.hinweise !== undefined) {
-    p.eindeutig(p.liste(d, 'hinweise', '').map((h, i) => {
+    p.liste(d, 'hinweise', '').forEach((h, i) => {
       const pf = `hinweise[${i}]`;
-      if (!p.obj(h, pf)) return undefined;
+      if (!p.obj(h, pf)) return;
+      p.str(h, 'id', pf);
       p.ref(h.punkt, r.punkte, `${pf}.punkt`, 'Punkt');
       p.str(h, 'name', pf);
       p.str(h, 'befund', pf);
       p.bool(h, 'wichtig', pf);
       pruefeBlick(p, h, pf);
       if (h.sichtbarWenn !== undefined) pruefeBedingung(p, h.sichtbarWenn, `${pf}.sichtbarWenn`, r);
-      return p.str(h, 'id', pf);
-    }), 'hinweise');
+    });
   }
 
   // Personen
@@ -469,6 +475,30 @@ export function pruefeSzenario(d: unknown, fz: FahrzeugDaten, dateien?: Set<stri
       p.zahl(k.rettungsdienstNachalarm as O, 'eintreffen', 'kraefte.rettungsdienstNachalarm', { positiv: true });
       p.zahl(k.rettungsdienstNachalarm as O, 'kapazitaet', 'kraefte.rettungsdienstNachalarm', { positiv: true, ganz: true });
     }
+    if (k.zugfuehrer !== undefined && p.obj(k.zugfuehrer, 'kraefte.zugfuehrer')) p.zahl(k.zugfuehrer as O, 'eintreffen', 'kraefte.zugfuehrer', { positiv: true });
+  }
+
+  // Musterlösung und Aussagen für die Lagemeldung
+  if (d.soll !== undefined) {
+    ids('soll');
+    p.liste(d, 'soll', '').forEach((s, i) => {
+      const pf = `soll[${i}]`;
+      if (!p.obj(s, pf)) return;
+      for (const k of ['id', 'text', 'begruendung']) p.str(s, k, pf);
+      pruefeBedingung(p, s.erfuellt, `${pf}.erfuellt`, r);
+      if (s.ab !== undefined) pruefeBedingung(p, s.ab, `${pf}.ab`, r);
+      p.zahl(s, 'bis', pf, { positiv: true });
+      if (s.fragen !== undefined) p.liste(s, 'fragen', pf).forEach((f, j) => { if (typeof f !== 'string') p.melde(`${pf}.fragen[${j}]`, 'Text erwartet'); });
+    });
+  }
+  if (d.lagemeldung !== undefined) {
+    p.liste(d, 'lagemeldung', '').forEach((a, i) => {
+      const pf = `lagemeldung[${i}]`;
+      if (!p.obj(a, pf)) return;
+      p.str(a, 'text', pf);
+      p.bool(a, 'wichtig', pf);
+      if (typeof a.wahr !== 'boolean') pruefeBedingung(p, a.wahr, `${pf}.wahr`, r);
+    });
   }
 
   pruefeBedingung(p, d.ende, 'ende', r);

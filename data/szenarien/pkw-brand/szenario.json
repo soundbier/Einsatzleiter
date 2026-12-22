@@ -1,0 +1,1568 @@
+{
+  "schemaVersion": 1,
+  "id": "pkw-brand",
+  "titel": "PKW-Brand am Carport",
+  "wuerfel": [
+    {
+      "id": "antrieb",
+      "werte": [
+        {
+          "id": "verbrenner",
+          "gewicht": 2,
+          "texte": {
+            "ANTRIEB": "Benziner, Tankdeckel auf der Beifahrerseite, unter dem Heck tropft Kraftstoff."
+          }
+        },
+        {
+          "id": "elektro",
+          "gewicht": 1,
+          "beschreibung": "Das brennende Fahrzeug ist ein Elektroauto.",
+          "texte": {
+            "ANTRIEB": "Kennzeichen mit „E“, die Ladeklappe steht offen: Elektroauto, der Akku liegt im Fahrzeugboden."
+          }
+        }
+      ]
+    },
+    {
+      "id": "abstand",
+      "werte": [
+        {
+          "id": "weit",
+          "gewicht": 1,
+          "texte": {
+            "CARPORT": "Der Carport steht etwa vier Meter daneben, sein Holz dampft leicht."
+          }
+        },
+        {
+          "id": "nah",
+          "gewicht": 1,
+          "beschreibung": "Der PKW steht direkt am Carport.",
+          "texte": {
+            "CARPORT": "Der PKW steht direkt neben dem Carport, das Holz verfärbt sich schon."
+          }
+        }
+      ]
+    },
+    {
+      "id": "kind",
+      "werte": [
+        {
+          "id": "nein",
+          "gewicht": 1,
+          "texte": {
+            "KIND": "Im Haus ist niemand mehr."
+          }
+        },
+        {
+          "id": "ja",
+          "gewicht": 1,
+          "beschreibung": "Ein Kind ist noch im Haus.",
+          "texte": {
+            "KIND": "Meine Tochter ist noch oben in ihrem Zimmer!"
+          }
+        }
+      ]
+    }
+  ],
+  "alarm": {
+    "stichwort": "F1 – PKW-Brand",
+    "meldebild": "PKW brennt in der Einfahrt, Flammen sichtbar",
+    "adresse": "Gartenweg 7",
+    "kalteLage": [
+      {
+        "titel": "Zeit",
+        "text": "Samstag, 13:10 Uhr"
+      },
+      {
+        "titel": "Wetter",
+        "text": "16 °C, trocken, leichter Wind Richtung Wohnhaus"
+      },
+      {
+        "titel": "Objekt",
+        "text": "Einfamilienhaus mit hölzernem Carport"
+      },
+      {
+        "titel": "Personen",
+        "text": "Bewohner vermutlich zu Hause"
+      },
+      {
+        "titel": "Anfahrt",
+        "text": "Schmale Anliegerstraße"
+      },
+      {
+        "titel": "Löschwasser",
+        "text": "Unterflurhydrant im Gartenweg"
+      }
+    ]
+  },
+  "maxSpielzeit": 3000,
+  "zustaende": [
+    "unverletzt",
+    "leicht",
+    "schwer",
+    "kritisch"
+  ],
+  "punkte": [
+    {
+      "id": "strasse",
+      "name": "Gartenweg",
+      "bild": "bilder/strasse.jpg",
+      "beschreibung": "Anliegerstraße vor dem Grundstück. In der Einfahrt brennt ein PKW, schwarzer Rauch zieht Richtung Wohnhaus. {CARPORT}",
+      "verbindungen": [
+        {
+          "ziel": "einfahrt",
+          "label": "In die Einfahrt",
+          "yaw": 0.35,
+          "pitch": -0.45
+        },
+        {
+          "ziel": "haus",
+          "label": "Zum Hauseingang",
+          "yaw": -0.75,
+          "pitch": -0.35
+        }
+      ],
+      "start": true,
+      "blick": {
+        "yaw": 0.1,
+        "pitch": -0.05
+      }
+    },
+    {
+      "id": "einfahrt",
+      "name": "Einfahrt",
+      "bild": "bilder/einfahrt.jpg",
+      "beschreibung": "Der PKW brennt im Vollbrand, Reifen platzen. {CARPORT}",
+      "verbindungen": [
+        {
+          "ziel": "strasse",
+          "label": "Zurück zur Straße",
+          "yaw": 3.0,
+          "pitch": -0.4
+        },
+        {
+          "ziel": "haus",
+          "label": "Zum Hauseingang",
+          "yaw": -1.3,
+          "pitch": -0.35
+        }
+      ],
+      "blick": {
+        "yaw": 0,
+        "pitch": -0.1
+      }
+    },
+    {
+      "id": "haus",
+      "name": "Hauseingang",
+      "bild": "bilder/haus.jpg",
+      "beschreibung": "Hauseingang des Einfamilienhauses, die Haustür steht offen. Ein Mann sitzt auf der Treppe und hält seine Hand.",
+      "verbindungen": [
+        {
+          "ziel": "strasse",
+          "label": "Zur Straße",
+          "yaw": 2.6,
+          "pitch": -0.4
+        },
+        {
+          "ziel": "einfahrt",
+          "label": "In die Einfahrt",
+          "yaw": 1.2,
+          "pitch": -0.4
+        }
+      ],
+      "blick": {
+        "yaw": 0,
+        "pitch": -0.1
+      }
+    }
+  ],
+  "bereiche": [
+    {
+      "id": "pkw",
+      "name": "PKW",
+      "feuer": 2,
+      "rauch": 3,
+      "gelueftet": false
+    },
+    {
+      "id": "carport",
+      "name": "Carport und Hauswand",
+      "feuer": 0,
+      "rauch": {
+        "$je": "abstand",
+        "weit": 0,
+        "nah": 1
+      },
+      "gelueftet": false
+    }
+  ],
+  "overlays": [
+    {
+      "punkt": "strasse",
+      "art": "rauch",
+      "text": "Schwarzer Rauch aus dem PKW",
+      "bild": "overlays/rauch.png",
+      "breite": 260,
+      "hoehe": 195,
+      "yaw": 0.35,
+      "pitch": 0.08,
+      "sichtbarWenn": {
+        "alle": [
+          {
+            "bereich": "pkw",
+            "rauchMindestens": 1
+          },
+          {
+            "bereich": "pkw",
+            "rauchHoechstens": 1
+          }
+        ]
+      }
+    },
+    {
+      "punkt": "strasse",
+      "art": "rauch",
+      "text": "Schwarzer Rauch aus dem PKW",
+      "bild": "overlays/rauch.png",
+      "breite": 560,
+      "hoehe": 420,
+      "yaw": 0.35,
+      "pitch": 0.2,
+      "sichtbarWenn": {
+        "bereich": "pkw",
+        "rauchMindestens": 2
+      }
+    },
+    {
+      "punkt": "strasse",
+      "art": "feuer",
+      "text": "PKW in Vollbrand",
+      "bild": "overlays/feuer.png",
+      "breite": 300,
+      "hoehe": 300,
+      "yaw": 0.35,
+      "pitch": -0.08,
+      "sichtbarWenn": {
+        "bereich": "pkw",
+        "feuerMindestens": 1
+      }
+    },
+    {
+      "punkt": "strasse",
+      "art": "rauch",
+      "text": "Rauch am Carport",
+      "bild": "overlays/rauch.png",
+      "breite": 260,
+      "hoehe": 195,
+      "yaw": 0.85,
+      "pitch": 0.1,
+      "sichtbarWenn": {
+        "alle": [
+          {
+            "bereich": "carport",
+            "rauchMindestens": 1
+          },
+          {
+            "bereich": "carport",
+            "rauchHoechstens": 1
+          }
+        ]
+      }
+    },
+    {
+      "punkt": "strasse",
+      "art": "rauch",
+      "text": "Rauch am Carport",
+      "bild": "overlays/rauch.png",
+      "breite": 560,
+      "hoehe": 420,
+      "yaw": 0.85,
+      "pitch": 0.22,
+      "sichtbarWenn": {
+        "bereich": "carport",
+        "rauchMindestens": 2
+      }
+    },
+    {
+      "punkt": "strasse",
+      "art": "feuer",
+      "text": "Carport brennt",
+      "bild": "overlays/feuer.png",
+      "breite": 240,
+      "hoehe": 240,
+      "yaw": 0.85,
+      "pitch": 0.05,
+      "sichtbarWenn": {
+        "bereich": "carport",
+        "feuerMindestens": 1
+      }
+    },
+    {
+      "punkt": "einfahrt",
+      "art": "rauch",
+      "text": "Schwarzer Rauch aus dem PKW",
+      "bild": "overlays/rauch.png",
+      "breite": 260,
+      "hoehe": 195,
+      "yaw": 0,
+      "pitch": 0.12,
+      "sichtbarWenn": {
+        "alle": [
+          {
+            "bereich": "pkw",
+            "rauchMindestens": 1
+          },
+          {
+            "bereich": "pkw",
+            "rauchHoechstens": 1
+          }
+        ]
+      }
+    },
+    {
+      "punkt": "einfahrt",
+      "art": "rauch",
+      "text": "Schwarzer Rauch aus dem PKW",
+      "bild": "overlays/rauch.png",
+      "breite": 560,
+      "hoehe": 420,
+      "yaw": 0,
+      "pitch": 0.24,
+      "sichtbarWenn": {
+        "bereich": "pkw",
+        "rauchMindestens": 2
+      }
+    },
+    {
+      "punkt": "einfahrt",
+      "art": "feuer",
+      "text": "PKW in Vollbrand",
+      "bild": "overlays/feuer.png",
+      "breite": 520,
+      "hoehe": 520,
+      "yaw": 0,
+      "pitch": -0.08,
+      "sichtbarWenn": {
+        "bereich": "pkw",
+        "feuerMindestens": 1
+      }
+    },
+    {
+      "punkt": "einfahrt",
+      "art": "rauch",
+      "text": "Rauch am Carport",
+      "bild": "overlays/rauch.png",
+      "breite": 260,
+      "hoehe": 195,
+      "yaw": 0.95,
+      "pitch": 0.15,
+      "sichtbarWenn": {
+        "alle": [
+          {
+            "bereich": "carport",
+            "rauchMindestens": 1
+          },
+          {
+            "bereich": "carport",
+            "rauchHoechstens": 1
+          }
+        ]
+      }
+    },
+    {
+      "punkt": "einfahrt",
+      "art": "rauch",
+      "text": "Rauch am Carport",
+      "bild": "overlays/rauch.png",
+      "breite": 560,
+      "hoehe": 420,
+      "yaw": 0.95,
+      "pitch": 0.27,
+      "sichtbarWenn": {
+        "bereich": "carport",
+        "rauchMindestens": 2
+      }
+    },
+    {
+      "punkt": "einfahrt",
+      "art": "feuer",
+      "text": "Carport brennt",
+      "bild": "overlays/feuer.png",
+      "breite": 380,
+      "hoehe": 380,
+      "yaw": 0.95,
+      "pitch": 0.05,
+      "sichtbarWenn": {
+        "bereich": "carport",
+        "feuerMindestens": 1
+      }
+    },
+    {
+      "punkt": "haus",
+      "art": "rauch",
+      "text": "Schwarzer Rauch aus dem PKW",
+      "bild": "overlays/rauch.png",
+      "breite": 260,
+      "hoehe": 195,
+      "yaw": 1.2,
+      "pitch": 0.05,
+      "sichtbarWenn": {
+        "alle": [
+          {
+            "bereich": "pkw",
+            "rauchMindestens": 1
+          },
+          {
+            "bereich": "pkw",
+            "rauchHoechstens": 1
+          }
+        ]
+      }
+    },
+    {
+      "punkt": "haus",
+      "art": "rauch",
+      "text": "Schwarzer Rauch aus dem PKW",
+      "bild": "overlays/rauch.png",
+      "breite": 560,
+      "hoehe": 420,
+      "yaw": 1.2,
+      "pitch": 0.16999999999999998,
+      "sichtbarWenn": {
+        "bereich": "pkw",
+        "rauchMindestens": 2
+      }
+    },
+    {
+      "punkt": "haus",
+      "art": "feuer",
+      "text": "PKW in Vollbrand",
+      "bild": "overlays/feuer.png",
+      "breite": 260,
+      "hoehe": 260,
+      "yaw": 1.2,
+      "pitch": -0.12,
+      "sichtbarWenn": {
+        "bereich": "pkw",
+        "feuerMindestens": 1
+      }
+    }
+  ],
+  "personen": [
+    {
+      "id": "nachbarin",
+      "name": "Nachbarin",
+      "art": "zeuge",
+      "status": "sichtbar",
+      "zustand": "unverletzt",
+      "betreubar": true,
+      "marker": {
+        "punkt": "strasse",
+        "yaw": -0.3,
+        "pitch": -0.25
+      },
+      "aussagen": [
+        {
+          "text": "Er hat noch versucht zu löschen und sich verbrannt. Er sitzt vor der Haustür.",
+          "wichtig": true
+        },
+        {
+          "text": "Das Auto stand erst seit zehn Minuten da.",
+          "wichtig": false
+        }
+      ]
+    },
+    {
+      "id": "besitzer",
+      "name": "Fahrzeugbesitzer",
+      "art": "betroffener",
+      "status": "sichtbar",
+      "zustand": "leicht",
+      "betreubar": true,
+      "marker": {
+        "punkt": "haus",
+        "yaw": -0.25,
+        "pitch": -0.35
+      },
+      "markerNachRettung": {
+        "punkt": "strasse",
+        "yaw": -1.2,
+        "pitch": -0.35
+      },
+      "aussagen": [
+        {
+          "text": "Meine Hand … ich wollte noch löschen.",
+          "wichtig": true
+        },
+        {
+          "text": "{KIND}",
+          "wichtig": true
+        }
+      ]
+    },
+    {
+      "id": "kind",
+      "name": "Tochter des Besitzers",
+      "art": "betroffener",
+      "status": "verborgen",
+      "zustand": "unverletzt",
+      "betreubar": true,
+      "markerNachRettung": {
+        "punkt": "strasse",
+        "yaw": -1.6,
+        "pitch": -0.35
+      },
+      "aussagen": [
+        {
+          "text": "Oben war alles voll Rauch.",
+          "wichtig": true
+        }
+      ],
+      "nurWenn": {
+        "kind": "ja"
+      }
+    }
+  ],
+  "hinweise": [
+    {
+      "id": "fahrzeugtyp",
+      "punkt": "einfahrt",
+      "yaw": -0.35,
+      "pitch": -0.45,
+      "name": "Fahrzeugheck",
+      "befund": "{ANTRIEB}",
+      "wichtig": true
+    },
+    {
+      "id": "carport",
+      "punkt": "einfahrt",
+      "yaw": 1.15,
+      "pitch": -0.3,
+      "name": "Carport",
+      "befund": "{CARPORT}",
+      "wichtig": true
+    },
+    {
+      "id": "hydrant",
+      "punkt": "strasse",
+      "yaw": -1.9,
+      "pitch": -0.6,
+      "name": "Hydrantenschild",
+      "befund": "Unterflurhydrant etwa 40 m entfernt.",
+      "wichtig": true
+    },
+    {
+      "id": "fenster",
+      "punkt": "haus",
+      "yaw": -0.7,
+      "pitch": 0.25,
+      "name": "Fenster im Obergeschoss",
+      "befund": "Gekippt – der Rauch zieht ins Haus.",
+      "wichtig": true
+    }
+  ],
+  "aktionen": [
+    {
+      "id": "loeschen",
+      "auftrag": "Brandbekämpfung",
+      "ziel": "PKW in der Einfahrt",
+      "einheit": "trupp",
+      "standardEinheit": "angriffstrupp",
+      "mittel": {
+        "erforderlich": [
+          "pa",
+          "c-rohr"
+        ],
+        "optionen": [
+          "pa",
+          "c-rohr",
+          "schaumrohr",
+          "wbk"
+        ]
+      },
+      "wege": [
+        {
+          "id": "windseite",
+          "label": "von der windzugewandten Seite",
+          "dauer": {
+            "$je": "antrieb",
+            "verbrenner": 120,
+            "elektro": 240
+          }
+        }
+      ],
+      "standardWeg": "windseite",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [
+        {
+          "bereich": "pkw",
+          "feuer": 0
+        },
+        {
+          "bereich": "pkw",
+          "rauch": 1
+        }
+      ],
+      "rueckmeldung": {
+        "$je": "antrieb",
+        "verbrenner": "PKW gelöscht.",
+        "elektro": "Flammen aus, Akku wird weiter gekühlt."
+      },
+      "nachEnde": "frei",
+      "knopf": "PKW löschen",
+      "wasser": "verbrauch"
+    },
+    {
+      "id": "riegel",
+      "auftrag": "Riegelstellung",
+      "ziel": "Carport und Hauswand",
+      "einheit": "trupp",
+      "standardEinheit": "wassertrupp",
+      "mittel": {
+        "erforderlich": [
+          "pa",
+          "c-rohr"
+        ],
+        "optionen": [
+          "pa",
+          "c-rohr"
+        ]
+      },
+      "wege": [
+        {
+          "id": "einfahrt",
+          "label": "über die Einfahrt",
+          "dauer": 45
+        }
+      ],
+      "standardWeg": "einfahrt",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [],
+      "rueckmeldung": "Riegelstellung steht, Carport wird gekühlt.",
+      "nachEnde": "gebunden",
+      "knopf": "Carport und Hauswand schützen",
+      "wasser": "verbrauch"
+    },
+    {
+      "id": "brand_carport",
+      "auftrag": "Brandbekämpfung",
+      "ziel": "Carport",
+      "einheit": "trupp",
+      "standardEinheit": "wassertrupp",
+      "mittel": {
+        "erforderlich": [
+          "pa",
+          "c-rohr"
+        ],
+        "optionen": [
+          "pa",
+          "c-rohr",
+          "wbk"
+        ]
+      },
+      "wege": [
+        {
+          "id": "einfahrt",
+          "label": "über die Einfahrt",
+          "dauer": 120
+        }
+      ],
+      "standardWeg": "einfahrt",
+      "voraussetzung": {
+        "bereich": "carport",
+        "feuerMindestens": 1
+      },
+      "rueckmeldungWennNicht": "Der Carport brennt nicht.",
+      "wirkungen": [
+        {
+          "bereich": "carport",
+          "feuer": 0
+        },
+        {
+          "bereich": "carport",
+          "rauch": 0
+        }
+      ],
+      "rueckmeldung": "Feuer am Carport gelöscht.",
+      "nachEnde": "frei",
+      "knopf": "Carport löschen",
+      "wasser": "verbrauch"
+    },
+    {
+      "id": "raeumen",
+      "auftrag": "Gebäude räumen",
+      "ziel": "Wohnhaus",
+      "einheit": "trupp",
+      "standardEinheit": "schlauchtrupp",
+      "mittel": {
+        "erforderlich": [],
+        "optionen": []
+      },
+      "wege": [
+        {
+          "id": "haustuer",
+          "label": "über die Haustür",
+          "dauer": 90
+        }
+      ],
+      "standardWeg": "haustuer",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [
+        {
+          "person": "kind",
+          "status": "gerettet",
+          "nurWenn": {
+            "kind": "ja"
+          }
+        }
+      ],
+      "rueckmeldung": {
+        "$je": "kind",
+        "nein": "Haus geräumt, niemand mehr drin, Fenster geschlossen.",
+        "ja": "Tochter aus dem Haus gebracht, Fenster geschlossen."
+      },
+      "nachEnde": "frei",
+      "knopf": "Wohnhaus räumen und kontrollieren"
+    },
+    {
+      "id": "versorgen",
+      "auftrag": "Menschenrettung",
+      "ziel": "Verletzter Besitzer am Hauseingang",
+      "einheit": "person",
+      "mittel": {
+        "erforderlich": [],
+        "optionen": []
+      },
+      "wege": [
+        {
+          "id": "garten",
+          "label": "durch den Vorgarten",
+          "dauer": 45
+        }
+      ],
+      "standardWeg": "garten",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [
+        {
+          "person": "besitzer",
+          "status": "gerettet"
+        }
+      ],
+      "rueckmeldung": "Verletzter aus dem Rauch gebracht.",
+      "nachEnde": "frei",
+      "knopf": "Verletzten aus dem Gefahrenbereich bringen"
+    },
+    {
+      "id": "wasser",
+      "auftrag": "Wasserversorgung",
+      "ziel": "Hydrant im Gartenweg",
+      "einheit": "trupp",
+      "standardEinheit": "schlauchtrupp",
+      "mittel": {
+        "erforderlich": [
+          "standrohr",
+          "b-schlauch"
+        ],
+        "optionen": [
+          "standrohr",
+          "b-schlauch",
+          "hydrantenschluessel"
+        ]
+      },
+      "wege": [
+        {
+          "id": "strasse",
+          "label": "entlang der Straße",
+          "dauer": 90
+        }
+      ],
+      "standardWeg": "strasse",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [],
+      "rueckmeldung": "Wasserversorgung vom Hydranten steht.",
+      "nachEnde": "frei",
+      "knopf": "Wasserversorgung aufbauen",
+      "wasser": "versorgung"
+    },
+    {
+      "id": "absichern",
+      "auftrag": "Verkehrsabsicherung",
+      "ziel": "Gartenweg",
+      "einheit": "person",
+      "mittel": {
+        "erforderlich": [
+          "verkehrssicherung"
+        ],
+        "optionen": [
+          "verkehrssicherung"
+        ]
+      },
+      "wege": [
+        {
+          "id": "strasse",
+          "label": "in beide Richtungen",
+          "dauer": 60
+        }
+      ],
+      "standardWeg": "strasse",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [],
+      "rueckmeldung": "Einsatzstelle gegen den Verkehr abgesichert.",
+      "nachEnde": "frei",
+      "knopf": "Gartenweg absperren"
+    },
+    {
+      "id": "nachkontrolle",
+      "auftrag": "Nachkontrolle",
+      "ziel": "PKW und Carport",
+      "einheit": "trupp",
+      "standardEinheit": "angriffstrupp",
+      "mittel": {
+        "erforderlich": [
+          "wbk"
+        ],
+        "optionen": [
+          "wbk"
+        ]
+      },
+      "wege": [
+        {
+          "id": "rundum",
+          "label": "rund um das Fahrzeug",
+          "dauer": {
+            "$je": "antrieb",
+            "verbrenner": 90,
+            "elektro": 180
+          }
+        }
+      ],
+      "standardWeg": "rundum",
+      "voraussetzung": {
+        "alle": [
+          {
+            "bereich": "pkw",
+            "feuerHoechstens": 0
+          },
+          {
+            "bereich": "carport",
+            "feuerHoechstens": 0
+          }
+        ]
+      },
+      "rueckmeldungWennNicht": "Es brennt noch.",
+      "wirkungen": [
+        {
+          "bereich": "pkw",
+          "rauch": 0
+        },
+        {
+          "bereich": "carport",
+          "rauch": 0
+        }
+      ],
+      "rueckmeldung": {
+        "$je": "antrieb",
+        "verbrenner": "Keine Glutnester mehr, Temperatur unauffällig.",
+        "elektro": "Akkutemperatur sinkt, Fahrzeug bleibt unter Beobachtung."
+      },
+      "nachEnde": "frei",
+      "knopf": "Mit Wärmebildkamera nachkontrollieren"
+    },
+    {
+      "id": "betriebsstoffe",
+      "auftrag": "Betriebsstoffe binden",
+      "ziel": "Einfahrt",
+      "einheit": "person",
+      "mittel": {
+        "erforderlich": [
+          "oelbindemittel"
+        ],
+        "optionen": [
+          "oelbindemittel"
+        ]
+      },
+      "wege": [
+        {
+          "id": "einfahrt",
+          "label": "über die Einfahrt",
+          "dauer": 90
+        }
+      ],
+      "standardWeg": "einfahrt",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [],
+      "rueckmeldung": "Löschwasser und Betriebsstoffe vom Kanal ferngehalten.",
+      "nachEnde": "frei",
+      "knopf": "Betriebsstoffe binden"
+    }
+  ],
+  "regeln": [
+    {
+      "id": "r_carport",
+      "wenn": {
+        "alle": [
+          {
+            "bereich": "pkw",
+            "feuerMindestens": 1
+          },
+          {
+            "nicht": {
+              "aktionLaeuft": "riegel"
+            }
+          },
+          {
+            "nicht": {
+              "aktionLaeuft": "brand_carport"
+            }
+          }
+        ]
+      },
+      "nachSekunden": {
+        "$je": "abstand",
+        "weit": 300,
+        "nah": 150
+      },
+      "wirkungen": [
+        {
+          "bereich": "carport",
+          "feuer": 1
+        },
+        {
+          "bereich": "carport",
+          "rauch": 2
+        },
+        {
+          "meldung": "Das Feuer greift auf den Carport über!"
+        }
+      ],
+      "grund": "Das Feuer greift auf den Carport über!"
+    },
+    {
+      "id": "r_haus",
+      "wenn": {
+        "alle": [
+          {
+            "bereich": "carport",
+            "feuerMindestens": 1
+          },
+          {
+            "nicht": {
+              "aktionLaeuft": "brand_carport"
+            }
+          },
+          {
+            "nicht": {
+              "aktionLaeuft": "riegel"
+            }
+          }
+        ]
+      },
+      "nachSekunden": 180,
+      "wirkungen": [
+        {
+          "bereich": "carport",
+          "feuer": 3
+        },
+        {
+          "bereich": "carport",
+          "rauch": 3
+        },
+        {
+          "meldung": "Der Carport brennt in voller Ausdehnung, Rauch dringt ins Haus."
+        }
+      ],
+      "grund": "Der Carport brennt in voller Ausdehnung, Rauch dringt ins Haus."
+    },
+    {
+      "id": "r_besitzer",
+      "wenn": {
+        "alle": [
+          {
+            "nicht": {
+              "person": "besitzer",
+              "betreut": true
+            }
+          },
+          {
+            "nicht": {
+              "person": "besitzer",
+              "status": "gerettet"
+            }
+          }
+        ]
+      },
+      "nachSekunden": 360,
+      "wirkungen": [
+        {
+          "person": "besitzer",
+          "zustandStufe": 1
+        }
+      ],
+      "grund": "Der Verletzte wurde nicht versorgt."
+    },
+    {
+      "id": "r_kind",
+      "wenn": {
+        "nicht": {
+          "person": "kind",
+          "status": "gerettet"
+        }
+      },
+      "nachSekunden": 360,
+      "wirkungen": [
+        {
+          "person": "kind",
+          "zustandStufe": 2
+        }
+      ],
+      "grund": "Rauch zieht durch das gekippte Fenster zum Kind im Obergeschoss.",
+      "nurWenn": {
+        "kind": "ja"
+      }
+    },
+    {
+      "id": "r_verkehr",
+      "wenn": {
+        "nicht": {
+          "eine": [
+            {
+              "aktionLaeuft": "absichern"
+            },
+            {
+              "aktionErledigt": "absichern"
+            }
+          ]
+        }
+      },
+      "nachSekunden": 300,
+      "wirkungen": [
+        {
+          "meldung": "Schaulustige fahren bis an die Einsatzstelle heran."
+        }
+      ],
+      "grund": "Schaulustige fahren bis an die Einsatzstelle heran."
+    },
+    {
+      "id": "r_akku",
+      "wenn": {
+        "alle": [
+          {
+            "bereich": "pkw",
+            "feuerHoechstens": 0
+          },
+          {
+            "nicht": {
+              "eine": [
+                {
+                  "aktionLaeuft": "nachkontrolle"
+                },
+                {
+                  "aktionErledigt": "nachkontrolle"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "nachSekunden": 240,
+      "wirkungen": [
+        {
+          "bereich": "pkw",
+          "rauch": 2
+        },
+        {
+          "meldung": "Der Akku raucht erneut – die Nachkontrolle fehlt."
+        }
+      ],
+      "grund": "Der Akku raucht erneut – die Nachkontrolle fehlt.",
+      "nurWenn": {
+        "antrieb": "elektro"
+      }
+    }
+  ],
+  "kraefte": {
+    "alarmiert": [],
+    "nachalarm": {
+      "standard": 900,
+      "je": {
+        "LF 20": 540,
+        "HLF 20": 540
+      }
+    },
+    "rettungsdienst": [
+      {
+        "id": "rtw1",
+        "typ": "RTW",
+        "eintreffen": 420,
+        "kapazitaet": 2
+      }
+    ],
+    "rettungsdienstNachalarm": {
+      "eintreffen": 600,
+      "kapazitaet": 1
+    },
+    "zugfuehrer": {
+      "eintreffen": 720
+    }
+  },
+  "soll": [
+    {
+      "id": "s_loeschen",
+      "text": "Brandbekämpfung am PKW einleiten",
+      "begruendung": "Ein schneller Löschangriff begrenzt die Ausbreitung.",
+      "erfuellt": {
+        "aktionLaeuft": "loeschen"
+      },
+      "bis": 120,
+      "fragen": [
+        "GF1-063",
+        "GF1-065",
+        "GF1-082"
+      ]
+    },
+    {
+      "id": "s_riegel",
+      "text": "Carport und Hauswand schützen",
+      "begruendung": "Wärmestrahlung entzündet das Holz und gefährdet das Wohnhaus.",
+      "erfuellt": {
+        "aktionLaeuft": "riegel"
+      },
+      "bis": {
+        "$je": "abstand",
+        "weit": 240,
+        "nah": 150
+      },
+      "fragen": [
+        "GF1-067",
+        "GF1-065"
+      ]
+    },
+    {
+      "id": "s_raeumen",
+      "text": "Wohnhaus räumen und kontrollieren",
+      "begruendung": "Rauch zieht ins Haus; ob noch jemand drin ist, muss geprüft werden.",
+      "erfuellt": {
+        "aktionLaeuft": "raeumen"
+      },
+      "bis": 240,
+      "fragen": [
+        "GF1-064",
+        "GF1-073"
+      ]
+    },
+    {
+      "id": "s_verletzter",
+      "text": "Verletzten versorgen lassen",
+      "begruendung": "Der Besitzer sitzt verletzt im Gefahrenbereich.",
+      "erfuellt": {
+        "eine": [
+          {
+            "person": "besitzer",
+            "betreut": true
+          },
+          {
+            "person": "besitzer",
+            "status": "gerettet"
+          }
+        ]
+      },
+      "bis": 240,
+      "fragen": [
+        "GF1-064"
+      ]
+    },
+    {
+      "id": "s_wasser",
+      "text": "Wasserversorgung aufbauen lassen",
+      "begruendung": "Zwei C-Rohre leeren den Tank in wenigen Minuten.",
+      "erfuellt": {
+        "aktionLaeuft": "wasser"
+      },
+      "bis": 240,
+      "fragen": [
+        "GF1-096",
+        "GF1-076"
+      ]
+    },
+    {
+      "id": "s_lagemeldung",
+      "text": "Erste Lagemeldung an die Leitstelle",
+      "begruendung": "Die Leitstelle kann nur passend nachsteuern, wenn sie die Lage kennt.",
+      "erfuellt": {
+        "lagemeldung": true
+      },
+      "bis": 300,
+      "fragen": [
+        "GF1-077"
+      ]
+    },
+    {
+      "id": "s_kontrolle",
+      "text": "Nachkontrolle mit der Wärmebildkamera",
+      "begruendung": "Glutnester und ein beschädigter Akku können wieder zünden.",
+      "erfuellt": {
+        "aktionLaeuft": "nachkontrolle"
+      },
+      "bis": 180,
+      "ab": {
+        "alle": [
+          {
+            "bereich": "pkw",
+            "feuerHoechstens": 0
+          },
+          {
+            "bereich": "carport",
+            "feuerHoechstens": 0
+          }
+        ]
+      },
+      "fragen": [
+        "GF1-027"
+      ]
+    },
+    {
+      "id": "s_uebergabe",
+      "text": "Einsatz an den Zugführer übergeben",
+      "begruendung": "Der Zugführer übernimmt die Einsatzleitung und braucht dafür Lage, Maßnahmen und Nachforderungen.",
+      "erfuellt": {
+        "uebergeben": true
+      },
+      "bis": 180,
+      "ab": {
+        "zugfuehrerVorOrt": true
+      },
+      "fragen": [
+        "GF1-007",
+        "GF1-077"
+      ]
+    }
+  ],
+  "lagemeldung": [
+    {
+      "text": "PKW-Brand in einer Einfahrt",
+      "wahr": {
+        "bereich": "pkw",
+        "feuerMindestens": 1
+      },
+      "wichtig": true
+    },
+    {
+      "text": "PKW-Brand gelöscht",
+      "wahr": {
+        "bereich": "pkw",
+        "feuerHoechstens": 0
+      },
+      "wichtig": true
+    },
+    {
+      "text": "Feuer hat auf den Carport übergegriffen",
+      "wahr": {
+        "bereich": "carport",
+        "feuerMindestens": 1
+      },
+      "wichtig": true
+    },
+    {
+      "text": "Wohnhaus brennt in voller Ausdehnung",
+      "wahr": false,
+      "wichtig": false
+    },
+    {
+      "text": "Eine Person mit Brandverletzung",
+      "wahr": {
+        "nicht": {
+          "person": "besitzer",
+          "status": "uebergeben"
+        }
+      },
+      "wichtig": true
+    },
+    {
+      "text": "Kind noch im Haus",
+      "wahr": {
+        "$je": "kind",
+        "nein": false,
+        "ja": {
+          "nicht": {
+            "person": "kind",
+            "status": "gefunden"
+          }
+        }
+      },
+      "wichtig": true
+    },
+    {
+      "text": "Elektrofahrzeug betroffen",
+      "wahr": {
+        "$je": "antrieb",
+        "verbrenner": false,
+        "elektro": true
+      },
+      "wichtig": true
+    }
+  ],
+  "ende": {
+    "alle": [
+      {
+        "alleBetroffenen": "uebergeben"
+      },
+      {
+        "bereich": "pkw",
+        "feuerHoechstens": 0
+      },
+      {
+        "bereich": "carport",
+        "feuerHoechstens": 0
+      },
+      {
+        "aktionErledigt": "nachkontrolle"
+      }
+    ]
+  },
+  "lageplan": {
+    "flaechen": [
+      {
+        "x": -60,
+        "y": -40,
+        "breite": 220,
+        "hoehe": 140,
+        "art": "rasen"
+      },
+      {
+        "x": -60,
+        "y": 42,
+        "breite": 220,
+        "hoehe": 14,
+        "art": "strasse",
+        "text": "Gartenweg"
+      },
+      {
+        "x": 52,
+        "y": 20,
+        "breite": 16,
+        "hoehe": 22,
+        "art": "weg"
+      },
+      {
+        "x": 18,
+        "y": 10,
+        "breite": 26,
+        "hoehe": 18,
+        "art": "gebaeude",
+        "dach": "ziegel",
+        "text": "Wohnhaus"
+      },
+      {
+        "x": 69,
+        "y": 18,
+        "breite": 12,
+        "hoehe": 14,
+        "art": "gebaeude",
+        "dach": "flach",
+        "text": "Carport"
+      }
+    ],
+    "waende": [],
+    "objekte": [
+      {
+        "art": "auto",
+        "ort": [
+          60,
+          28
+        ],
+        "dreh": 90,
+        "farbe": "#7a2f2f"
+      },
+      {
+        "art": "baum",
+        "ort": [
+          8,
+          20
+        ]
+      },
+      {
+        "art": "baum",
+        "ort": [
+          12,
+          36
+        ]
+      },
+      {
+        "art": "baum",
+        "ort": [
+          90,
+          34
+        ]
+      },
+      {
+        "art": "baum",
+        "ort": [
+          94,
+          14
+        ]
+      },
+      {
+        "art": "hydrant",
+        "ort": [
+          2,
+          40
+        ]
+      }
+    ],
+    "effekte": [
+      {
+        "art": "rauch",
+        "ort": [
+          60,
+          27
+        ],
+        "sichtbarWenn": {
+          "bereich": "pkw",
+          "rauchMindestens": 1
+        }
+      },
+      {
+        "art": "feuer",
+        "ort": [
+          60,
+          27
+        ],
+        "sichtbarWenn": {
+          "bereich": "pkw",
+          "feuerMindestens": 1
+        }
+      },
+      {
+        "art": "feuer",
+        "ort": [
+          72,
+          24
+        ],
+        "sichtbarWenn": {
+          "bereich": "carport",
+          "feuerMindestens": 1
+        }
+      }
+    ],
+    "punkte": {
+      "strasse": [
+        48,
+        46
+      ],
+      "einfahrt": [
+        58,
+        37
+      ],
+      "haus": [
+        34,
+        31
+      ]
+    },
+    "stellplaetze": [
+      [
+        36,
+        49
+      ],
+      [
+        16,
+        49
+      ],
+      [
+        80,
+        49
+      ],
+      [
+        -6,
+        49
+      ],
+      [
+        100,
+        49
+      ]
+    ],
+    "wege": {
+      "loeschen": [
+        [
+          56,
+          40
+        ],
+        [
+          57,
+          33
+        ]
+      ],
+      "riegel": [
+        [
+          64,
+          40
+        ],
+        [
+          67,
+          30
+        ]
+      ],
+      "brand_carport": [
+        [
+          64,
+          40
+        ],
+        [
+          67,
+          28
+        ]
+      ],
+      "raeumen": [
+        [
+          36,
+          38
+        ],
+        [
+          34,
+          27
+        ]
+      ],
+      "versorgen": [
+        [
+          36,
+          38
+        ],
+        [
+          33,
+          31
+        ]
+      ],
+      "wasser": [
+        [
+          2,
+          41
+        ]
+      ],
+      "absichern": [
+        [
+          10,
+          46
+        ]
+      ],
+      "nachkontrolle": [
+        [
+          57,
+          34
+        ]
+      ],
+      "betriebsstoffe": [
+        [
+          58,
+          39
+        ]
+      ]
+    }
+  }
+}

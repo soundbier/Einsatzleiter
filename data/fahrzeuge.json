@@ -35,10 +35,16 @@
     "unterbaumaterial": "Unterbaumaterial",
     "stromerzeuger": "Stromerzeuger mit Beleuchtung",
     "verkehrssicherung": "Verkehrssicherungsmaterial",
-    "oelbindemittel": "Ölbindemittel"
+    "oelbindemittel": "Ölbindemittel",
+    "motorsaege": "Motorsäge",
+    "schaumrohr": "Schaumrohr",
+    "messgeraet": "Mehrgasmessgerät",
+    "csa": "Chemikalienschutzanzug",
+    "abdichtmaterial": "Abdicht- und Auffangmaterial"
   },
   "mittelJePerson": [
-    "pa"
+    "pa",
+    "csa"
   ],
   "durchfluss": {
     "c-rohr": {
@@ -270,6 +276,11 @@
           "id": "verkehrssicherung",
           "anzahl": 1,
           "unsicher": true
+        },
+        {
+          "id": "schaumrohr",
+          "anzahl": 1,
+          "unsicher": true
         }
       ],
       "wassertank": {
@@ -401,6 +412,21 @@
         },
         {
           "id": "oelbindemittel",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "motorsaege",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "schaumrohr",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "messgeraet",
           "anzahl": 1,
           "unsicher": true
         }
@@ -540,6 +566,21 @@
           "id": "oelbindemittel",
           "anzahl": 1,
           "unsicher": true
+        },
+        {
+          "id": "motorsaege",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "schaumrohr",
+          "anzahl": 1,
+          "unsicher": true
+        },
+        {
+          "id": "messgeraet",
+          "anzahl": 1,
+          "unsicher": true
         }
       ],
       "wassertank": {
@@ -579,6 +620,11 @@
           "id": "b-schlauch",
           "anzahl": 6,
           "unsicher": true
+        },
+        {
+          "id": "schaumrohr",
+          "anzahl": 1,
+          "unsicher": true
         }
       ],
       "wassertank": {
@@ -606,6 +652,58 @@
         {
           "id": "fluchthaube",
           "anzahl": 2,
+          "unsicher": true
+        }
+      ],
+      "pumpe": false
+    },
+    {
+      "typ": "GW-G",
+      "name": "Gerätewagen Gefahrgut",
+      "norm": "DIN 14555-12",
+      "eigenesFahrzeugWaehlbar": false,
+      "besatzung": {
+        "fuehrer": 1,
+        "mannschaft": 5,
+        "unsicher": true
+      },
+      "fuehrerRolle": "GF",
+      "rollen": [
+        "Ma",
+        "ATF",
+        "ATM",
+        "WTF",
+        "WTM"
+      ],
+      "trupps": {
+        "angriffstrupp": [
+          "ATF",
+          "ATM"
+        ],
+        "wassertrupp": [
+          "WTF",
+          "WTM"
+        ]
+      },
+      "mittel": [
+        {
+          "id": "pa",
+          "anzahl": 4,
+          "unsicher": true
+        },
+        {
+          "id": "csa",
+          "anzahl": 4,
+          "unsicher": true
+        },
+        {
+          "id": "messgeraet",
+          "anzahl": 2,
+          "unsicher": true
+        },
+        {
+          "id": "abdichtmaterial",
+          "anzahl": 1,
           "unsicher": true
         }
       ],

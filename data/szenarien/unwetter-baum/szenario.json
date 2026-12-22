@@ -1,0 +1,1249 @@
+{
+  "schemaVersion": 1,
+  "id": "unwetter-baum",
+  "titel": "Sturm: Baum auf PKW",
+  "wuerfel": [
+    {
+      "id": "strom",
+      "werte": [
+        {
+          "id": "ja",
+          "gewicht": 1,
+          "beschreibung": "Eine abgerissene Stromleitung liegt am PKW.",
+          "texte": {
+            "LEITUNG": "Ein abgerissenes Freileitungsseil hängt über den Ästen bis auf die Motorhaube."
+          }
+        },
+        {
+          "id": "nein",
+          "gewicht": 1,
+          "texte": {
+            "LEITUNG": "Die Freileitung ist unbeschädigt und hängt frei."
+          }
+        }
+      ]
+    },
+    {
+      "id": "patient",
+      "werte": [
+        {
+          "id": "stabil",
+          "gewicht": 2,
+          "texte": {
+            "PATIENT": "Die Fahrerin antwortet klar, das Dach drückt auf ihre Schulter."
+          }
+        },
+        {
+          "id": "kritisch",
+          "gewicht": 1,
+          "beschreibung": "Die Fahrerin ist in kritischem Zustand.",
+          "texte": {
+            "PATIENT": "Die Fahrerin ist blass, atmet flach und antwortet kaum."
+          }
+        }
+      ]
+    },
+    {
+      "id": "radfahrer",
+      "werte": [
+        {
+          "id": "nein",
+          "gewicht": 2,
+          "texte": {
+            "RAD": "Sonst habe ich niemanden gesehen."
+          }
+        },
+        {
+          "id": "ja",
+          "gewicht": 1,
+          "beschreibung": "Ein Radfahrer liegt verletzt im Gebüsch.",
+          "texte": {
+            "RAD": "Kurz vorher fuhr da noch ein Radfahrer. Den sehe ich nicht mehr."
+          }
+        }
+      ]
+    }
+  ],
+  "alarm": {
+    "stichwort": "TH Y – Unwetter, Baum auf PKW, Person eingeschlossen",
+    "meldebild": "Baum auf fahrenden PKW gestürzt, eine Person im Fahrzeug",
+    "adresse": "Waldstraße, Höhe Hausnummer 40",
+    "kalteLage": [
+      {
+        "titel": "Zeit",
+        "text": "Freitag, 18:20 Uhr – Dämmerung"
+      },
+      {
+        "titel": "Wetter",
+        "text": "7 °C, Sturmböen bis 100 km/h, Regen"
+      },
+      {
+        "titel": "Objekt",
+        "text": "Ortsstraße mit alten Bäumen und Freileitung"
+      },
+      {
+        "titel": "Personen",
+        "text": "Mindestens eine Person im PKW"
+      },
+      {
+        "titel": "Verkehr",
+        "text": "Straße nicht gesperrt, Berufsverkehr"
+      },
+      {
+        "titel": "Löschwasser",
+        "text": "Für diesen Einsatz nachrangig"
+      }
+    ]
+  },
+  "maxSpielzeit": 3000,
+  "zustaende": [
+    "unverletzt",
+    "leicht",
+    "schwer",
+    "kritisch"
+  ],
+  "punkte": [
+    {
+      "id": "strasse",
+      "name": "Waldstraße",
+      "bild": "bilder/strasse.jpg",
+      "beschreibung": "Eine große Buche liegt quer über der Straße auf einem PKW. Böen reißen an den Ästen, Autos wenden vor dem Hindernis. {LEITUNG}",
+      "verbindungen": [
+        {
+          "ziel": "pkw",
+          "label": "Näher an den PKW",
+          "yaw": 0.1,
+          "pitch": -0.4
+        },
+        {
+          "ziel": "gehweg",
+          "label": "Zum Gehweg",
+          "yaw": -1.0,
+          "pitch": -0.35
+        }
+      ],
+      "start": true,
+      "blick": {
+        "yaw": 0,
+        "pitch": -0.05
+      }
+    },
+    {
+      "id": "pkw",
+      "name": "Am PKW",
+      "bild": "bilder/pkw.jpg",
+      "beschreibung": "Der Stamm liegt auf dem eingedrückten Dach. {LEITUNG} {PATIENT}",
+      "verbindungen": [
+        {
+          "ziel": "strasse",
+          "label": "Zurück zur Straße",
+          "yaw": 3.0,
+          "pitch": -0.4
+        },
+        {
+          "ziel": "gehweg",
+          "label": "Zum Gehweg",
+          "yaw": -1.5,
+          "pitch": -0.35
+        }
+      ],
+      "blick": {
+        "yaw": 0,
+        "pitch": -0.1
+      }
+    },
+    {
+      "id": "gehweg",
+      "name": "Gehweg und Böschung",
+      "bild": "bilder/gehweg.jpg",
+      "beschreibung": "Gehweg mit dichtem Gebüsch. Über dir knarrt eine angeschlagene Linde.",
+      "verbindungen": [
+        {
+          "ziel": "strasse",
+          "label": "Zur Straße",
+          "yaw": 2.4,
+          "pitch": -0.4
+        },
+        {
+          "ziel": "pkw",
+          "label": "Zum PKW",
+          "yaw": 1.0,
+          "pitch": -0.4
+        }
+      ],
+      "blick": {
+        "yaw": -0.1,
+        "pitch": -0.1
+      }
+    }
+  ],
+  "bereiche": [
+    {
+      "id": "pkw",
+      "name": "PKW unter dem Baum",
+      "feuer": 0,
+      "rauch": 0,
+      "gelueftet": false
+    }
+  ],
+  "overlays": [],
+  "personen": [
+    {
+      "id": "anwohner",
+      "name": "Anwohner",
+      "art": "zeuge",
+      "status": "sichtbar",
+      "zustand": "unverletzt",
+      "betreubar": true,
+      "marker": {
+        "punkt": "strasse",
+        "yaw": -0.55,
+        "pitch": -0.25
+      },
+      "aussagen": [
+        {
+          "text": "Die Frau ist noch drin, ich habe mit ihr geredet.",
+          "wichtig": true
+        },
+        {
+          "text": "{RAD}",
+          "wichtig": true
+        },
+        {
+          "text": "Der Baum war schon lange morsch.",
+          "wichtig": false
+        }
+      ]
+    },
+    {
+      "id": "fahrerin",
+      "name": "Fahrerin (eingeschlossen)",
+      "art": "betroffener",
+      "status": "sichtbar",
+      "zustand": {
+        "$je": "patient",
+        "stabil": "leicht",
+        "kritisch": "schwer"
+      },
+      "betreubar": true,
+      "marker": {
+        "punkt": "pkw",
+        "yaw": -0.12,
+        "pitch": -0.18
+      },
+      "markerNachRettung": {
+        "punkt": "strasse",
+        "yaw": -1.3,
+        "pitch": -0.4
+      },
+      "aussagen": [
+        {
+          "text": "Ich kann mich nicht bewegen.",
+          "wichtig": true
+        }
+      ]
+    },
+    {
+      "id": "rad",
+      "name": "Radfahrer",
+      "art": "betroffener",
+      "status": "verborgen",
+      "zustand": "schwer",
+      "betreubar": true,
+      "markerNachRettung": {
+        "punkt": "strasse",
+        "yaw": -1.8,
+        "pitch": -0.4
+      },
+      "aussagen": [
+        {
+          "text": "Mein Bein …",
+          "wichtig": false
+        }
+      ],
+      "nurWenn": {
+        "radfahrer": "ja"
+      }
+    }
+  ],
+  "hinweise": [
+    {
+      "id": "leitung",
+      "punkt": "pkw",
+      "yaw": 0.62,
+      "pitch": -0.1,
+      "name": "Freileitung",
+      "befund": "{LEITUNG}",
+      "wichtig": true
+    },
+    {
+      "id": "linde",
+      "punkt": "gehweg",
+      "yaw": -0.4,
+      "pitch": 0.45,
+      "name": "Angeschlagene Linde",
+      "befund": "Tiefer Riss im Stamm. Sie kann bei der nächsten Böe auf die Einsatzstelle stürzen.",
+      "wichtig": true
+    },
+    {
+      "id": "stamm",
+      "punkt": "pkw",
+      "yaw": -0.6,
+      "pitch": -0.05,
+      "name": "Baumstamm",
+      "befund": "Der Stamm steht unter Spannung und liegt nur lose auf dem Dach.",
+      "wichtig": true
+    },
+    {
+      "id": "fahrrad",
+      "punkt": "gehweg",
+      "yaw": 0.25,
+      "pitch": -0.45,
+      "name": "Gebüsch",
+      "befund": "Ein verbogenes Vorderrad ragt aus dem Gebüsch.",
+      "wichtig": true,
+      "nurWenn": {
+        "radfahrer": "ja"
+      }
+    }
+  ],
+  "aktionen": [
+    {
+      "id": "absichern",
+      "auftrag": "Verkehrsabsicherung",
+      "ziel": "Waldstraße",
+      "einheit": "trupp",
+      "standardEinheit": "wassertrupp",
+      "mittel": {
+        "erforderlich": [
+          "verkehrssicherung"
+        ],
+        "optionen": [
+          "verkehrssicherung"
+        ]
+      },
+      "wege": [
+        {
+          "id": "strasse",
+          "label": "in beide Richtungen",
+          "dauer": 90
+        }
+      ],
+      "standardWeg": "strasse",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [],
+      "rueckmeldung": "Einsatzstelle gegen den Verkehr abgesichert.",
+      "nachEnde": "frei",
+      "knopf": "Straße sperren und absichern"
+    },
+    {
+      "id": "strom_aus",
+      "auftrag": "Freischalten lassen",
+      "ziel": "Freileitung",
+      "einheit": "person",
+      "mittel": {
+        "erforderlich": [],
+        "optionen": []
+      },
+      "wege": [
+        {
+          "id": "leitstelle",
+          "label": "über die Leitstelle beim Netzbetreiber",
+          "dauer": 210
+        }
+      ],
+      "standardWeg": "leitstelle",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [],
+      "rueckmeldung": "Netzbetreiber meldet: Leitung freigeschaltet und geerdet.",
+      "nachEnde": "frei",
+      "knopf": "Leitung durch den Netzbetreiber freischalten lassen",
+      "nurWenn": {
+        "strom": "ja"
+      }
+    },
+    {
+      "id": "posten",
+      "auftrag": "Sicherungsposten stellen",
+      "ziel": "Angeschlagene Linde",
+      "einheit": "person",
+      "mittel": {
+        "erforderlich": [],
+        "optionen": []
+      },
+      "wege": [
+        {
+          "id": "gehweg",
+          "label": "mit Abstand vom Gehweg aus",
+          "dauer": 30
+        }
+      ],
+      "standardWeg": "gehweg",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [],
+      "rueckmeldung": "Sicherungsposten steht, Warnsignal ist abgesprochen.",
+      "nachEnde": "gebunden",
+      "knopf": "Sicherungsposten für die Linde stellen"
+    },
+    {
+      "id": "baum_sichern",
+      "auftrag": "Baum sichern",
+      "ziel": "Buche auf dem PKW",
+      "einheit": "trupp",
+      "standardEinheit": "angriffstrupp",
+      "mittel": {
+        "erforderlich": [
+          "unterbaumaterial"
+        ],
+        "optionen": [
+          "unterbaumaterial"
+        ]
+      },
+      "wege": [
+        {
+          "id": "beidseitig",
+          "label": "von beiden Seiten",
+          "dauer": 120
+        }
+      ],
+      "standardWeg": "beidseitig",
+      "voraussetzung": {
+        "$je": "strom",
+        "ja": {
+          "aktionErledigt": "strom_aus"
+        },
+        "nein": null
+      },
+      "rueckmeldungWennNicht": "Da liegt eine Stromleitung – erst freischalten lassen!",
+      "wirkungen": [],
+      "rueckmeldung": "Stamm und Fahrzeug gegen Nachrutschen gesichert.",
+      "nachEnde": "frei",
+      "knopf": "Baum und PKW sichern"
+    },
+    {
+      "id": "zugang",
+      "auftrag": "Zugang zur Patientin",
+      "ziel": "PKW",
+      "einheit": "trupp",
+      "standardEinheit": "angriffstrupp",
+      "mittel": {
+        "erforderlich": [
+          "glaswerkzeug"
+        ],
+        "optionen": [
+          "glaswerkzeug"
+        ]
+      },
+      "wege": [
+        {
+          "id": "heck",
+          "label": "über die Heckscheibe",
+          "dauer": 90
+        }
+      ],
+      "standardWeg": "heck",
+      "voraussetzung": {
+        "aktionErledigt": "baum_sichern"
+      },
+      "rueckmeldungWennNicht": "Erst muss der Baum gesichert sein!",
+      "wirkungen": [],
+      "rueckmeldung": "Zugang über die Heckscheibe geschaffen.",
+      "nachEnde": "frei",
+      "knopf": "Zugang zur Fahrerin schaffen"
+    },
+    {
+      "id": "rettung",
+      "auftrag": "Technische Rettung",
+      "ziel": "Fahrerin im PKW",
+      "einheit": "trupp",
+      "standardEinheit": "angriffstrupp",
+      "mittel": {
+        "erforderlich": [
+          "rettungssatz"
+        ],
+        "optionen": [
+          "rettungssatz",
+          "krankentrage"
+        ]
+      },
+      "wege": [
+        {
+          "id": "tuer",
+          "label": "über die Fahrertür",
+          "dauer": 240
+        }
+      ],
+      "standardWeg": "tuer",
+      "voraussetzung": {
+        "alle": [
+          {
+            "aktionErledigt": "baum_sichern"
+          },
+          {
+            "aktionErledigt": "zugang"
+          }
+        ]
+      },
+      "rueckmeldungWennNicht": "Erst den Baum sichern und Zugang schaffen!",
+      "wirkungen": [
+        {
+          "person": "fahrerin",
+          "status": "gerettet"
+        }
+      ],
+      "rueckmeldung": "Fahrerin befreit.",
+      "nachEnde": "frei",
+      "knopf": "Fahrerin befreien"
+    },
+    {
+      "id": "umfeld",
+      "auftrag": "Umfeld absuchen",
+      "ziel": "Gebüsch und Böschung",
+      "einheit": "trupp",
+      "standardEinheit": "schlauchtrupp",
+      "mittel": {
+        "erforderlich": [],
+        "optionen": [
+          "wbk",
+          "krankentrage"
+        ]
+      },
+      "wege": [
+        {
+          "id": "gehweg",
+          "label": "entlang des Gehwegs",
+          "dauer": 120
+        }
+      ],
+      "standardWeg": "gehweg",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [
+        {
+          "person": "rad",
+          "status": "gerettet",
+          "nurWenn": {
+            "radfahrer": "ja"
+          }
+        }
+      ],
+      "rueckmeldung": {
+        "$je": "radfahrer",
+        "nein": "Umfeld abgesucht, keine weiteren Personen.",
+        "ja": "Verletzten Radfahrer im Gebüsch gefunden und herausgebracht!"
+      },
+      "nachEnde": "frei",
+      "knopf": "Umfeld absuchen"
+    },
+    {
+      "id": "ausleuchten",
+      "auftrag": "Ausleuchten",
+      "ziel": "Einsatzstelle",
+      "einheit": "person",
+      "mittel": {
+        "erforderlich": [
+          "stromerzeuger"
+        ],
+        "optionen": [
+          "stromerzeuger"
+        ]
+      },
+      "wege": [
+        {
+          "id": "strasse",
+          "label": "von der Straße aus",
+          "dauer": 120
+        }
+      ],
+      "standardWeg": "strasse",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [],
+      "rueckmeldung": "Einsatzstelle ausgeleuchtet.",
+      "nachEnde": "frei",
+      "knopf": "Einsatzstelle ausleuchten"
+    },
+    {
+      "id": "raeumen",
+      "auftrag": "Fahrbahn räumen",
+      "ziel": "Buche auf der Waldstraße",
+      "einheit": "trupp",
+      "standardEinheit": "schlauchtrupp",
+      "mittel": {
+        "erforderlich": [
+          "motorsaege"
+        ],
+        "optionen": [
+          "motorsaege"
+        ]
+      },
+      "wege": [
+        {
+          "id": "strasse",
+          "label": "von der Straße aus",
+          "dauer": 180
+        }
+      ],
+      "standardWeg": "strasse",
+      "voraussetzung": {
+        "alle": [
+          {
+            "person": "fahrerin",
+            "status": "gerettet"
+          },
+          {
+            "aktionErledigt": "baum_sichern"
+          }
+        ]
+      },
+      "rueckmeldungWennNicht": "Erst muss die Fahrerin aus dem PKW sein!",
+      "wirkungen": [],
+      "rueckmeldung": "Baum zerlegt, Fahrbahn frei.",
+      "nachEnde": "frei",
+      "knopf": "Baum zersägen, Fahrbahn räumen"
+    }
+  ],
+  "regeln": [
+    {
+      "id": "r_absichern",
+      "wenn": {
+        "nicht": {
+          "eine": [
+            {
+              "aktionLaeuft": "absichern"
+            },
+            {
+              "aktionErledigt": "absichern"
+            }
+          ]
+        }
+      },
+      "nachSekunden": 180,
+      "wirkungen": [
+        {
+          "meldung": "Beinahe-Unfall: Ein Auto weicht dem Baum aus und rast an den Einsatzkräften vorbei!"
+        }
+      ],
+      "grund": "Beinahe-Unfall: Ein Auto weicht dem Baum aus und rast an den Einsatzkräften vorbei!"
+    },
+    {
+      "id": "r_strom",
+      "wenn": {
+        "alle": [
+          {
+            "person": "fahrerin",
+            "betreut": true
+          },
+          {
+            "nicht": {
+              "aktionErledigt": "strom_aus"
+            }
+          }
+        ]
+      },
+      "nachSekunden": 5,
+      "wirkungen": [
+        {
+          "meldung": "Eine Einsatzkraft steht an der Leitung – Lebensgefahr durch Strom!"
+        }
+      ],
+      "grund": "Eine Einsatzkraft steht an der Leitung – Lebensgefahr durch Strom!",
+      "nurWenn": {
+        "strom": "ja"
+      }
+    },
+    {
+      "id": "r_allein",
+      "wenn": {
+        "alle": [
+          {
+            "nicht": {
+              "person": "fahrerin",
+              "betreut": true
+            }
+          },
+          {
+            "nicht": {
+              "person": "fahrerin",
+              "status": "gerettet"
+            }
+          }
+        ]
+      },
+      "nachSekunden": 420,
+      "wirkungen": [
+        {
+          "person": "fahrerin",
+          "zustandStufe": 1
+        }
+      ],
+      "grund": "Die Fahrerin wird nicht betreut, ihr Zustand verschlechtert sich."
+    },
+    {
+      "id": "r_zeit",
+      "wenn": {
+        "nicht": {
+          "person": "fahrerin",
+          "status": "gerettet"
+        }
+      },
+      "nachSekunden": {
+        "$je": "patient",
+        "stabil": 1320,
+        "kritisch": 900
+      },
+      "wirkungen": [
+        {
+          "person": "fahrerin",
+          "zustand": "kritisch"
+        }
+      ],
+      "grund": "Die Fahrerin wurde zu spät befreit."
+    },
+    {
+      "id": "r_linde",
+      "wenn": {
+        "nicht": {
+          "aktionLaeuft": "posten"
+        }
+      },
+      "nachSekunden": 480,
+      "wirkungen": [
+        {
+          "meldung": "Ein großer Ast der Linde stürzt ohne Vorwarnung neben den Trupp."
+        }
+      ],
+      "grund": "Ein großer Ast der Linde stürzt ohne Vorwarnung neben den Trupp."
+    },
+    {
+      "id": "r_rad",
+      "wenn": {
+        "nicht": {
+          "person": "rad",
+          "status": "gerettet"
+        }
+      },
+      "nachSekunden": 540,
+      "wirkungen": [
+        {
+          "person": "rad",
+          "zustandStufe": 1
+        }
+      ],
+      "grund": "Der Radfahrer lag unentdeckt im Gebüsch und kühlt aus.",
+      "nurWenn": {
+        "radfahrer": "ja"
+      }
+    }
+  ],
+  "kraefte": {
+    "alarmiert": [],
+    "nachalarm": {
+      "standard": 900,
+      "je": {
+        "LF 20": 540,
+        "HLF 20": 540
+      }
+    },
+    "rettungsdienst": [
+      {
+        "id": "rtw1",
+        "typ": "RTW",
+        "eintreffen": 420,
+        "kapazitaet": 1
+      }
+    ],
+    "rettungsdienstNachalarm": {
+      "eintreffen": 480,
+      "kapazitaet": 1
+    },
+    "zugfuehrer": {
+      "eintreffen": 780
+    }
+  },
+  "soll": [
+    {
+      "id": "s_leitung",
+      "text": "Stromleitung erkennen und freischalten lassen",
+      "begruendung": "Bis zur Freischaltung gilt Abstand; schalten darf nur der Netzbetreiber.",
+      "erfuellt": {
+        "aktionLaeuft": "strom_aus"
+      },
+      "bis": 120,
+      "fragen": [
+        "GF1-068",
+        "GF1-101",
+        "GF2-086"
+      ],
+      "nurWenn": {
+        "strom": "ja"
+      }
+    },
+    {
+      "id": "s_absichern",
+      "text": "Einsatzstelle absichern",
+      "begruendung": "Dämmerung, Regen und fließender Verkehr gefährden alle an der Einsatzstelle.",
+      "erfuellt": {
+        "aktionLaeuft": "absichern"
+      },
+      "bis": 120,
+      "fragen": [
+        "GF1-063",
+        "GF1-098"
+      ]
+    },
+    {
+      "id": "s_posten",
+      "text": "Sicherungsposten für die angeschlagene Linde",
+      "begruendung": "Die eigenen Kräfte müssen vor dem nächsten Baum gewarnt werden.",
+      "erfuellt": {
+        "aktionLaeuft": "posten"
+      },
+      "bis": 300,
+      "fragen": [
+        "GF1-098",
+        "GF1-063"
+      ]
+    },
+    {
+      "id": "s_umfeld",
+      "text": "Umfeld absuchen",
+      "begruendung": "Unter Bäumen und im Gebüsch werden weitere Verletzte leicht übersehen.",
+      "erfuellt": {
+        "aktionLaeuft": "umfeld"
+      },
+      "bis": 360,
+      "fragen": [
+        "GF1-073"
+      ]
+    },
+    {
+      "id": "s_lagemeldung",
+      "text": "Erste Lagemeldung an die Leitstelle",
+      "begruendung": "Die Leitstelle kann nur passend nachsteuern, wenn sie die Lage kennt.",
+      "erfuellt": {
+        "lagemeldung": true
+      },
+      "bis": 300,
+      "fragen": [
+        "GF1-077"
+      ]
+    },
+    {
+      "id": "s_betreuung",
+      "text": "Fahrerin betreuen lassen",
+      "begruendung": "Eingeschlossene Personen bleiben nicht allein – aber erst, wenn keine Gefahr durch Strom besteht.",
+      "erfuellt": {
+        "eine": [
+          {
+            "person": "fahrerin",
+            "betreut": true
+          },
+          {
+            "person": "fahrerin",
+            "status": "gerettet"
+          }
+        ]
+      },
+      "bis": 180,
+      "ab": {
+        "$je": "strom",
+        "ja": {
+          "aktionErledigt": "strom_aus"
+        },
+        "nein": {
+          "besucht": "strasse"
+        }
+      },
+      "fragen": [
+        "GF1-064"
+      ]
+    },
+    {
+      "id": "s_sichern",
+      "text": "Baum und PKW sichern",
+      "begruendung": "Der Stamm steht unter Spannung und kann nachrutschen.",
+      "erfuellt": {
+        "aktionLaeuft": "baum_sichern"
+      },
+      "bis": 180,
+      "ab": {
+        "$je": "strom",
+        "ja": {
+          "aktionErledigt": "strom_aus"
+        },
+        "nein": {
+          "besucht": "strasse"
+        }
+      },
+      "fragen": [
+        "GF1-056",
+        "GF1-057"
+      ]
+    },
+    {
+      "id": "s_rettung",
+      "text": "Technische Rettung beginnen",
+      "begruendung": "Nach Sicherung und Zugang ohne Verzug befreien.",
+      "erfuellt": {
+        "aktionLaeuft": "rettung"
+      },
+      "bis": 120,
+      "ab": {
+        "aktionErledigt": "zugang"
+      },
+      "fragen": [
+        "GF1-064",
+        "GF1-066"
+      ]
+    },
+    {
+      "id": "s_rtw",
+      "text": "Weiteren Rettungswagen nachfordern",
+      "begruendung": "Zwei Verletzte, aber nur ein Rettungswagen unterwegs.",
+      "erfuellt": {
+        "nachgefordert": "RTW"
+      },
+      "bis": 180,
+      "ab": {
+        "person": "rad",
+        "status": "gefunden"
+      },
+      "fragen": [
+        "GF1-077"
+      ],
+      "nurWenn": {
+        "radfahrer": "ja"
+      }
+    },
+    {
+      "id": "s_uebergabe",
+      "text": "Einsatz an den Zugführer übergeben",
+      "begruendung": "Der Zugführer übernimmt die Einsatzleitung und braucht dafür Lage, Maßnahmen und Nachforderungen.",
+      "erfuellt": {
+        "uebergeben": true
+      },
+      "bis": 180,
+      "ab": {
+        "zugfuehrerVorOrt": true
+      },
+      "fragen": [
+        "GF1-007",
+        "GF1-077"
+      ]
+    }
+  ],
+  "lagemeldung": [
+    {
+      "text": "Baum auf PKW, Straße blockiert",
+      "wahr": {
+        "nicht": {
+          "aktionErledigt": "raeumen"
+        }
+      },
+      "wichtig": true
+    },
+    {
+      "text": "Eine Person im PKW eingeschlossen",
+      "wahr": {
+        "nicht": {
+          "person": "fahrerin",
+          "status": "gerettet"
+        }
+      },
+      "wichtig": true
+    },
+    {
+      "text": "Stromleitung am PKW",
+      "wahr": {
+        "$je": "strom",
+        "ja": {
+          "nicht": {
+            "aktionErledigt": "strom_aus"
+          }
+        },
+        "nein": false
+      },
+      "wichtig": true
+    },
+    {
+      "text": "Verletzter Radfahrer",
+      "wahr": {
+        "$je": "radfahrer",
+        "ja": {
+          "alle": [
+            {
+              "person": "rad",
+              "status": "gefunden"
+            },
+            {
+              "nicht": {
+                "person": "rad",
+                "status": "uebergeben"
+              }
+            }
+          ]
+        },
+        "nein": false
+      },
+      "wichtig": true
+    },
+    {
+      "text": "Gebäude eingestürzt",
+      "wahr": false,
+      "wichtig": false
+    },
+    {
+      "text": "Weiterer Baum droht umzustürzen",
+      "wahr": true,
+      "wichtig": true
+    },
+    {
+      "text": "Alle Personen gerettet",
+      "wahr": {
+        "alleBetroffenen": "gerettet"
+      },
+      "wichtig": true
+    }
+  ],
+  "ende": {
+    "alle": [
+      {
+        "alleBetroffenen": "uebergeben"
+      },
+      {
+        "aktionErledigt": "raeumen"
+      },
+      {
+        "aktionErledigt": "umfeld"
+      }
+    ]
+  },
+  "lageplan": {
+    "flaechen": [
+      {
+        "x": -60,
+        "y": -40,
+        "breite": 220,
+        "hoehe": 140,
+        "art": "rasen"
+      },
+      {
+        "x": -60,
+        "y": 26,
+        "breite": 220,
+        "hoehe": 16,
+        "art": "strasse",
+        "text": "Waldstraße"
+      },
+      {
+        "x": -60,
+        "y": 20,
+        "breite": 220,
+        "hoehe": 5,
+        "art": "weg"
+      }
+    ],
+    "beschriftungen": [
+      {
+        "text": "Gebüsch",
+        "ort": [
+          40,
+          14
+        ]
+      }
+    ],
+    "waende": [],
+    "objekte": [
+      {
+        "art": "auto",
+        "ort": [
+          60,
+          33
+        ],
+        "dreh": 5,
+        "farbe": "#4a7a50"
+      },
+      {
+        "art": "baum",
+        "ort": [
+          62,
+          28
+        ]
+      },
+      {
+        "art": "baum",
+        "ort": [
+          60,
+          38
+        ]
+      },
+      {
+        "art": "baum",
+        "ort": [
+          44,
+          16
+        ]
+      },
+      {
+        "art": "baum",
+        "ort": [
+          12,
+          14
+        ]
+      },
+      {
+        "art": "baum",
+        "ort": [
+          86,
+          14
+        ]
+      },
+      {
+        "art": "baum",
+        "ort": [
+          20,
+          50
+        ]
+      },
+      {
+        "art": "baum",
+        "ort": [
+          50,
+          51
+        ]
+      },
+      {
+        "art": "baum",
+        "ort": [
+          84,
+          50
+        ]
+      },
+      {
+        "art": "busch",
+        "ort": [
+          32,
+          16
+        ]
+      },
+      {
+        "art": "busch",
+        "ort": [
+          37,
+          16
+        ]
+      },
+      {
+        "art": "busch",
+        "ort": [
+          50,
+          16
+        ]
+      },
+      {
+        "art": "busch",
+        "ort": [
+          54,
+          16
+        ]
+      }
+    ],
+    "effekte": [],
+    "punkte": {
+      "strasse": [
+        38,
+        34
+      ],
+      "pkw": [
+        54,
+        34
+      ],
+      "gehweg": [
+        42,
+        22
+      ]
+    },
+    "stellplaetze": [
+      [
+        22,
+        36
+      ],
+      [
+        4,
+        36
+      ],
+      [
+        94,
+        34
+      ],
+      [
+        -14,
+        36
+      ],
+      [
+        112,
+        34
+      ]
+    ],
+    "wege": {
+      "absichern": [
+        [
+          8,
+          32
+        ]
+      ],
+      "strom_aus": [
+        [
+          30,
+          40
+        ]
+      ],
+      "posten": [
+        [
+          34,
+          24
+        ]
+      ],
+      "baum_sichern": [
+        [
+          55,
+          35
+        ]
+      ],
+      "zugang": [
+        [
+          55,
+          31
+        ]
+      ],
+      "rettung": [
+        [
+          56,
+          36
+        ]
+      ],
+      "umfeld": [
+        [
+          40,
+          18
+        ]
+      ],
+      "ausleuchten": [
+        [
+          46,
+          40
+        ]
+      ],
+      "raeumen": [
+        [
+          52,
+          30
+        ]
+      ]
+    }
+  }
+}

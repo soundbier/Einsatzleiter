@@ -1,0 +1,1378 @@
+{
+  "schemaVersion": 1,
+  "id": "gefahrgut-spedition",
+  "titel": "Gefahrstoffaustritt an einem LKW",
+  "wuerfel": [
+    {
+      "id": "stoff",
+      "werte": [
+        {
+          "id": "saeure",
+          "gewicht": 2,
+          "beschreibung": "Der Stoff ist Salzsäure (UN 1789).",
+          "texte": {
+            "TAFEL": "Orangefarbene Tafel 80 / 1789, Gefahrzettel „ätzend“: Salzsäure.",
+            "STOFF": "Weißer, stechend riechender Nebel liegt über der Lache."
+          }
+        },
+        {
+          "id": "benzin",
+          "gewicht": 1,
+          "beschreibung": "Der Stoff ist Benzin (UN 1203).",
+          "texte": {
+            "TAFEL": "Orangefarbene Tafel 33 / 1203, Gefahrzettel „entzündbar“: Benzin.",
+            "STOFF": "Über der Lache flimmert die Luft, es riecht nach Kraftstoff."
+          }
+        }
+      ]
+    },
+    {
+      "id": "fahrer",
+      "werte": [
+        {
+          "id": "bewusstlos",
+          "gewicht": 1,
+          "beschreibung": "Der Fahrer ist bewusstlos.",
+          "texte": {
+            "FAHRER": "Der Fahrer hängt reglos über dem Lenkrad."
+          }
+        },
+        {
+          "id": "ansprechbar",
+          "gewicht": 1,
+          "texte": {
+            "FAHRER": "Der Fahrer sitzt hustend im Führerhaus und traut sich nicht heraus."
+          }
+        }
+      ]
+    }
+  ],
+  "alarm": {
+    "stichwort": "ABC 1 – Gefahrstoffaustritt, LKW",
+    "meldebild": "Unbekannte Flüssigkeit läuft von einem LKW, Fahrer reagiert nicht",
+    "adresse": "Speditionshof, Hafenstraße 3",
+    "kalteLage": [
+      {
+        "titel": "Zeit",
+        "text": "Dienstag, 9:50 Uhr"
+      },
+      {
+        "titel": "Wetter",
+        "text": "14 °C, trocken, Wind aus West"
+      },
+      {
+        "titel": "Objekt",
+        "text": "Speditionshof mit Umschlaghalle"
+      },
+      {
+        "titel": "Personen",
+        "text": "Etwa 15 Mitarbeiter in Halle und Büro"
+      },
+      {
+        "titel": "Anfahrt",
+        "text": "Zufahrt nur von Westen mit dem Wind im Rücken"
+      },
+      {
+        "titel": "Löschwasser",
+        "text": "Überflurhydrant am Tor"
+      }
+    ]
+  },
+  "maxSpielzeit": 3000,
+  "zustaende": [
+    "unverletzt",
+    "leicht",
+    "schwer",
+    "kritisch"
+  ],
+  "punkte": [
+    {
+      "id": "tor",
+      "name": "Tor zum Speditionshof",
+      "bild": "bilder/tor.jpg",
+      "beschreibung": "Zufahrt, etwa 80 m vor dem LKW, Wind im Rücken. Unter der Ladefläche hat sich eine große Lache gebildet.",
+      "verbindungen": [
+        {
+          "ziel": "absperrgrenze",
+          "label": "Zur Absperrgrenze (50 m)",
+          "yaw": 0.1,
+          "pitch": -0.4
+        },
+        {
+          "ziel": "halle",
+          "label": "Zur Halle",
+          "yaw": -1.1,
+          "pitch": -0.35
+        }
+      ],
+      "start": true,
+      "blick": {
+        "yaw": 0,
+        "pitch": -0.05
+      }
+    },
+    {
+      "id": "absperrgrenze",
+      "name": "Absperrgrenze, 50 m",
+      "bild": "bilder/absperrgrenze.jpg",
+      "beschreibung": "50 m Abstand, windzugewandte Seite – weiter gehst du ohne Schutzausrüstung nicht. {STOFF} {FAHRER}",
+      "verbindungen": [
+        {
+          "ziel": "tor",
+          "label": "Zurück zum Tor",
+          "yaw": 3.0,
+          "pitch": -0.4
+        },
+        {
+          "ziel": "halle",
+          "label": "Zur Halle",
+          "yaw": -1.4,
+          "pitch": -0.35
+        }
+      ],
+      "blick": {
+        "yaw": 0,
+        "pitch": -0.05
+      }
+    },
+    {
+      "id": "halle",
+      "name": "Umschlaghalle",
+      "bild": "bilder/halle.jpg",
+      "beschreibung": "Vor dem Hallentor stehen Mitarbeiter. Ein Staplerfahrer spült sich die Augen mit einer Wasserflasche.",
+      "verbindungen": [
+        {
+          "ziel": "tor",
+          "label": "Zum Tor",
+          "yaw": 2.5,
+          "pitch": -0.4
+        },
+        {
+          "ziel": "absperrgrenze",
+          "label": "Zur Absperrgrenze (50 m)",
+          "yaw": 1.3,
+          "pitch": -0.4
+        }
+      ],
+      "blick": {
+        "yaw": 0,
+        "pitch": -0.1
+      }
+    }
+  ],
+  "sicherheitstrupp": {
+    "ziel": "Absperrband",
+    "punkt": "absperrgrenze"
+  },
+  "bereiche": [
+    {
+      "id": "leck",
+      "name": "Austretender Stoff",
+      "feuer": 0,
+      "rauch": 2,
+      "gelueftet": false
+    }
+  ],
+  "overlays": [
+    {
+      "punkt": "tor",
+      "art": "rauch",
+      "text": "Dämpfe über der Lache",
+      "bild": "overlays/rauch.png",
+      "breite": 260,
+      "hoehe": 195,
+      "yaw": 0.12,
+      "pitch": -0.02,
+      "sichtbarWenn": {
+        "alle": [
+          {
+            "bereich": "leck",
+            "rauchMindestens": 1
+          },
+          {
+            "bereich": "leck",
+            "rauchHoechstens": 1
+          }
+        ]
+      }
+    },
+    {
+      "punkt": "tor",
+      "art": "rauch",
+      "text": "Dämpfe über der Lache",
+      "bild": "overlays/rauch.png",
+      "breite": 560,
+      "hoehe": 420,
+      "yaw": 0.12,
+      "pitch": 0.09999999999999999,
+      "sichtbarWenn": {
+        "bereich": "leck",
+        "rauchMindestens": 2
+      }
+    },
+    {
+      "punkt": "tor",
+      "art": "feuer",
+      "text": "Lache brennt",
+      "bild": "overlays/feuer.png",
+      "breite": 200,
+      "hoehe": 200,
+      "yaw": 0.12,
+      "pitch": -0.06,
+      "sichtbarWenn": {
+        "bereich": "leck",
+        "feuerMindestens": 1
+      }
+    },
+    {
+      "punkt": "absperrgrenze",
+      "art": "rauch",
+      "text": "Dämpfe über der Lache",
+      "bild": "overlays/rauch.png",
+      "breite": 260,
+      "hoehe": 195,
+      "yaw": 0.1,
+      "pitch": -0.02,
+      "sichtbarWenn": {
+        "alle": [
+          {
+            "bereich": "leck",
+            "rauchMindestens": 1
+          },
+          {
+            "bereich": "leck",
+            "rauchHoechstens": 1
+          }
+        ]
+      }
+    },
+    {
+      "punkt": "absperrgrenze",
+      "art": "rauch",
+      "text": "Dämpfe über der Lache",
+      "bild": "overlays/rauch.png",
+      "breite": 560,
+      "hoehe": 420,
+      "yaw": 0.1,
+      "pitch": 0.09999999999999999,
+      "sichtbarWenn": {
+        "bereich": "leck",
+        "rauchMindestens": 2
+      }
+    },
+    {
+      "punkt": "absperrgrenze",
+      "art": "feuer",
+      "text": "Lache brennt",
+      "bild": "overlays/feuer.png",
+      "breite": 360,
+      "hoehe": 360,
+      "yaw": 0.1,
+      "pitch": -0.1,
+      "sichtbarWenn": {
+        "bereich": "leck",
+        "feuerMindestens": 1
+      }
+    }
+  ],
+  "personen": [
+    {
+      "id": "disponentin",
+      "name": "Disponentin",
+      "art": "zeuge",
+      "status": "sichtbar",
+      "zustand": "unverletzt",
+      "betreubar": true,
+      "marker": {
+        "punkt": "tor",
+        "yaw": -0.6,
+        "pitch": -0.25
+      },
+      "aussagen": [
+        {
+          "text": "Der Stapler hat beim Entladen einen Behälter aufgerissen.",
+          "wichtig": true
+        },
+        {
+          "text": "Die Beförderungspapiere liegen im Führerhaus.",
+          "wichtig": true
+        },
+        {
+          "text": "Um elf kommt schon der nächste LKW.",
+          "wichtig": false
+        }
+      ]
+    },
+    {
+      "id": "fahrer",
+      "name": "LKW-Fahrer",
+      "art": "betroffener",
+      "status": "sichtbar",
+      "zustand": {
+        "$je": "fahrer",
+        "bewusstlos": "schwer",
+        "ansprechbar": "leicht"
+      },
+      "betreubar": false,
+      "marker": {
+        "punkt": "absperrgrenze",
+        "yaw": -0.42,
+        "pitch": -0.05
+      },
+      "markerNachRettung": {
+        "punkt": "tor",
+        "yaw": -1.5,
+        "pitch": -0.35
+      },
+      "aussagen": [
+        {
+          "text": "…",
+          "wichtig": false
+        }
+      ]
+    },
+    {
+      "id": "stapler",
+      "name": "Staplerfahrer",
+      "art": "betroffener",
+      "status": "sichtbar",
+      "zustand": "leicht",
+      "betreubar": true,
+      "marker": {
+        "punkt": "halle",
+        "yaw": -0.2,
+        "pitch": -0.3
+      },
+      "markerNachRettung": {
+        "punkt": "tor",
+        "yaw": -1.9,
+        "pitch": -0.35
+      },
+      "aussagen": [
+        {
+          "text": "Mir ist etwas ins Gesicht gespritzt, es brennt!",
+          "wichtig": true
+        }
+      ]
+    }
+  ],
+  "hinweise": [
+    {
+      "id": "tafel",
+      "punkt": "absperrgrenze",
+      "yaw": 0.42,
+      "pitch": -0.05,
+      "name": "Warntafel (mit Fernglas)",
+      "befund": "{TAFEL}",
+      "wichtig": true
+    },
+    {
+      "id": "wind",
+      "punkt": "tor",
+      "yaw": 0.75,
+      "pitch": 0.25,
+      "name": "Fahne auf dem Hallendach",
+      "befund": "Wind aus West, von dir weg zum LKW.",
+      "wichtig": true
+    },
+    {
+      "id": "gully",
+      "punkt": "absperrgrenze",
+      "yaw": 0.3,
+      "pitch": -0.4,
+      "name": "Hofablauf",
+      "befund": "Die Flüssigkeit läuft auf den Hofablauf zu.",
+      "wichtig": true
+    }
+  ],
+  "aktionen": [
+    {
+      "id": "absperren",
+      "auftrag": "Absperren",
+      "ziel": "Gefahrenbereich 50 m",
+      "einheit": "trupp",
+      "standardEinheit": "wassertrupp",
+      "mittel": {
+        "erforderlich": [
+          "verkehrssicherung"
+        ],
+        "optionen": [
+          "verkehrssicherung"
+        ]
+      },
+      "wege": [
+        {
+          "id": "hof",
+          "label": "rund um den LKW",
+          "dauer": 120
+        }
+      ],
+      "standardWeg": "hof",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [],
+      "rueckmeldung": "Gefahrenbereich mit 50 m Radius abgesperrt.",
+      "nachEnde": "frei",
+      "knopf": "Gefahrenbereich absperren (50 m)"
+    },
+    {
+      "id": "mr_fahrer",
+      "auftrag": "Menschenrettung",
+      "ziel": "Fahrer im Führerhaus",
+      "einheit": "trupp",
+      "standardEinheit": "angriffstrupp",
+      "mittel": {
+        "erforderlich": [
+          "pa"
+        ],
+        "optionen": [
+          "pa",
+          "fluchthaube",
+          "messgeraet"
+        ]
+      },
+      "wege": [
+        {
+          "id": "wind",
+          "label": "mit dem Wind im Rücken",
+          "dauer": 120
+        }
+      ],
+      "standardWeg": "wind",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [
+        {
+          "person": "fahrer",
+          "status": "gerettet"
+        }
+      ],
+      "rueckmeldung": "Fahrer aus dem Führerhaus gerettet, Beförderungspapiere dabei.",
+      "nachEnde": "frei",
+      "knopf": "Fahrer aus dem Führerhaus retten",
+      "innenangriff": true
+    },
+    {
+      "id": "mr_stapler",
+      "auftrag": "Menschenrettung",
+      "ziel": "Staplerfahrer an der Halle",
+      "einheit": "person",
+      "mittel": {
+        "erforderlich": [],
+        "optionen": []
+      },
+      "wege": [
+        {
+          "id": "hof",
+          "label": "über den Hof",
+          "dauer": 45
+        }
+      ],
+      "standardWeg": "hof",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [
+        {
+          "person": "stapler",
+          "status": "gerettet"
+        }
+      ],
+      "rueckmeldung": "Staplerfahrer aus dem Gefahrenbereich gebracht, Augen werden gespült.",
+      "nachEnde": "frei",
+      "knopf": "Staplerfahrer aus dem Gefahrenbereich bringen"
+    },
+    {
+      "id": "dekon",
+      "auftrag": "Notdekontamination",
+      "ziel": "Absperrgrenze",
+      "einheit": "trupp",
+      "standardEinheit": "schlauchtrupp",
+      "mittel": {
+        "erforderlich": [
+          "c-rohr"
+        ],
+        "optionen": [
+          "c-rohr"
+        ]
+      },
+      "wege": [
+        {
+          "id": "tor",
+          "label": "auf der Windseite",
+          "dauer": 90
+        }
+      ],
+      "standardWeg": "tor",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [],
+      "rueckmeldung": "Notdekontamination an der Absperrgrenze ist einsatzbereit.",
+      "nachEnde": "gebunden",
+      "knopf": "Notdekontamination aufbauen"
+    },
+    {
+      "id": "brandschutz",
+      "auftrag": "Brandschutz sicherstellen",
+      "ziel": "Austretender Stoff",
+      "einheit": "trupp",
+      "standardEinheit": "wassertrupp",
+      "mittel": {
+        "erforderlich": {
+          "$je": "stoff",
+          "saeure": [
+            "c-rohr"
+          ],
+          "benzin": [
+            "schaumrohr"
+          ]
+        },
+        "optionen": [
+          "c-rohr",
+          "schaumrohr",
+          "pulverloescher"
+        ]
+      },
+      "wege": [
+        {
+          "id": "hof",
+          "label": "von der Windseite",
+          "dauer": 90
+        }
+      ],
+      "standardWeg": "hof",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [],
+      "rueckmeldung": "Brandschutz steht.",
+      "nachEnde": "gebunden",
+      "knopf": "Brandschutz sicherstellen"
+    },
+    {
+      "id": "niederschlagen",
+      "auftrag": "Dämpfe niederschlagen",
+      "ziel": "Säurenebel",
+      "einheit": "trupp",
+      "standardEinheit": "schlauchtrupp",
+      "mittel": {
+        "erforderlich": [
+          "pa",
+          "b-rohr"
+        ],
+        "optionen": [
+          "pa",
+          "b-rohr"
+        ]
+      },
+      "wege": [
+        {
+          "id": "hof",
+          "label": "von der Windseite",
+          "dauer": 60
+        }
+      ],
+      "standardWeg": "hof",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [
+        {
+          "bereich": "leck",
+          "rauch": 1
+        }
+      ],
+      "rueckmeldung": "Sprühstrahl steht, der Nebel wird niedergeschlagen.",
+      "nachEnde": "frei",
+      "knopf": "Säurenebel mit Sprühstrahl niederschlagen",
+      "wasser": "verbrauch",
+      "nurWenn": {
+        "stoff": "saeure"
+      }
+    },
+    {
+      "id": "loeschen",
+      "auftrag": "Brandbekämpfung",
+      "ziel": "Brennende Lache",
+      "einheit": "trupp",
+      "standardEinheit": "angriffstrupp",
+      "mittel": {
+        "erforderlich": [
+          "pa",
+          "schaumrohr"
+        ],
+        "optionen": [
+          "pa",
+          "schaumrohr",
+          "c-rohr"
+        ]
+      },
+      "wege": [
+        {
+          "id": "hof",
+          "label": "von der Windseite",
+          "dauer": 120
+        }
+      ],
+      "standardWeg": "hof",
+      "voraussetzung": {
+        "bereich": "leck",
+        "feuerMindestens": 1
+      },
+      "rueckmeldungWennNicht": "Die Lache brennt nicht.",
+      "wirkungen": [
+        {
+          "bereich": "leck",
+          "feuer": 0
+        }
+      ],
+      "rueckmeldung": "Lache mit Schaum abgedeckt, Feuer aus.",
+      "nachEnde": "frei",
+      "knopf": "Brennende Lache löschen",
+      "innenangriff": true,
+      "nurWenn": {
+        "stoff": "benzin"
+      }
+    },
+    {
+      "id": "gully",
+      "auftrag": "Ausbreitung verhindern",
+      "ziel": "Hofablauf",
+      "einheit": "person",
+      "mittel": {
+        "erforderlich": [
+          "oelbindemittel"
+        ],
+        "optionen": [
+          "oelbindemittel"
+        ]
+      },
+      "wege": [
+        {
+          "id": "hof",
+          "label": "außerhalb der Lache",
+          "dauer": 90
+        }
+      ],
+      "standardWeg": "hof",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [],
+      "rueckmeldung": "Hofablauf abgedichtet.",
+      "nachEnde": "frei",
+      "knopf": "Hofablauf abdichten"
+    },
+    {
+      "id": "wasser",
+      "auftrag": "Wasserversorgung",
+      "ziel": "Hydrant am Tor",
+      "einheit": "trupp",
+      "standardEinheit": "schlauchtrupp",
+      "mittel": {
+        "erforderlich": [
+          "b-schlauch",
+          "standrohr"
+        ],
+        "optionen": [
+          "b-schlauch",
+          "standrohr",
+          "hydrantenschluessel"
+        ]
+      },
+      "wege": [
+        {
+          "id": "tor",
+          "label": "entlang der Zufahrt",
+          "dauer": 90
+        }
+      ],
+      "standardWeg": "tor",
+      "voraussetzung": null,
+      "rueckmeldungWennNicht": null,
+      "wirkungen": [],
+      "rueckmeldung": "Wasserversorgung vom Hydranten steht.",
+      "nachEnde": "frei",
+      "knopf": "Wasserversorgung aufbauen",
+      "wasser": "versorgung"
+    },
+    {
+      "id": "abdichten",
+      "auftrag": "Leck abdichten",
+      "ziel": "Beschädigter Behälter",
+      "einheit": "trupp",
+      "standardEinheit": "angriffstrupp",
+      "mittel": {
+        "erforderlich": [
+          "pa",
+          "csa",
+          "abdichtmaterial"
+        ],
+        "optionen": [
+          "pa",
+          "csa",
+          "abdichtmaterial",
+          "messgeraet"
+        ]
+      },
+      "wege": [
+        {
+          "id": "wind",
+          "label": "mit dem Wind im Rücken",
+          "dauer": 240
+        }
+      ],
+      "standardWeg": "wind",
+      "voraussetzung": {
+        "alle": [
+          {
+            "fahrzeugVorOrt": "GW-G"
+          },
+          {
+            "aktionLaeuft": "dekon"
+          },
+          {
+            "bereich": "leck",
+            "feuerHoechstens": 0
+          }
+        ]
+      },
+      "rueckmeldungWennNicht": "Nur mit Gerätewagen Gefahrgut, einsatzbereiter Dekontamination und ohne Feuer möglich.",
+      "wirkungen": [
+        {
+          "bereich": "leck",
+          "rauch": 0
+        }
+      ],
+      "rueckmeldung": "Leck abgedichtet, Rest wird aufgefangen.",
+      "nachEnde": "frei",
+      "knopf": "Leck unter Chemikalienschutz abdichten",
+      "innenangriff": true
+    }
+  ],
+  "regeln": [
+    {
+      "id": "r_absperren",
+      "wenn": {
+        "nicht": {
+          "eine": [
+            {
+              "aktionLaeuft": "absperren"
+            },
+            {
+              "aktionErledigt": "absperren"
+            }
+          ]
+        }
+      },
+      "nachSekunden": 180,
+      "wirkungen": [
+        {
+          "meldung": "Mitarbeiter laufen ungehindert durch den Gefahrenbereich."
+        }
+      ],
+      "grund": "Mitarbeiter laufen ungehindert durch den Gefahrenbereich."
+    },
+    {
+      "id": "r_fahrer",
+      "wenn": {
+        "nicht": {
+          "person": "fahrer",
+          "status": "gerettet"
+        }
+      },
+      "nachSekunden": 420,
+      "wirkungen": [
+        {
+          "person": "fahrer",
+          "zustandStufe": 1
+        }
+      ],
+      "grund": "Der Fahrer atmet weiter Dämpfe ein."
+    },
+    {
+      "id": "r_stapler",
+      "wenn": {
+        "alle": [
+          {
+            "nicht": {
+              "person": "stapler",
+              "status": "gerettet"
+            }
+          },
+          {
+            "nicht": {
+              "person": "stapler",
+              "betreut": true
+            }
+          }
+        ]
+      },
+      "nachSekunden": 300,
+      "wirkungen": [
+        {
+          "person": "stapler",
+          "zustandStufe": 1
+        }
+      ],
+      "grund": "Der Staplerfahrer wurde nicht versorgt."
+    },
+    {
+      "id": "r_dekon",
+      "wenn": {
+        "alle": [
+          {
+            "aktionErledigt": "mr_fahrer"
+          },
+          {
+            "nicht": {
+              "aktionLaeuft": "dekon"
+            }
+          }
+        ]
+      },
+      "nachSekunden": 30,
+      "wirkungen": [
+        {
+          "meldung": "Trupp und Geretteter stehen ohne Dekontamination da."
+        }
+      ],
+      "grund": "Trupp und Geretteter stehen ohne Dekontamination da."
+    },
+    {
+      "id": "r_gully",
+      "wenn": {
+        "nicht": {
+          "eine": [
+            {
+              "aktionLaeuft": "gully"
+            },
+            {
+              "aktionErledigt": "gully"
+            }
+          ]
+        }
+      },
+      "nachSekunden": 480,
+      "wirkungen": [
+        {
+          "meldung": "Der Stoff läuft in den Hofablauf und damit in die Kanalisation."
+        }
+      ],
+      "grund": "Der Stoff läuft in den Hofablauf und damit in die Kanalisation."
+    },
+    {
+      "id": "r_spezial",
+      "wenn": {
+        "nicht": {
+          "nachgefordert": "GW-G"
+        }
+      },
+      "nachSekunden": 360,
+      "wirkungen": [
+        {
+          "bereich": "leck",
+          "rauch": 3
+        },
+        {
+          "meldung": "Das Leck wird größer, und noch sind keine Spezialkräfte unterwegs."
+        }
+      ],
+      "grund": "Das Leck wird größer, und noch sind keine Spezialkräfte unterwegs."
+    },
+    {
+      "id": "r_zuendung",
+      "wenn": {
+        "nicht": {
+          "aktionLaeuft": "brandschutz"
+        }
+      },
+      "nachSekunden": 540,
+      "wirkungen": [
+        {
+          "bereich": "leck",
+          "feuer": 2
+        },
+        {
+          "meldung": "Die Benzindämpfe zünden durch – die Lache brennt!"
+        }
+      ],
+      "grund": "Die Benzindämpfe zünden durch – die Lache brennt!",
+      "nurWenn": {
+        "stoff": "benzin"
+      }
+    }
+  ],
+  "kraefte": {
+    "alarmiert": [
+      {
+        "typ": "LF 20",
+        "eintreffen": 360
+      }
+    ],
+    "nachalarm": {
+      "standard": 900,
+      "je": {
+        "LF 20": 540,
+        "HLF 20": 540,
+        "GW-G": 780
+      }
+    },
+    "rettungsdienst": [
+      {
+        "id": "rtw1",
+        "typ": "RTW",
+        "eintreffen": 360,
+        "kapazitaet": 1
+      }
+    ],
+    "rettungsdienstNachalarm": {
+      "eintreffen": 480,
+      "kapazitaet": 1
+    },
+    "zugfuehrer": {
+      "eintreffen": 660
+    }
+  },
+  "soll": [
+    {
+      "id": "s_tafel",
+      "text": "Stoff mit dem Fernglas erkennen",
+      "begruendung": "G der GAMS-Regel: Gefahr erkennen. Die Warntafel nennt Gefahr und Stoff.",
+      "erfuellt": {
+        "untersucht": "tafel"
+      },
+      "bis": 150,
+      "fragen": [
+        "GF1-014",
+        "GF1-020"
+      ]
+    },
+    {
+      "id": "s_absperren",
+      "text": "Gefahrenbereich mit 50 m absperren",
+      "begruendung": "A der GAMS-Regel: Absperren. 50 m gelten, solange die Lage unklar ist.",
+      "erfuellt": {
+        "aktionLaeuft": "absperren"
+      },
+      "bis": 180,
+      "fragen": [
+        "GF1-015",
+        "GF1-017"
+      ]
+    },
+    {
+      "id": "s_sicherung",
+      "text": "Sicherheitstrupp stellen",
+      "begruendung": "Vor jedem Vorgehen unter Atemschutz muss ein Trupp zur Rettung der eigenen Kräfte bereitstehen.",
+      "erfuellt": {
+        "sicherheitstruppSteht": true
+      },
+      "bis": 150,
+      "fragen": [
+        "GF1-084",
+        "GF1-086"
+      ]
+    },
+    {
+      "id": "s_mr",
+      "text": "Fahrer unter Atemschutz retten",
+      "begruendung": "M der GAMS-Regel: Menschenrettung durchführen.",
+      "erfuellt": {
+        "aktionLaeuft": "mr_fahrer"
+      },
+      "bis": 240,
+      "fragen": [
+        "GF1-014",
+        "GF1-082"
+      ]
+    },
+    {
+      "id": "s_spezial",
+      "text": "Gerätewagen Gefahrgut nachfordern",
+      "begruendung": "S der GAMS-Regel: Spezialkräfte alarmieren. Sie haben die längste Anfahrt.",
+      "erfuellt": {
+        "nachgefordert": "GW-G"
+      },
+      "bis": 240,
+      "fragen": [
+        "GF1-014",
+        "GF1-019"
+      ]
+    },
+    {
+      "id": "s_dekon",
+      "text": "Notdekontamination aufbauen",
+      "begruendung": "Gerettete und Trupp müssen vor der Übergabe gereinigt werden.",
+      "erfuellt": {
+        "aktionLaeuft": "dekon"
+      },
+      "bis": 240,
+      "fragen": [
+        "GF1-019"
+      ]
+    },
+    {
+      "id": "s_rtw",
+      "text": "Weiteren Rettungswagen nachfordern",
+      "begruendung": "Zwei Verletzte, aber nur ein Rettungswagen unterwegs.",
+      "erfuellt": {
+        "nachgefordert": "RTW"
+      },
+      "bis": 240,
+      "fragen": [
+        "GF1-077"
+      ]
+    },
+    {
+      "id": "s_lagemeldung",
+      "text": "Erste Lagemeldung an die Leitstelle",
+      "begruendung": "Die Leitstelle kann nur passend nachsteuern, wenn sie die Lage kennt.",
+      "erfuellt": {
+        "lagemeldung": true
+      },
+      "bis": 300,
+      "fragen": [
+        "GF1-077"
+      ]
+    },
+    {
+      "id": "s_brandschutz",
+      "text": "Brandschutz sicherstellen",
+      "begruendung": "Bei unklarem oder brennbarem Stoff muss Löschbereitschaft bestehen.",
+      "erfuellt": {
+        "aktionLaeuft": "brandschutz"
+      },
+      "bis": 420,
+      "fragen": [
+        "GF1-033"
+      ]
+    },
+    {
+      "id": "s_abdichten",
+      "text": "Leck durch den Gerätewagen Gefahrgut abdichten lassen",
+      "begruendung": "Nur Spezialkräfte im Chemikalienschutzanzug arbeiten am Leck.",
+      "erfuellt": {
+        "aktionLaeuft": "abdichten"
+      },
+      "bis": 180,
+      "ab": {
+        "fahrzeugVorOrt": "GW-G"
+      },
+      "fragen": [
+        "GF1-017",
+        "GF1-019"
+      ]
+    },
+    {
+      "id": "s_uebergabe",
+      "text": "Einsatz an den Zugführer übergeben",
+      "begruendung": "Der Zugführer übernimmt die Einsatzleitung und braucht dafür Lage, Maßnahmen und Nachforderungen.",
+      "erfuellt": {
+        "uebergeben": true
+      },
+      "bis": 180,
+      "ab": {
+        "zugfuehrerVorOrt": true
+      },
+      "fragen": [
+        "GF1-007",
+        "GF1-077"
+      ]
+    }
+  ],
+  "lagemeldung": [
+    {
+      "text": "Gefahrstoffaustritt an einem LKW",
+      "wahr": {
+        "bereich": "leck",
+        "rauchMindestens": 1
+      },
+      "wichtig": true
+    },
+    {
+      "text": "Stoff: Salzsäure, UN 1789",
+      "wahr": {
+        "$je": "stoff",
+        "saeure": true,
+        "benzin": false
+      },
+      "wichtig": true
+    },
+    {
+      "text": "Stoff: Benzin, UN 1203",
+      "wahr": {
+        "$je": "stoff",
+        "saeure": false,
+        "benzin": true
+      },
+      "wichtig": true
+    },
+    {
+      "text": "Eine Person im Führerhaus",
+      "wahr": {
+        "nicht": {
+          "person": "fahrer",
+          "status": "gerettet"
+        }
+      },
+      "wichtig": true
+    },
+    {
+      "text": "Eine Person mit Augenverletzung",
+      "wahr": {
+        "nicht": {
+          "person": "stapler",
+          "status": "uebergeben"
+        }
+      },
+      "wichtig": true
+    },
+    {
+      "text": "Gefahrenbereich mit 50 m abgesperrt",
+      "wahr": {
+        "aktionErledigt": "absperren"
+      },
+      "wichtig": true
+    },
+    {
+      "text": "Lache brennt",
+      "wahr": {
+        "bereich": "leck",
+        "feuerMindestens": 1
+      },
+      "wichtig": true
+    },
+    {
+      "text": "Radioaktiver Stoff ausgetreten",
+      "wahr": false,
+      "wichtig": false
+    },
+    {
+      "text": "Leck abgedichtet",
+      "wahr": {
+        "bereich": "leck",
+        "rauchHoechstens": 0
+      },
+      "wichtig": true
+    }
+  ],
+  "ende": {
+    "alle": [
+      {
+        "alleBetroffenen": "uebergeben"
+      },
+      {
+        "bereich": "leck",
+        "rauchHoechstens": 0
+      },
+      {
+        "bereich": "leck",
+        "feuerHoechstens": 0
+      }
+    ]
+  },
+  "lageplan": {
+    "flaechen": [
+      {
+        "x": -60,
+        "y": -40,
+        "breite": 220,
+        "hoehe": 140,
+        "art": "rasen"
+      },
+      {
+        "x": -10,
+        "y": 16,
+        "breite": 112,
+        "hoehe": 42,
+        "art": "strasse",
+        "text": "Speditionshof"
+      },
+      {
+        "x": 14,
+        "y": 0,
+        "breite": 50,
+        "hoehe": 16,
+        "art": "gebaeude",
+        "dach": "flach",
+        "text": "Umschlaghalle"
+      }
+    ],
+    "waende": [],
+    "objekte": [
+      {
+        "art": "container",
+        "ort": [
+          80,
+          34
+        ],
+        "dreh": 0,
+        "farbe": "#3f6f8f"
+      },
+      {
+        "art": "auto",
+        "ort": [
+          72,
+          34
+        ],
+        "dreh": 0,
+        "farbe": "#d8d8d8"
+      },
+      {
+        "art": "tor",
+        "ort": [
+          36,
+          16
+        ]
+      },
+      {
+        "art": "hydrant",
+        "ort": [
+          2,
+          20
+        ]
+      },
+      {
+        "art": "baum",
+        "ort": [
+          -16,
+          6
+        ]
+      },
+      {
+        "art": "baum",
+        "ort": [
+          -16,
+          52
+        ]
+      }
+    ],
+    "effekte": [
+      {
+        "art": "rauch",
+        "ort": [
+          82,
+          39
+        ],
+        "sichtbarWenn": {
+          "bereich": "leck",
+          "rauchMindestens": 1
+        }
+      },
+      {
+        "art": "feuer",
+        "ort": [
+          82,
+          39
+        ],
+        "sichtbarWenn": {
+          "bereich": "leck",
+          "feuerMindestens": 1
+        }
+      }
+    ],
+    "punkte": {
+      "tor": [
+        6,
+        38
+      ],
+      "absperrgrenze": [
+        36,
+        38
+      ],
+      "halle": [
+        34,
+        20
+      ]
+    },
+    "stellplaetze": [
+      [
+        14,
+        42
+      ],
+      [
+        -4,
+        42
+      ],
+      [
+        14,
+        52
+      ],
+      [
+        -4,
+        52
+      ],
+      [
+        -22,
+        42
+      ]
+    ],
+    "wege": {
+      "absperren": [
+        [
+          40,
+          48
+        ]
+      ],
+      "mr_fahrer": [
+        [
+          40,
+          38
+        ],
+        [
+          70,
+          36
+        ]
+      ],
+      "mr_stapler": [
+        [
+          32,
+          24
+        ]
+      ],
+      "dekon": [
+        [
+          34,
+          40
+        ]
+      ],
+      "brandschutz": [
+        [
+          56,
+          42
+        ]
+      ],
+      "niederschlagen": [
+        [
+          60,
+          42
+        ]
+      ],
+      "loeschen": [
+        [
+          66,
+          40
+        ]
+      ],
+      "gully": [
+        [
+          60,
+          48
+        ]
+      ],
+      "wasser": [
+        [
+          2,
+          24
+        ]
+      ],
+      "abdichten": [
+        [
+          40,
+          38
+        ],
+        [
+          78,
+          38
+        ]
+      ]
+    }
+  }
+}

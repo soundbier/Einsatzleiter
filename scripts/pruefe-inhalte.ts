@@ -2,6 +2,7 @@
 // Aufruf: node scripts/pruefe-inhalte.ts [datenordner]
 import { readdirSync, readFileSync } from 'node:fs';
 import { pruefeFahrzeuge, pruefeSzenarioRoh } from '../src/einsatz/modell/validierung.ts';
+import { pruefeFragen } from '../src/fragen/validierung.ts';
 import type { FahrzeugDaten } from '../src/einsatz/modell/typen.ts';
 
 const basis = process.argv[2] ?? 'data';
@@ -36,6 +37,7 @@ if (fz !== undefined) {
   const r = pruefeFahrzeuge(fz);
   bericht(fzPfad, r.fehler, r.hinweise);
   if (r.fehler.length === 0) {
+    const fragen = new Set(pruefeFragen(readFileSync(`${basis}/fragen.csv`, 'utf8')).fragen.map((f) => f.id));
     for (const e of readdirSync(`${basis}/szenarien`, { withFileTypes: true })) {
       if (!e.isDirectory()) continue;
       const ordner = `${basis}/szenarien/${e.name}`;
@@ -44,6 +46,9 @@ if (fz !== undefined) {
       if (s === undefined) continue;
       const r2 = pruefeSzenarioRoh(s, fz as FahrzeugDaten, new Set(dateienIn(ordner)));
       if ((s as { id?: unknown }).id !== e.name) r2.fehler.push(`id: muss dem Ordnernamen „${e.name}“ entsprechen`);
+      for (const m of (s as { soll?: { id: string; fragen?: string[] }[] }).soll ?? []) {
+        for (const f of m.fragen ?? []) if (!fragen.has(f)) r2.fehler.push(`soll „${m.id}“: Frage „${f}“ fehlt in fragen.csv`);
+      }
       bericht(pfad, r2.fehler, r2.hinweise);
     }
   }

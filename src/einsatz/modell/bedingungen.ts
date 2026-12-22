@@ -8,6 +8,13 @@ export interface Lage {
   auftraege: { aktionId: string | null; weg?: string; status: 'laeuft' | 'haelt' | 'erledigt' | 'abgebrochen' }[];
   fahrzeuge: { typ: string; vorOrt: boolean }[];
   externe: { vorOrt: boolean }[];
+  sicherheitstrupp?: boolean;
+  lagemeldung?: boolean;
+  zugfuehrer?: boolean;
+  uebergeben?: boolean;
+  nachgefordert?: string[];
+  besucht?: string[];
+  untersucht?: string[];
 }
 
 export const statusRang = (s: PersonStatus): number => PERSON_STATUS.indexOf(s);
@@ -37,5 +44,12 @@ export function pruefe(b: Bedingung, l: Lage): boolean {
   if ('aktionErledigt' in b) return l.auftraege.some((a) => a.aktionId === b.aktionErledigt && (a.status === 'haelt' || a.status === 'erledigt'));
   if ('fahrzeugVorOrt' in b) return l.fahrzeuge.some((f) => f.typ === b.fahrzeugVorOrt && f.vorOrt);
   if ('rettungsdienstVorOrt' in b) return l.externe.some((e) => e.vorOrt) === b.rettungsdienstVorOrt;
+  if ('sicherheitstruppSteht' in b) return (l.sicherheitstrupp ?? false) === b.sicherheitstruppSteht;
+  if ('lagemeldung' in b) return (l.lagemeldung ?? false) === b.lagemeldung;
+  if ('zugfuehrerVorOrt' in b) return (l.zugfuehrer ?? false) === b.zugfuehrerVorOrt;
+  if ('uebergeben' in b) return (l.uebergeben ?? false) === b.uebergeben;
+  if ('nachgefordert' in b) return l.nachgefordert?.includes(b.nachgefordert) ?? false;
+  if ('besucht' in b) return l.besucht?.includes(b.besucht) ?? false;
+  if ('untersucht' in b) return l.untersucht?.includes(b.untersucht) ?? false;
   return l.personen.filter((p) => p.art === 'betroffener' && p.aktiv).every((p) => statusRang(p.status) >= statusRang(b.alleBetroffenen));
 }

@@ -557,3 +557,17 @@ Spezifikation: `docs/superpowers/specs/2026-12-19-loeschwasser-design.md`.
 - **Leerer Tank:** Verbrauchsaufträge an diesem Fahrzeug brechen ab („Wasser weg!“), dazu eine Verschlechterung „Löschangriff ohne gesicherte Wasserversorgung abgebrochen“.
 - **Anzeige:** Wasserstand je Fahrzeug in der Mannschaftskarte (`sim/wasser.ts`, `wasserAnzeige`).
 - **Fahrzeugwahl:** Befehle mit `wasser` nehmen optional `fahrzeug` (instanzId): von dort wird gelöscht bzw. dorthin die Leitung gelegt; ohne Angabe gilt die Automatik oben. Eine weitere Wasserversorgung ist zu einem anderen Fahrzeug möglich.
+
+## 14. Bewertung, Atemschutz, Meldungen, Prüfung
+
+**Musterlösung** (`soll` im Szenario): `id`, `text`, `begruendung`, `erfuellt` (Bedingung), `bis` (Sekunden), optional `ab` (Bedingung für den Fristbeginn, sonst Einsatzbeginn) und `fragen` (IDs aus `fragen.csv`). Stand in der Auswertung: im Zeitziel, zu spät, fehlt, noch offen (Übung endete vor der Frist, zählt nicht). Die Zeitziele sind eigene Richtwerte, keine Vorgaben einer Dienstvorschrift. `musterloesung.test.ts` prüft, dass jedes Szenario lösbar und jedes Zeitziel erreichbar ist.
+
+**Atemschutz** (`sim/atemschutz.ts`): Gerät mit 300 bar, Verbrauch 10–13 bar/min je Träger, Restdruckwarner bei 55 bar (erzwingt den Rückzug), Druckabfrage spätestens alle 10 min. Der aktuelle Druck ist nur nach einer Abfrage sichtbar. Der Rückzug dauert ein Drittel der Auftragszeit (20–120 s). Benutzte Geräte gehen nicht zurück in den Vorrat; derselbe Trupp darf ab 150 bar erneut vorgehen. Alle Werte sind vereinfachte Annahmen.
+
+**Meldungen** (`lagemeldung` im Szenario): Liste aus `text`, `wahr` (Wahrheitswert oder Bedingung) und `wichtig`. Gewertet werden falsche und fehlende wichtige Aussagen, an die Leitstelle und an den Zugführer (`kraefte.zugfuehrer.eintreffen`).
+
+**Weitere Bedingungen**: `sicherheitstruppSteht`, `lagemeldung`, `zugfuehrerVorOrt`, `uebergeben`, `nachgefordert`, `besucht`, `untersucht`.
+
+**Prüfungsmodus** (`#/pruefung`): Lehrgang, Anzahl und Zeitlimit wählbar, keine Auflösung vor der Abgabe, Ergebnis je Kategorie. Beantwortete Fragen ändern den Lernstand, offene nicht. `#/fragen?ids=a,b` übt nur bestimmte Fragen.
+
+**Ton**: Funkton (Web Audio, an) und Vorlesen (`speechSynthesis`, aus), gespeichert unter `elt.ton.v1`. **Sicherung**: JSON-Datei mit Lernstand, Einsätzen und Einstellungen; beim Einlesen gilt je Frage der neuere Eintrag. **PDF**: Druckansicht des Browsers.

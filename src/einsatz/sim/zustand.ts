@@ -3,7 +3,7 @@ import type { FahrzeugDaten, Marker, Person, PersonStatus, Szenario, Wirkung } f
 
 export type Modus = 'A' | 'B';
 
-export type Aufgabe = { art: 'frei' } | { art: 'betreuung'; personIds: string[] } | { art: 'einsatz'; auftragId: string; /** Zusatzaufgabe, z. B. „Drehleiter bedienen“ */ als?: string };
+export type Aufgabe = { art: 'frei' } | { art: 'rueckzug'; name: string; bis: number } | { art: 'betreuung'; personIds: string[] } | { art: 'einsatz'; auftragId: string; /** Zusatzaufgabe, z. B. „Drehleiter bedienen“ */ als?: string };
 
 export interface Mitglied {
   id: string;
@@ -12,6 +12,8 @@ export interface Mitglied {
   aufgabe: Aufgabe;
   /** Teil des Sicherheitstrupps (zusätzlich zur Aufgabe) */
   sicherung: boolean;
+  /** getragener Pressluftatmer: Druck (bar) und Verbrauch (bar/min) */
+  pa?: { druck: number; verbrauch: number };
 }
 
 export interface FahrzeugInstanz {
@@ -67,6 +69,8 @@ export interface Auftrag {
   quelle?: string;
   /** Fahrzeug, von dem aus gelöscht bzw. zu dem die Wasserversorgung gelegt wird */
   fahrzeug?: string;
+  /** Atemschutzüberwachung: Zeitpunkt, bis zu dem die nächste Druckabfrage fällig ist, und bisherige Abfragen */
+  pa?: { naechste: number; abfragen: { t: number; druck: number }[] };
 }
 
 export interface Externer {
@@ -125,8 +129,8 @@ export interface Zustand {
   personen: PersonZustand[];
   bereiche: { id: string; name: string; feuer: number; rauch: number; gelueftet: boolean }[];
   auftraege: Auftrag[];
-  /** Gestellter Sicherheitstrupp mit gebundenen Mitteln */
-  sicherheitstrupp: { ids: string[]; name: string; mittel: Record<string, number> } | null;
+  /** Gestellter Sicherheitstrupp */
+  sicherheitstrupp: { ids: string[]; name: string } | null;
   regeln: { id: string; akkumuliert: number; ausgeloest: boolean }[];
   externe: Externer[];
   protokoll: Ereignis[];
@@ -136,6 +140,14 @@ export interface Zustand {
   wurf: Wurf;
   /** Modus „Wasser realistisch“ */
   wasserModus: boolean;
+  atemschutz: { versaeumt: { t: number; name: string }[]; warnungen: { t: number; name: string }[] };
+  zugfuehrer: { eintreffen: number; vorOrt: boolean } | null;
+  /** nachalarmierte Fahrzeugtypen bzw. „RTW“ */
+  nachgefordert: string[];
+  /** Lagemeldungen und Übergabe mit falschen und fehlenden Aussagen */
+  meldungen: { t: number; an: 'leitstelle' | 'zugfuehrer'; falsch: string[]; fehlend: string[] }[];
+  /** Fristbeginn und Erledigung je Soll-Maßnahme */
+  soll: { id: string; ab: number | null; um: number | null }[];
 }
 
 export interface Wurf {
@@ -179,6 +191,13 @@ export function lage(z: Zustand): Lage {
     auftraege: z.auftraege,
     fahrzeuge: z.fahrzeuge,
     externe: z.externe,
+    sicherheitstrupp: z.sicherheitstrupp !== null,
+    lagemeldung: z.meldungen.some((m) => m.an === 'leitstelle'),
+    zugfuehrer: z.zugfuehrer?.vorOrt ?? false,
+    uebergeben: z.meldungen.some((m) => m.an === 'zugfuehrer'),
+    nachgefordert: z.nachgefordert,
+    besucht: z.besucht,
+    untersucht: z.untersucht,
   };
 }
 
@@ -217,6 +236,18 @@ export function merkeHinweise(z: Zustand): void {
   }
 }
 
+/** Merkt, wann die Frist einer Soll-Maßnahme beginnt und wann sie erledigt ist. */
+export function merkeSoll(z: Zustand): void {
+  if (!z.szenario.soll) return;
+  const l = lage(z);
+  for (const e of z.soll) {
+    if (e.um !== null) continue;
+    const s = z.szenario.soll.find((x) => x.id === e.id)!;
+    if (e.ab === null && s.ab && pruefe(s.ab, l)) e.ab = z.zeit;
+    if (pruefe(s.erfuellt, l)) e.um = z.zeit;
+  }
+}
+
 export function starte(szenario: Szenario, fz: FahrzeugDaten, wahl: Wahl, wurf: Wurf = { ergebnis: {}, ausgangslage: [] }): Zustand {
   const start = szenario.punkte.find((p) => p.start)!;
   const z: Zustand = {
@@ -248,6 +279,11 @@ export function starte(szenario: Szenario, fz: FahrzeugDaten, wahl: Wahl, wurf: 
     zaehler: 0,
     wurf: structuredClone(wurf),
     wasserModus: wahl.wasser ?? false,
+    atemschutz: { versaeumt: [], warnungen: [] },
+    zugfuehrer: szenario.kraefte.zugfuehrer ? { ...szenario.kraefte.zugfuehrer, vorOrt: false } : null,
+    nachgefordert: [],
+    meldungen: [],
+    soll: (szenario.soll ?? []).map((s) => ({ id: s.id, ab: s.ab ? null : 0, um: null })),
   };
   if (!wahl.fahrzeuge.length) throw new Error('Mindestens ein eigenes Fahrzeug wählen');
   for (const typ of wahl.fahrzeuge) fahrzeugTyp(z, typ);

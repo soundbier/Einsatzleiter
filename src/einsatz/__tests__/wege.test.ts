@@ -75,7 +75,7 @@ describe('Wege mit eigenen Mitteln, Voraussetzungen und Zusatzkräften', () => {
   it('Modus B: eigener Knopf je Weg', () => {
     let z = mitSicherung(neu('B'));
     z = befehl(z, { art: 'aktion', aktionId: 'mr_3og', wegId: 'treppenraum' });
-    expect(z.auftraege.at(-1)).toMatchObject({ aktionId: 'mr_3og', weg: 'treppenraum', mittel: { pa: 2, fluchthaube: 1 } });
+    expect(z.auftraege.at(-1)).toMatchObject({ aktionId: 'mr_3og', weg: 'treppenraum', mittel: { fluchthaube: 1 } });
   });
 
   it('Modus B über Drehleiter: der DLK-Maschinist wird nicht in den Trupp gezogen', () => {

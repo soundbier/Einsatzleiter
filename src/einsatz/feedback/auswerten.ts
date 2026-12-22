@@ -1,4 +1,8 @@
+import { SOFTBLOCK } from '../sim/engine.ts';
 import type { EndeGrund, Ereignis, Zustand } from '../sim/zustand.ts';
+
+/** Stand einer Soll-Maßnahme; `offen`: Übung endete vor Ablauf der Frist */
+export type SollStand = 'rechtzeitig' | 'spaet' | 'fehlt' | 'offen';
 
 export interface Feedback {
   titel: string;
@@ -30,6 +34,34 @@ export interface Feedback {
     hinweise: { untersucht: string[]; uebersehen: string[] };
     wichtigeAussagen: { gehoert: number; gesamt: number };
   };
+  /** Musterlösung in Reihenfolge der Zeitziele; `ziel` und `um` in Einsatzzeit */
+  soll: { text: string; begruendung: string; ziel: number; um: number | null; stand: SollStand }[];
+  /** `trupps`: Aufträge unter Atemschutz */
+  atemschutz: { trupps: number; abfragen: number; versaeumt: { t: number; name: string }[]; warnungen: { t: number; name: string }[] };
+  meldungen: Zustand['meldungen'];
+  /** Fragen aus fragen.csv zu den Fehlern dieses Einsatzes */
+  fragen: { grund: string; ids: string[] }[];
+}
+
+/** Fragen zu Fehlern, die in jedem Szenario vorkommen können */
+const FRAGEN = {
+  befehl: ['GF1-076'],
+  atemschutz: ['GF1-085', 'GF1-086', 'GF1-084'],
+  sicherheitstrupp: ['GF1-084'],
+  meldung: ['GF1-077'],
+  erkundung: ['GF1-073'],
+  wasser: ['GF1-096'],
+};
+
+function bewerteSoll(z: Zustand): (Feedback['soll'][number] & { fragen: string[] })[] {
+  return (z.szenario.soll ?? []).flatMap((s) => {
+    const e = z.soll.find((x) => x.id === s.id)!;
+    // ohne Fristbeginn war die Maßnahme nicht nötig – außer sie wurde trotzdem (vorausschauend) getroffen
+    if (e.ab === null && e.um === null) return [];
+    const ziel = (e.ab ?? e.um!) + s.bis;
+    const stand: SollStand = e.um !== null ? (e.um <= ziel ? 'rechtzeitig' : 'spaet') : z.zeit > ziel || (z.beendet?.grund === 'endbedingung' && !s.ab) ? 'fehlt' : 'offen';
+    return [{ text: s.text, begruendung: s.begruendung, ziel, um: e.um, stand, fragen: s.fragen ?? [] }];
+  }).sort((a, b) => a.ziel - b.ziel);
 }
 
 const ZEITSTRAHL = new Set(['befehl', 'rueckmeldung', 'meldung', 'verschlechterung', 'eintreffen', 'denkpause', 'ende']);
@@ -45,6 +77,18 @@ export function auswerten(z: Zustand): Feedback {
   });
   const untersucht = [...new Set((s.hinweise ?? []).filter((h) => z.untersucht.includes(h.id)).map((h) => h.name))];
   const angesprochen = erreichbar.filter((p) => z.personen.find((x) => x.id === p.id)!.angesprochen);
+  const soll = bewerteSoll(z);
+  const unvollstaendig = z.protokoll.some((e) => e.art === 'befehl' && e.modus === 'A' && e.fehlend.length > 0);
+  const ohneSicherung = z.protokoll.some((e) => e.art === 'rueckmeldung' && e.text.includes(SOFTBLOCK));
+  const fragen = [
+    ...soll.filter((s) => (s.stand === 'fehlt' || s.stand === 'spaet') && s.fragen.length).map((s) => ({ grund: `${s.stand === 'fehlt' ? 'Fehlt' : 'Zu spät'}: ${s.text}`, ids: s.fragen })),
+    ...(z.atemschutz.versaeumt.length || z.atemschutz.warnungen.length ? [{ grund: 'Lücken in der Atemschutzüberwachung', ids: FRAGEN.atemschutz }] : []),
+    ...(ohneSicherung ? [{ grund: 'Vorgehen ohne Sicherheitstrupp befohlen', ids: FRAGEN.sicherheitstrupp }] : []),
+    ...(z.meldungen.some((m) => m.falsch.length || m.fehlend.length) ? [{ grund: 'Lagemeldung falsch oder unvollständig', ids: FRAGEN.meldung }] : []),
+    ...(z.protokoll.some((e) => e.art === 'verschlechterung' && e.regelId === 'wassermangel') ? [{ grund: 'Löschwasser ausgegangen', ids: FRAGEN.wasser }] : []),
+    ...(unvollstaendig ? [{ grund: 'Unvollständige Befehle', ids: FRAGEN.befehl }] : []),
+    ...(s.punkte.some((p) => !z.besucht.includes(p.id)) ? [{ grund: 'Einsatzstelle nicht vollständig erkundet', ids: FRAGEN.erkundung }] : []),
+  ];
   const wichtig = (ps: typeof erreichbar) => ps.reduce((n, p) => n + p.aussagen.filter((a) => a.wichtig).length, 0);
 
   return {
@@ -74,6 +118,14 @@ export function auswerten(z: Zustand): Feedback {
       },
       wichtigeAussagen: { gehoert: wichtig(angesprochen), gesamt: wichtig(erreichbar) },
     },
+    soll: soll.map(({ fragen: _, ...rest }) => rest),
+    atemschutz: {
+      trupps: z.auftraege.filter((a) => a.pa).length,
+      abfragen: z.auftraege.reduce((n, a) => n + (a.pa?.abfragen.length ?? 0), 0),
+      ...z.atemschutz,
+    },
+    meldungen: z.meldungen,
+    fragen,
   };
 }
 
@@ -81,3 +133,9 @@ export const mmss = (s: number): string => {
   const t = Math.floor(s);
   return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
 };
+
+/** Soll-Maßnahmen im Zeitziel; offene zählen nicht mit. */
+export const sollBilanz = (f: Feedback): { erreicht: number; gesamt: number } => ({
+  erreicht: f.soll.filter((s) => s.stand === 'rechtzeitig').length,
+  gesamt: f.soll.filter((s) => s.stand !== 'offen').length,
+});

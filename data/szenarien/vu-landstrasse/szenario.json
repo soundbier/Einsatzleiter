@@ -77,11 +77,26 @@
     "meldebild": "PKW gegen Baum, eine Person eingeklemmt",
     "adresse": "Landstraße L 12, km 4,5",
     "kalteLage": [
-      {"titel": "Zeit", "text": "Werktag, 7:10 Uhr – Berufsverkehr"},
-      {"titel": "Wetter", "text": "3 °C, stellenweise Nebel, Fahrbahn feucht"},
-      {"titel": "Objekt", "text": "Landstraße außerorts, Bäume und Graben am Fahrbahnrand"},
-      {"titel": "Verkehr", "text": "Straße noch nicht gesperrt, fließender Verkehr"},
-      {"titel": "Löschwasser", "text": "Keine Hydranten – nur Fahrzeugtank"}
+      {
+        "titel": "Zeit",
+        "text": "Werktag, 7:10 Uhr – Berufsverkehr"
+      },
+      {
+        "titel": "Wetter",
+        "text": "3 °C, stellenweise Nebel, Fahrbahn feucht"
+      },
+      {
+        "titel": "Objekt",
+        "text": "Landstraße außerorts, Bäume und Graben am Fahrbahnrand"
+      },
+      {
+        "titel": "Verkehr",
+        "text": "Straße noch nicht gesperrt, fließender Verkehr"
+      },
+      {
+        "titel": "Löschwasser",
+        "text": "Keine Hydranten – nur Fahrzeugtank"
+      }
     ]
   },
   "maxSpielzeit": 3600,
@@ -1165,8 +1180,213 @@
     "rettungsdienstNachalarm": {
       "eintreffen": 600,
       "kapazitaet": 1
+    },
+    "zugfuehrer": {
+      "eintreffen": 900
     }
   },
+  "soll": [
+    {
+      "id": "s_absichern",
+      "text": "Einsatzstelle absichern",
+      "begruendung": "Fließender Verkehr gefährdet Einsatzkräfte und Verletzte sofort.",
+      "erfuellt": {
+        "aktionLaeuft": "absichern"
+      },
+      "bis": 90,
+      "fragen": [
+        "GF1-063",
+        "GF1-098"
+      ]
+    },
+    {
+      "id": "s_brandschutz",
+      "text": "Brandschutz sicherstellen",
+      "begruendung": "Auslaufende Betriebsstoffe und die Batterie können zünden.",
+      "erfuellt": {
+        "eine": [
+          {
+            "aktionLaeuft": "brandschutz"
+          },
+          {
+            "aktionLaeuft": "loeschen"
+          }
+        ]
+      },
+      "bis": 180,
+      "fragen": [
+        "GF1-063"
+      ]
+    },
+    {
+      "id": "s_betreuung",
+      "text": "Eingeklemmten Fahrer betreuen lassen",
+      "begruendung": "Der Patient darf nicht allein bleiben, sein Zustand muss beobachtet werden.",
+      "erfuellt": {
+        "eine": [
+          {
+            "person": "fahrer",
+            "betreut": true
+          },
+          {
+            "person": "fahrer",
+            "status": "gerettet"
+          }
+        ]
+      },
+      "bis": 180,
+      "fragen": [
+        "GF1-064"
+      ]
+    },
+    {
+      "id": "s_umfeld",
+      "text": "Umfeld nach der Beifahrerin absuchen",
+      "begruendung": "Der Ersthelfer hat zwei Insassen gesehen.",
+      "erfuellt": {
+        "eine": [
+          {
+            "aktionLaeuft": "umfeld"
+          },
+          {
+            "person": "beifahrer",
+            "status": "gefunden"
+          },
+          {
+            "aktionLaeuft": "rettung_beifahrer"
+          }
+        ]
+      },
+      "bis": 240,
+      "fragen": [
+        "GF1-073"
+      ]
+    },
+    {
+      "id": "s_sichern",
+      "text": "Fahrzeug unterbauen",
+      "begruendung": "Erst ein gesichertes Fahrzeug macht die Rettung für Patient und Trupp sicher.",
+      "erfuellt": {
+        "aktionLaeuft": "unterbauen"
+      },
+      "bis": 240,
+      "fragen": [
+        "GF1-057"
+      ]
+    },
+    {
+      "id": "s_lagemeldung",
+      "text": "Erste Lagemeldung an die Leitstelle",
+      "begruendung": "Die Leitstelle kann nur passend nachsteuern, wenn sie die Lage kennt.",
+      "erfuellt": {
+        "lagemeldung": true
+      },
+      "bis": 300,
+      "fragen": [
+        "GF1-077"
+      ]
+    },
+    {
+      "id": "s_strom",
+      "text": "Fahrzeug stromlos schalten",
+      "begruendung": "Nicht ausgelöste Airbags und Gurtstraffer sind sonst eine Gefahr.",
+      "erfuellt": {
+        "aktionLaeuft": "batterie"
+      },
+      "bis": 420,
+      "fragen": [
+        "GF1-068"
+      ]
+    },
+    {
+      "id": "s_rettung",
+      "text": "Technische Rettung beginnen",
+      "begruendung": "Ziel ist die Übergabe an den Rettungsdienst innerhalb der ersten Stunde, bei kritischem Zustand deutlich früher.",
+      "erfuellt": {
+        "aktionLaeuft": "rettung"
+      },
+      "bis": {
+        "$je": "patient",
+        "stabil": 720,
+        "kritisch": 420
+      },
+      "fragen": [
+        "GF1-064",
+        "GF1-066"
+      ]
+    },
+    {
+      "id": "s_uebergabe",
+      "text": "Einsatz an den Zugführer übergeben",
+      "begruendung": "Der Zugführer übernimmt die Einsatzleitung und braucht dafür Lage, Maßnahmen und Nachforderungen.",
+      "erfuellt": {
+        "uebergeben": true
+      },
+      "bis": 180,
+      "ab": {
+        "zugfuehrerVorOrt": true
+      },
+      "fragen": [
+        "GF1-007",
+        "GF1-077"
+      ]
+    }
+  ],
+  "lagemeldung": [
+    {
+      "text": "Verkehrsunfall, PKW gegen Baum",
+      "wahr": true,
+      "wichtig": true
+    },
+    {
+      "text": "Eine Person eingeklemmt",
+      "wahr": {
+        "nicht": {
+          "person": "fahrer",
+          "status": "gerettet"
+        }
+      },
+      "wichtig": true
+    },
+    {
+      "text": "Zwei Personen eingeklemmt",
+      "wahr": false,
+      "wichtig": false
+    },
+    {
+      "text": "Eine weitere verletzte Person außerhalb des Fahrzeugs",
+      "wahr": {
+        "alle": [
+          {
+            "person": "beifahrer",
+            "status": "sichtbar"
+          },
+          {
+            "nicht": {
+              "person": "beifahrer",
+              "status": "uebergeben"
+            }
+          }
+        ]
+      },
+      "wichtig": true
+    },
+    {
+      "text": "Fahrzeug brennt",
+      "wahr": {
+        "bereich": "pkw",
+        "feuerMindestens": 1
+      },
+      "wichtig": true
+    },
+    {
+      "text": "Alle Personen gerettet",
+      "wahr": {
+        "alleBetroffenen": "gerettet"
+      },
+      "wichtig": true
+    }
+  ],
   "ende": {
     "alle": [
       {

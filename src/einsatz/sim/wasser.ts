@@ -27,7 +27,7 @@ function verbrauch(z: Zustand, a: Auftrag): number {
 }
 
 /** Zieht Wasser für `dt` Sekunden ab; bei leerem Tank brechen die Löschaufträge an diesem Fahrzeug ab. */
-export function verbraucheWasser(z: Zustand, dt: number, gibFrei: (auftragId: string, status: 'erledigt' | 'abgebrochen') => void): void {
+export function verbraucheWasser(z: Zustand, dt: number, zieheZurueck: (a: Auftrag) => void): void {
   for (const f of z.fahrzeuge) {
     if (f.versorgt) continue;
     const aktiv = z.auftraege.filter((a) => a.quelle === f.instanzId && (a.status === 'laeuft' || a.status === 'haelt'));
@@ -35,7 +35,7 @@ export function verbraucheWasser(z: Zustand, dt: number, gibFrei: (auftragId: st
     f.wasser = Math.max(0, (f.wasser ?? 0) - aktiv.reduce((n, a) => n + verbrauch(z, a), 0) * dt);
     if (f.wasser > 0) continue;
     for (const a of aktiv) {
-      gibFrei(a.id, a.status === 'laeuft' ? 'abgebrochen' : 'erledigt');
+      zieheZurueck(a);
       protokolliere(z, { art: 'rueckmeldung', text: `${a.einheitName}: Wasser weg! Wir gehen zurück.` });
     }
     protokolliere(z, { art: 'verschlechterung', regelId: 'wassermangel', grund: `Löschangriff ohne gesicherte Wasserversorgung abgebrochen (${f.typ}).`, wirkungen: [] });
