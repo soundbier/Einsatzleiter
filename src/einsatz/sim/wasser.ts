@@ -1,12 +1,15 @@
 // Modus „Wasser realistisch“: Tankinhalt je Fahrzeug, Verbrauch der Strahlrohre, Wasserversorgung.
+import { fahrzeugName } from './mannschaft.ts';
 import { fahrzeugTyp, protokolliere, type Auftrag, type FahrzeugInstanz, type Zustand } from './zustand.ts';
 
 const mitPumpe = (z: Zustand, f: FahrzeugInstanz) => f.vorOrt && fahrzeugTyp(z, f.typ).pumpe;
-const hatWasser = (f: FahrzeugInstanz) => !!f.versorgt || (f.wasser ?? 0) > 0;
+/** Fahrzeuge vor Ort, die Löschwasser abgeben bzw. eingespeist werden können. */
+export const pumpenFahrzeuge = (z: Zustand): FahrzeugInstanz[] => z.fahrzeuge.filter((f) => mitPumpe(z, f));
+export const hatWasser = (f: FahrzeugInstanz) => !!f.versorgt || (f.wasser ?? 0) > 0;
 
 /** Wasserquelle für einen Löschauftrag: Fahrzeug der Einheit, sonst versorgtes, sonst das mit dem meisten Wasser. */
 export function wasserQuelle(z: Zustand, ids: string[]): FahrzeugInstanz | undefined {
-  const kandidaten = z.fahrzeuge.filter((f) => mitPumpe(z, f) && hatWasser(f));
+  const kandidaten = pumpenFahrzeuge(z).filter(hatWasser);
   const eigenes = z.mannschaft.find((m) => m.id === ids[0])?.fahrzeug;
   return kandidaten.find((f) => f.instanzId === eigenes)
     ?? kandidaten.find((f) => f.versorgt)
@@ -39,17 +42,22 @@ export function verbraucheWasser(z: Zustand, dt: number, gibFrei: (auftragId: st
   }
 }
 
-/** Fertige Wasserversorgung: an das Fahrzeug der Einheit, sonst das eigene, sonst das erste mit Pumpe. */
+/** Ziel der Wasserversorgung ohne Angabe: Fahrzeug der Einheit, sonst das eigene, sonst das erste mit Pumpe. */
+export function versorgungsZiel(z: Zustand, ids: string[]): FahrzeugInstanz | undefined {
+  const kandidaten = pumpenFahrzeuge(z);
+  const einheit = z.mannschaft.find((m) => m.id === ids[0])?.fahrzeug;
+  return kandidaten.find((f) => f.instanzId === einheit) ?? kandidaten.find((f) => f.eigenes) ?? kandidaten[0];
+}
+
+/** Fertige Wasserversorgung an das befohlene Fahrzeug anschließen. */
 export function schliesseVersorgungAn(z: Zustand, a: Auftrag): void {
-  const kandidaten = z.fahrzeuge.filter((f) => mitPumpe(z, f));
-  const einheit = z.mannschaft.find((m) => m.id === a.einheit[0])?.fahrzeug;
-  const ziel = kandidaten.find((f) => f.instanzId === einheit) ?? kandidaten.find((f) => f.eigenes) ?? kandidaten[0];
+  const ziel = z.fahrzeuge.find((f) => f.instanzId === a.fahrzeug) ?? versorgungsZiel(z, a.einheit);
   if (!ziel) {
     protokolliere(z, { art: 'meldung', text: 'Kein Fahrzeug mit Pumpe vor Ort – Wasserversorgung kann nicht angeschlossen werden.' });
     return;
   }
   ziel.versorgt = true;
-  protokolliere(z, { art: 'meldung', text: `Wasserversorgung zum ${ziel.typ} steht.` });
+  protokolliere(z, { art: 'meldung', text: `Wasserversorgung zum ${fahrzeugName(z, ziel)} steht.` });
 }
 
 /** Kurztext für die Mannschaftskarte; leer bei Fahrzeugen ohne Pumpe. */

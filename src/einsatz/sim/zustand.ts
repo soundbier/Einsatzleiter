@@ -63,6 +63,8 @@ export interface Auftrag {
   status: AuftragStatus;
   /** Fahrzeug, aus dem der Auftrag Löschwasser bezieht (Modus „Wasser realistisch“) */
   quelle?: string;
+  /** Fahrzeug, von dem aus gelöscht bzw. zu dem die Wasserversorgung gelegt wird */
+  fahrzeug?: string;
 }
 
 export interface Externer {

@@ -88,8 +88,11 @@ function szene(z: Zustand): { figuren: Figur[]; schlaeuche: Schlauch[] } {
     const hin = z.zeit < zurueckAb;
     const strecke = hin ? Math.min(gesamt, (z.zeit - a.start) * TEMPO) : gesamt - (z.zeit - zurueckAb) * tempo;
     const teil = bis(weg, strecke);
-    if (aktion.wasser === 'versorgung') schlaeuche.push({ weg: a.status === 'erledigt' ? weg : teil, art: 'versorgung' });
-    else if (aktion.wasser === 'verbrauch' && a.status !== 'erledigt') schlaeuche.push({ weg: teil, art: 'angriff' });
+    // Schlauch beginnt am befohlenen Fahrzeug, auch wenn der Trupp von einem anderen kommt
+    const ab = a.fahrzeug ? stellplatz(a.fahrzeug) : weg[0];
+    const leitung = (w: Ort[]): Ort[] => [ab, ...w.slice(1)];
+    if (aktion.wasser === 'versorgung') schlaeuche.push({ weg: leitung(a.status === 'erledigt' ? weg : teil), art: 'versorgung' });
+    else if (aktion.wasser === 'verbrauch' && a.status !== 'erledigt') schlaeuche.push({ weg: leitung(teil), art: 'angriff' });
     if (strecke <= 0 && a.status === 'erledigt') trupps.delete(id);
     else {
       trupps.set(id, figur(id, einheitName(z, a.einheit), 'trupp', teil.at(-1)!, {

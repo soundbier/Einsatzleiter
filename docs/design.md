@@ -555,3 +555,4 @@ Spezifikation: `docs/superpowers/specs/2026-12-19-loeschwasser-design.md`.
 - **Aktion `wasser`:** `"verbrauch"` (Brandbekämpfung, Kühlen) bezieht Wasser aus einer Quelle: Fahrzeug der Einheit, sonst ein versorgtes, sonst das mit dem meisten Wasser; ohne Quelle Absage. `"versorgung"` schließt nach Fertigstellung eine unbegrenzte Versorgung an (Fahrzeug der Einheit, sonst eigenes, sonst erstes mit Pumpe).
 - **Leerer Tank:** Verbrauchsaufträge an diesem Fahrzeug brechen ab („Wasser weg!“), dazu eine Verschlechterung „Löschangriff ohne gesicherte Wasserversorgung abgebrochen“.
 - **Anzeige:** Wasserstand je Fahrzeug in der Mannschaftskarte (`sim/wasser.ts`, `wasserAnzeige`).
+- **Fahrzeugwahl:** Befehle mit `wasser` nehmen optional `fahrzeug` (instanzId): von dort wird gelöscht bzw. dorthin die Leitung gelegt; ohne Angabe gilt die Automatik oben. Eine weitere Wasserversorgung ist zu einem anderen Fahrzeug möglich.
