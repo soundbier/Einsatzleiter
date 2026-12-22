@@ -198,6 +198,11 @@ describe('Ende und Feedback', () => {
     expect(f.unvollstaendig).toEqual([expect.objectContaining({ fehlend: ['Weg'], ausgefuehrt: true })]);
     expect(f.erkundung).toMatchObject({ besucht: ['Vorne'], nichtBesucht: ['Hinten'], wichtigeAussagen: { gehoert: 1, gesamt: 1 } });
   });
+  it('Feedback nennt übersehene wichtige Hinweise', () => {
+    expect(auswerten(neu()).erkundung.hinweise).toEqual({ untersucht: [], uebersehen: ['Fenster'] });
+    const z = befehl(neu(), { art: 'untersuchen', hinweisId: 'h1' });
+    expect(auswerten(z).erkundung.hinweise).toEqual({ untersucht: ['Fenster'], uebersehen: [] });
+  });
   it('Verschlechterung erscheint im Feedback; Abbruch beendet mit Grund', () => {
     let z = laufe(neu(), 100);
     z = befehl(z, { art: 'abbruch' });
@@ -304,5 +309,14 @@ describe('Würfelergebnis im Zustand', () => {
   });
   it('ohne Wurf ist die Ausgangslage leer', () => {
     expect(auswerten(neu()).ausgangslage).toEqual([]);
+  });
+});
+
+describe('Verfügbare Hinweise', () => {
+  it('übergeht Hinweise, deren Bedingung nie erfüllt war', () => {
+    const s = testSzenario();
+    s.hinweise![0].sichtbarWenn = { bereich: 'raum', rauchMindestens: 3 };
+    const z = starte(s, FZ, { fahrzeuge: ['LF 20'], modus: 'B' });
+    expect(auswerten(z).erkundung.hinweise.uebersehen).toEqual([]);
   });
 });

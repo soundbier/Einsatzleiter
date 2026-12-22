@@ -3,7 +3,7 @@ import type { Aktion, Weg } from '../modell/typen.ts';
 import { betreuerOptionen, binde, einheitName, fehlendeMittel, freie, istFrei, istFreiAmEingang, mittelBedarf, mitgliedName, standardTrupps, ZEUGEN_JE_BETREUER } from './mannschaft.ts';
 import { schliesseVersorgungAn, verbraucheWasser, wasserQuelle } from './wasser.ts';
 import { wende } from './wirkungen.ts';
-import { eintreffen, kopie, lage, neueId, personMarker, protokolliere, type EndeGrund, type Zustand } from './zustand.ts';
+import { eintreffen, kopie, lage, merkeHinweise, neueId, personMarker, protokolliere, type EndeGrund, type Zustand } from './zustand.ts';
 
 export type EinheitWahl = { art: 'trupp'; fahrzeug: string; trupp: string } | { art: 'personen'; ids: string[] };
 
@@ -21,6 +21,7 @@ export type Befehl =
   | { art: 'zurueckziehen'; mitglied: string }
   | { art: 'gehe'; punktId: string }
   | { art: 'ansprechen'; personId: string }
+  | { art: 'untersuchen'; hinweisId: string }
   | { art: 'abbruch' };
 
 const mittelNamen = (z: Zustand, ids: string[]) => ids.map((m) => z.fz.mittel[m] ?? m);
@@ -242,6 +243,12 @@ export function personenAmStandort(z: Zustand) {
   });
 }
 
+/** Hinweise am aktuellen Standort, deren Bedingung erfüllt ist. */
+export function hinweiseAmStandort(z: Zustand) {
+  const l = lage(z);
+  return (z.szenario.hinweise ?? []).filter((h) => h.punkt === z.standort && (!h.sichtbarWenn || pruefe(h.sichtbarWenn, l)));
+}
+
 export function befehl(alt: Zustand, b: Befehl): Zustand {
   if (alt.beendet) return alt;
   const z = kopie(alt);
@@ -354,10 +361,17 @@ export function befehl(alt: Zustand, b: Befehl): Zustand {
       p.angesprochen = true;
       break;
     }
+    case 'untersuchen': {
+      if (!hinweiseAmStandort(z).some((h) => h.id === b.hinweisId) || z.untersucht.includes(b.hinweisId)) break;
+      z.untersucht.push(b.hinweisId);
+      protokolliere(z, { art: 'untersuchen', hinweisId: b.hinweisId });
+      break;
+    }
     case 'abbruch':
       beende(z, 'abbruch');
       return z;
   }
+  merkeHinweise(z);
   pruefeEnde(z);
   return z;
 }
@@ -410,6 +424,7 @@ export function schritt(alt: Zustand, dt: number): Zustand {
       }
     }
   }
+  merkeHinweise(z);
   pruefeEnde(z);
   return z;
 }

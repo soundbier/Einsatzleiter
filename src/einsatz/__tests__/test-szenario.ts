@@ -30,6 +30,10 @@ export function testSzenario(): Szenario {
         aussagen: [],
       },
     ],
+    hinweise: [
+      { id: 'h1', name: 'Fenster', befund: 'Rauch hinter dem Fenster.', wichtig: true, punkt: 'a', yaw: 0.5, pitch: 0, sichtbarWenn: { bereich: 'raum', rauchMindestens: 1 } },
+      { id: 'h2', name: 'Tonne', befund: 'Eine Mülltonne.', wichtig: false, punkt: 'b', yaw: 0, pitch: 0 },
+    ],
     aktionen: [
       {
         id: 'rettung', auftrag: 'Menschenrettung', ziel: 'Raum', einheit: 'trupp', standardEinheit: 'angriffstrupp',
